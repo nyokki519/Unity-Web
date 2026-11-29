@@ -21,12 +21,23 @@ const fixtureEngine = () => ({
     ...(state.phase === 'MATCH_RESULT' ? { result: { title: '対局終了', rankings: [{ name: '星乃 モカ', points: 25000 }] } } : {}) })
 });
 
-test('four original characters have exact Japanese names, readings and presentation', async () => {
+test('all eight café characters have Japanese names, dialogue and their own local portrait', async () => {
   const [{ characters }] = await load();
   assert.deepEqual(characters.map(c => [c.name, c.reading, c.genderPresentation]), [
     ['星乃 モカ', 'ほしの・もか', 'female'], ['琥珀 すみれ', 'こはく・すみれ', 'female'],
-    ['深山 焙真', 'みやま・ほうま', 'male'], ['小野 コナ', 'おの・こな', 'male']]);
-  for (const c of characters) { assert.equal(c.colors.length, 2); assert.ok(c.role); assert.ok(c.greetings.length); assert.ok(c.reactions.result); assert.match(c.portrait,/^\.\/assets\/.+\.webp$/); const art=await readFile(new URL(`../public/mahjong/${c.portrait.slice(2)}`,import.meta.url)); assert.equal(art.toString('ascii',0,4),'RIFF'); assert.equal(art.toString('ascii',8,12),'WEBP'); assert.equal(art.toString('ascii',12,16),'VP8 '); assert.equal((art.readUInt16LE(26)&0x3fff),768); assert.equal((art.readUInt16LE(28)&0x3fff),1152); assert.ok(c.reactions.win); assert.ok(c.reactions.loss); }
+    ['深山 焙真', 'みやま・ほうま', 'male'], ['小野 コナ', 'おの・こな', 'male'],
+    ['三枝 こゆき', 'さえぐさ・こゆき', 'female'], ['水葉 しずく', 'みずは・しずく', 'female'],
+    ['花瀬 こはる', 'はなせ・こはる', 'female'], ['音羽 すず', 'おとわ・すず', 'female']]);
+  for (const c of characters) {
+    assert.equal(c.colors.length, 2);
+    assert.ok(c.role && c.greetings.length && c.reactions.result && c.reactions.win && c.reactions.loss);
+    assert.match(c.portrait, /^\.\/assets\/.+\.webp$/);
+    const art = await readFile(new URL(`../public/mahjong/${c.portrait.slice(2)}`, import.meta.url));
+    assert.equal(art.toString('ascii', 0, 4), 'RIFF');
+    assert.equal(art.toString('ascii', 8, 16), 'WEBPVP8 ');
+    const dimensions = [art.readUInt16LE(26) & 0x3fff, art.readUInt16LE(28) & 0x3fff];
+    assert.deepEqual(dimensions, c.series === 'cafe-guests' ? [560, 700] : [768, 1152]);
+  }
 });
 test('selection opens Japanese CPU and friend mode choices', async () => {
   const [, { createApp, renderApp }] = await load(); const app = createApp();

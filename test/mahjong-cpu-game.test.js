@@ -40,3 +40,20 @@ test('same CPU match seed reproduces CPU tie-break choices independently of Math
     assert.equal(first,second,'the same match seed should reproduce the CPU action sequence');
   }finally{Math.random=original;}
 });
+
+test('each new café guest can start a four-player match with the other three guests', async()=>{
+  const guests = ['koyuki', 'shizuku', 'koharu', 'suzu'];
+  const regulars = ['moka', 'sumire', 'houma', 'kona'];
+  for (const roster of [guests, regulars]) {
+    for (const id of roster) {
+      const engine = decisionEngine([]);
+      const createMatch = engine.createMatch;
+      engine.createMatch = options => {
+        assert.deepEqual(options.players.map(player => player.id), [id, ...roster.filter(rival => rival !== id)]);
+        assert.deepEqual(options.players.map(player => player.isCpu), [false, true, true, true]);
+        return createMatch(options);
+      };
+      assert.equal((await createCpuGame(engine).startCpuMatch(id, 1)).activeSeat, 0);
+    }
+  }
+});

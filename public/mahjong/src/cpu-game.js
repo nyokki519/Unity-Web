@@ -64,7 +64,8 @@ export function createCpuGame(suppliedEngine) {
       const api = engine(), chosen = getCharacter(characterId);
       if (!chosen) throw new Error('キャラクターを選択してください。');
       random=seededRandom(seed);
-      const ordered = [chosen, ...characters.filter(c => c.id !== characterId)];
+      const rivals = characters.filter(c => c.id !== characterId && c.series === chosen.series).slice(0, 3);
+      const ordered = [chosen, ...rivals];
       match = await api.createMatch({ players: ordered.map((c, seat) => ({ id: c.id, name: c.name, characterId: c.id, isCpu: seat !== 0 })), seed, now: Date.now() });
       return settle(api);
     },
