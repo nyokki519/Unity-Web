@@ -157,7 +157,7 @@ test('mounted controls navigate and preserve selected-tile state through rerende
   const click = dataset => handlers.click({ target:{ closest: () => ({ dataset, disabled:false }) } });
   await click({ character:'moka' }); assert.match(root.innerHTML, /CPUと対局/);
   await click({ mode:'cpu' }); assert.match(root.innerHTML, /自分の手牌/);
-  await click({ tile:'m1' }); assert.equal(app.state.selectedTile, 'm1'); assert.match(root.innerHTML, /tile selected/);
+  await click({ tile:'m1', tileIndex:'0' }); assert.equal(app.state.selectedTile, 'm1'); assert.match(root.innerHTML, /tile selected/);
   await click({ action:'discard' }); assert.equal(app.state.screen, 'result'); assert.ok(focuses >= 3);
 });
 
@@ -184,12 +184,11 @@ test('river distinguishes riichi declaration and called discards with accessible
 test('selecting a hand tile preserves its keyboard focus after the app rerenders',async()=>{
  const [,{mountApp},{createCpuGame}]=await load();
  const handlers={};let focusedTile=null;
- const hand={scrollLeft:0};
- const root={innerHTML:'',addEventListener(type,fn){handlers[type]=fn;},querySelector(selector){return selector==='.hand'?hand:{focus(){}};},querySelectorAll(selector){assert.equal(selector,'.hand .tile');return ['m1','p2'].map(value=>({dataset:{tile:value},focus(){focusedTile=value;}}));}};
+ const root={innerHTML:'',addEventListener(type,fn){handlers[type]=fn;},querySelector(){return {focus(){}};},querySelectorAll(selector){assert.equal(selector,'.hand .tile');return ['m1','p2'].map((value,index)=>({dataset:{tile:value,tileIndex:String(index)},focus(){focusedTile=value;}}));}};
  const app=mountApp(root,{cpu:createCpuGame(fixtureEngine())});
  await handlers.click({target:{closest:()=>({dataset:{character:'moka'},disabled:false})}});
  await handlers.click({target:{closest:()=>({dataset:{mode:'cpu'},disabled:false})}});
- await handlers.click({target:{closest:()=>({dataset:{tile:'p2'},disabled:false})}});
+ await handlers.click({target:{closest:()=>({dataset:{tile:'p2',tileIndex:'1'},disabled:false})}});
  assert.equal(app.state.selectedTile,'p2');
  assert.equal(focusedTile,'p2','focus returns to the tile selected before the rerender');
 });

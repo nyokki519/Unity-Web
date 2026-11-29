@@ -34,9 +34,15 @@ export function createCpuGame(suppliedEngine) {
     }
     return api;
   };
-  async function settle(api) {
+  async function settle(api, onDiscard, previousDiscard = match.lastDiscard) {
     for (let step = 0; step < 500; step++) {
       currentView = await api.view(match, 0);
+      const discard = currentView.lastDiscard;
+      if (onDiscard && Number.isInteger(discard?.riverIndex)
+        && (discard.seat !== previousDiscard?.seat || discard.riverIndex !== previousDiscard?.riverIndex)) {
+        onDiscard(currentView);
+      }
+      previousDiscard = discard;
       if (['HAND_RESULT','MATCH_RESULT'].includes(currentView.phase) || (await api.legalActions(match, 0)).length) return currentView;
       let acted = false;
       for (let seat = 1; seat < 4; seat++) {
@@ -62,14 +68,15 @@ export function createCpuGame(suppliedEngine) {
       match = await api.createMatch({ players: ordered.map((c, seat) => ({ id: c.id, name: c.name, characterId: c.id, isCpu: seat !== 0 })), seed, now: Date.now() });
       return settle(api);
     },
-    async dispatchCpuAction(action) {
+    async dispatchCpuAction(action, onDiscard) {
       const api = engine();
       if (!match) throw new Error('対局を開始してください。');
       const legal = await api.legalActions(match, 0);
       const canonical = legal.find(candidate => JSON.stringify(candidate) === JSON.stringify(action));
       if (!canonical) throw new Error('現在の合法な操作を選んでください。');
+      const previousDiscard = match.lastDiscard;
       match = await api.applyAction(match, 0, canonical, match.revision, Date.now());
-      return settle(api);
+      return settle(api, onDiscard, previousDiscard);
     },
     async continueMatch() {
       const api=engine();if(!match||match.phase!=='HAND_RESULT')throw new Error('局の結果を確認してから次へ進んでください。');

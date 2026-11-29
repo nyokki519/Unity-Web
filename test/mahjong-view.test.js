@@ -14,7 +14,8 @@ test('online hand results preserve tsumo and ron for the displayed winning metho
       const state=view(room,seat);
       assert.equal(state.result.winType,winType);
       const html=renderApp({screen:'table',characterId:'moka',mode:'online',view:state,soundAvailable:false,muted:true});
-      assert.ok(html.includes(`A ${winType==='tsumo'?'ツモ':'ロン'} · 2翻 30符`));
+      assert.ok(html.includes(`<h2>A ${winType==='tsumo'?'ツモ':'ロン'}</h2>`));
+      assert.ok(html.includes('<p>2翻 30符</p>'));
     }
   }
 });

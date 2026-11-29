@@ -36,3 +36,22 @@ test('reaction status names only the actions currently available to the player',
   assert.match(markup,/<div class="reaction-actions" aria-label="捨て牌への応答">[\s\S]*data-legal="1"/);
   assert.doesNotMatch(markup,/<div class="actions" aria-label="対局の操作">/);
 });
+
+test('duplicate tiles keep their own selection and only the drawn copy is separated',()=>{
+  const own={...players[0],hand:[1,7,1]};
+  const view={phase:'DISCARD',selfSeat:0,activeSeat:0,drawnTile:1,players:[own,...players.slice(1)],legalActions:[{type:'discard',tile:1},{type:'discard',tile:7}]};
+  const markup=renderApp({screen:'table',characterId:'moka',selectedTile:'1',selectedIndex:2,view});
+  assert.equal((markup.match(/aria-pressed="true"/g)||[]).length,1);
+  assert.match(markup,/class="tile drawn selected" data-tile="1" data-tile-index="2" aria-pressed="true"/);
+  assert.doesNotMatch(markup,/data-tile-index="0" aria-pressed="true"/);
+});
+
+test('the reaction target names the correct seat and highlights the actual river entry',()=>{
+  const source={...players[2],discards:[{tile:1},{tile:1}]};
+  const view={phase:'REACTION',selfSeat:0,players:[players[0],players[1],source,players[3]],
+    lastDiscard:{seat:2,riverIndex:1,tile:1},legalActions:[{type:'pass'},{type:'pon',tiles:[1,1]}]};
+  const markup=renderApp({screen:'table',characterId:'moka',view});
+  assert.match(markup,/seat-north[^>]+data-seat="2"/);
+  assert.equal((markup.match(/latest-discard/g)||[]).length,1);
+  assert.match(markup,/すみれの捨て牌<strong>2萬/);
+});
