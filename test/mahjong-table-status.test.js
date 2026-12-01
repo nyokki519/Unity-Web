@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {renderApp} from '../public/mahjong/src/app.js';
+import {resultTier} from '../public/mahjong/src/table-view.js';
 
 const players=[
   {name:'自分',points:25000,hand:[1],discards:[],melds:[]},
@@ -54,4 +55,12 @@ test('the reaction target names the correct seat and highlights the actual river
   assert.match(markup,/seat-north[^>]+data-seat="2"/);
   assert.equal((markup.match(/latest-discard/g)||[]).length,1);
   assert.match(markup,/すみれの捨て牌<strong>2萬/);
+});
+
+test('settlement follows the scorer’s limit tiers and distinguishes counted yakuman',()=>{
+  assert.deepEqual([4,5,6,8,11,13].map(han=>resultTier({han,fu:30})[1]),['','満貫','跳満','倍満','三倍満','数え役満']);
+  assert.equal(resultTier({han:4,fu:40})[1],'満貫');
+  assert.equal(resultTier({yaku:[{yakuman:1}]})[1],'役満');
+  assert.equal(resultTier({yaku:[{yakuman:1},{yakuman:1}]})[1],'複合役満');
+  assert.equal(resultTier({yaku:[{yakuman:2}]})[1],'ダブル役満');
 });

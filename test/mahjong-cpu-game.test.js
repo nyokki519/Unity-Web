@@ -57,3 +57,19 @@ test('each new café guest can start a four-player match with the other three gu
     }
   }
 });
+
+test('a CPU error rolls back the human action so the same input can be retried',async()=>{
+  const engine=decisionEngine([]);
+  const actual=engine.chooseAction;
+  let attempts=0;
+  engine.chooseAction=(...parameters)=>{
+    if(++attempts===1)throw new Error('CPU paused');
+    return actual(...parameters);
+  };
+  const game=createCpuGame(engine);
+  const before=await game.startCpuMatch('moka',1,{level:'defensive'});
+  const action={type:'discard',tile:'m1'};
+  await assert.rejects(game.dispatchCpuAction(action),/CPU paused/);
+  assert.equal(game.getView(),before);
+  assert.equal((await game.dispatchCpuAction(action)).revision,2);
+});

@@ -30,3 +30,22 @@ test('online nagashi result publishes every winner and renders the shared mangan
     assert.match(html,/流し満貫：B、D/);
   }
 });
+
+test('only a settled winner’s hand is revealed and private copies of concealed kans stay hidden',()=>{
+  const match=createMatch({players:['A','B','C','D'],seed:2,now:0});
+  const room={code:'1234',players:match.players,match,revision:1};
+  match.players[2].melds=[{type:'kan',open:false,tiles:[34,4,4,4]}];
+  match.players[1].melds=[{type:'pon',open:true,from:3,calledIndex:2,tiles:[32,32,32]}];
+  const live=view(room,0);
+  assert.equal(live.result,undefined);
+  assert.equal(live.players[2].hand,undefined);
+  assert.deepEqual(live.players[2].melds[0].tiles,[null,4,4,null]);
+  assert.deepEqual(live.players[1].melds[0],match.players[1].melds[0]);
+  match.phase='HAND_RESULT';
+  match.result={type:'win',winner:1,loser:3,tile:32,winType:'ron',winningHand:[0,1,2],internal:['SECRET']};
+  const ended=view(room,0);
+  assert.deepEqual(ended.result.winningHand,[0,1,2]);
+  assert.equal(ended.result.tile,32);
+  assert.equal(ended.players[1].hand,undefined);
+  assert.equal(ended.result.internal,undefined);
+});

@@ -71,8 +71,11 @@ function canDeclareRiichiAnkan(player,drawnTile,tiles){
 function validDiscardAction(match,seat,action){
   const player=match.players[seat];
   if(action.type==='discard')return player.hand.includes(action.tile);
-  if(action.type==='riichi_discard')return !player.riichi&&!player.melds.some(m=>m.open)&&player.points>=1000&&player.hand.includes(action.tile)&&isTenpaiAfterDiscard(player.hand,action.tile,player.melds);
+  if(action.type==='riichi_discard')return canDeclareRiichi(match,player)&&player.hand.includes(action.tile)&&isTenpaiAfterDiscard(player.hand,action.tile,player.melds);
   return false;
+}
+function canDeclareRiichi(match,player){
+  return !player.riichi&&match.liveWall.length>=4&&player.points>=1000&&!player.melds.some(m=>m.open);
 }
 function isTenpaiAfterDiscard(hand,tile,melds){
   const next=[...hand],i=next.indexOf(tile);if(i<0)return false;next.splice(i,1);
@@ -83,10 +86,7 @@ function discard(match,seat,action,now){
   const player=match.players[seat],index=player.hand.indexOf(action.tile);
   if(index<0)throw new Error('Illegal discard');
   const [tile]=player.hand.splice(index,1);
-  if(action.type==='riichi_discard'){
-    player.doubleRiichi=player.discards.length===0&&match.players.every(p=>p.melds.length===0);
-    player.riichi=true;player.ippatsu=true;player.points-=1000;match.riichiPot+=1000;match.riichiDeclarations++;
-  }else if(player.riichi)player.ippatsu=false;
+  if(player.riichi)player.ippatsu=false;
   player.discards.push({tile,turn:match.turnNumber,riichi:action.type==='riichi_discard',called:false});
   match.lastDiscard={tile,seat,riverIndex:player.discards.length-1};
   match.drawnTile=null;match.phase='REACTION';match.activeSeat=null;match.responses={};
@@ -99,10 +99,9 @@ function legalReactionActions(match,seat){
   const {tile,seat:from}=match.lastDiscard,player=match.players[seat],actions=[{type:'pass'}];
   const ankanRob=match.pendingKan?.kind==='ankan',flags={houtei:match.liveWall.length===0,chankan:!!match.pendingKan,...(ankanRob?{kokushiOnly:true}:{})};
   if(canWin(match,seat,tile,'ron',flags))actions.push({type:'ron'});
-  if(match.pendingKan)return actions;
-  if(player.riichi)return actions;
+  if(match.pendingKan||player.riichi||!match.liveWall.length)return actions;
   for(const kind of ['pon','kan','chi']){
-    if(kind==='kan'&&(!match.liveWall.length||match.kanCount>=4))continue;
+    if(kind==='kan'&&match.kanCount>=4)continue;
     if(kind==='chi'&&seat!==nextSeat(from))continue;
     for(const choice of makeMeldChoices(player.hand,tile,kind))actions.push(choice);
   }
@@ -127,21 +126,35 @@ function draw(match,seat,now){
 }
 function replacementDraw(match,seat,now){
   if(!match.rinshanTiles.length||!match.liveWall.length){finishHand(match,{type:'abortive',reason:'no-rinshan-tile'},now);return;}
-  const tile=match.rinshanTiles.shift();match.liveWall.pop();match.kanCount++;match.kanOwners??=[];match.kanOwners.push(seat);
+  const tile=match.rinshanTiles.shift();
+  match.deadWall[match.kanCount]=match.liveWall.pop();
+  match.kanCount++;match.kanOwners??=[];match.kanOwners.push(seat);
   const dora=match.kanDoraIndicators[match.kanCount-1],ura=match.kanUraIndicators[match.kanCount-1];
   if(dora!==undefined)match.doraIndicators.push(dora);if(ura!==undefined)match.uraIndicators.push(ura);
-  const player=match.players[seat];player.hand.push(tile);player.hand=sortHand(player.hand);
+  const player=match.players[seat];player.hand.push(tile);player.hand=sortHand(player.hand);player.temporaryFuriten=false;
   match.activeSeat=seat;match.drawnTile=tile;match.phase='DISCARD';match.rinshanSeat=seat;match.deadlineAt=now+30000;
   if(match.kanCount>=4&&new Set(match.kanOwners).size>1)finishHand(match,{type:'abortive',reason:'four-kans'},now);
 }
 function resolveReactions(match,now){
   if(match.phase!=='REACTION'||match.reactionSeats.some(seat=>!match.responses[seat]))return;
+  const declarer=match.players[match.lastDiscard.seat];
+  const declaration=declarer.discards[match.lastDiscard.riverIndex];
+  const pendingRiichi=declaration?.riichi&&!declarer.riichi;
   const winners=match.reactionSeats.filter(seat=>match.responses[seat].type==='ron').sort((a,b)=>((a-match.lastDiscard.seat+4)%4)-((b-match.lastDiscard.seat+4)%4));
   if(winners.length){
+    if(pendingRiichi)declaration.riichi=false;
     if(winners.length>=3){finishHand(match,{type:'abortive',reason:'triple-ron'},now);return;}
-    const winner=winners[0];finishHand(match,{type:'win',winner,loser:match.lastDiscard.seat,winType:'ron',tile:match.lastDiscard.tile,...(match.pendingKan?{chankan:true}:{})},now);return;
+    const winner=winners[0];finishHand(match,{type:'win',winner,loser:match.lastDiscard.seat,winType:'ron',tile:match.lastDiscard.tile,...(match.pendingKan?{chankan:true,kanKind:match.pendingKan.kind}:{})},now);return;
   }
-  for(const seat of match.reactionSeats)if(match.responses[seat]?.type==='pass'&&legalReactionActions(match,seat).some(action=>action.type==='ron')){
+  if(pendingRiichi){
+    declarer.doubleRiichi=declarer.discards.length===1&&match.players.every(player=>player.melds.length===0);
+    declarer.riichi=true;
+    declarer.ippatsu=true;
+    declarer.points-=1000;
+    match.riichiPot+=1000;
+    match.riichiDeclarations++;
+  }
+  for(const seat of match.reactionSeats)if(legalReactionActions(match,seat).some(action=>action.type==='ron')){
     match.players[seat].temporaryFuriten=true;if(match.players[seat].riichi)match.players[seat].riichiFuriten=true;
   }
   if(match.pendingKan){const pending=match.pendingKan,player=match.players[pending.seat];if(pending.kind==='ankan'){for(const tile of pending.tiles)player.hand.splice(player.hand.indexOf(tile),1);player.melds.push({type:'kan',tiles:[...pending.tiles],open:false});}else{const meld=player.melds[pending.meldIndex];meld.tiles.push(pending.tile);meld.type='kan';}match.pendingKan=null;match.lastDiscard=null;match.responses={};match.reactionSeats=[];match.drawnTile=null;replacementDraw(match,pending.seat,now);return;}
@@ -150,7 +163,7 @@ function resolveReactions(match,now){
   if(claims.length){const {seat,action}=claims[0],player=match.players[seat],tiles=[...action.tiles];if(!sameTiles(player.hand,tiles)){delete match.responses[seat];return;}
     for(const tile of tiles)player.hand.splice(player.hand.indexOf(tile),1);
     match.players[match.lastDiscard.seat].discards[match.lastDiscard.riverIndex].called=true;
-    player.melds.push({type:action.type,tiles:[...tiles,match.lastDiscard.tile],open:true});match.activeSeat=seat;match.lastDiscard=null;match.responses={};match.reactionSeats=[];
+    player.melds.push({type:action.type,tiles:[...tiles,match.lastDiscard.tile],open:true,from:match.lastDiscard.seat,calledIndex:tiles.length});match.activeSeat=seat;match.lastDiscard=null;match.responses={};match.reactionSeats=[];
     if(action.type==='kan')replacementDraw(match,seat,now);
     else{match.phase='DISCARD';match.drawnTile=null;match.deadlineAt=now+30000;}
     for(const p of match.players)p.ippatsu=false;
@@ -191,6 +204,9 @@ function finishHand(match,result,now){
     const settlement=calculatePayments({winner:result.winner,loser,dealer:match.dealer,winType:result.winType,han:scored.han,fu:scored.fu,yakuman,honba:match.honba,riichiPot:match.riichiPot});
     settlement.deltas.forEach((delta,seat)=>match.players[seat].points+=delta);
     match.riichiPot=0;match.result.yaku=scored.yaku;match.result.han=scored.han;match.result.fu=scored.fu;match.result.deltas=settlement.deltas;
+    const hand=[...match.players[result.winner].hand];
+    if(result.winType==='tsumo')hand.splice(hand.lastIndexOf(result.tile),1);
+    match.result.winningHand=hand;
   }else if(result.type==='exhaustive'){
     const settlement=calculatePayments({type:'exhaustive',tenpai:result.tenpai||[]});
     settlement.deltas.forEach((delta,seat)=>match.players[seat].points+=delta);
@@ -241,7 +257,7 @@ export function legalActions(match,seat){
   if(!Number.isInteger(seat)||seat<0||seat>3||['HAND_RESULT','MATCH_RESULT'].includes(match.phase))return [];
   if(match.phase==='DISCARD'&&match.activeSeat===seat){const player=match.players[seat],actions=(player.riichi?[match.drawnTile]:player.hand).map(tile=>({type:'discard',tile}));
     if(canDeclareNineTerminals(match,seat))actions.push({type:'nine_terminals'});
-    if(!player.riichi&&!player.melds.some(m=>m.open)&&player.points>=1000){for(const tile of new Set(player.hand))if(validDiscardAction(match,seat,{type:'riichi_discard',tile}))actions.push({type:'riichi_discard',tile});}
+    if(canDeclareRiichi(match,player)){for(const tile of new Set(player.hand))if(isTenpaiAfterDiscard(player.hand,tile,player.melds))actions.push({type:'riichi_discard',tile});}
     if(canWin(match,seat,match.drawnTile,'tsumo',{haitei:match.liveWall.length===0,rinshan:match.rinshanSeat===seat}))actions.push({type:'tsumo'});
     const grouped=new Map();for(const tile of player.hand){const type=tileType(tile);if(!grouped.has(type))grouped.set(type,[]);grouped.get(type).push(tile);}if(match.liveWall.length&&match.kanCount<4)for(const tiles of grouped.values())if(tiles.length===4&&(!player.riichi||canDeclareRiichiAnkan(player,match.drawnTile,tiles)))actions.push({type:'ankan',tiles:[...tiles]});
     if(match.liveWall.length&&match.kanCount<4&&!player.riichi)for(let meldIndex=0;meldIndex<player.melds.length;meldIndex++){const meld=player.melds[meldIndex];if(meld.type!=='pon'||!meld.open)continue;const type=tileType(meld.tiles[0]),tile=player.hand.find(value=>tileType(value)===type);if(tile!==undefined)actions.push({type:'kakan',tile,meldIndex});}

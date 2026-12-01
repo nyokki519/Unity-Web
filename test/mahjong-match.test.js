@@ -74,11 +74,27 @@ test('stale revisions are rejected before applying a repeated action',()=>{
   assert.equal(next.players[seat].discards.length,1);
 });
 
+test('calling pon instead of taking a legal ron also starts temporary furiten',()=>{
+  let match=createMatch({players,seed:'call-over-ron',now:0});
+  match.players[0].hand=[31,0,1,2,3,4,5,6,7,8,9,10,11,12];
+  match.players[1].hand=[31,31,32,32,27,27,27,1,2,3,10,11,12];
+  match=applyAction(match,0,{type:'discard',tile:31},match.revision,1);
+  const actions=legalActions(match,1);
+  assert.ok(actions.some(action=>action.type==='ron'));
+  const pon=actions.find(action=>action.type==='pon');
+  assert.ok(pon);
+  for(const seat of [2,3])if(legalActions(match,seat).some(action=>action.type==='pass'))match=applyAction(match,seat,{type:'pass'},match.revision,2);
+  match=applyAction(match,1,pon,match.revision,3);
+  assert.equal(match.activeSeat,1);
+  assert.equal(match.players[1].temporaryFuriten,true);
+});
+
 test('an open kan takes a replacement draw, reveals the next dora and tracks rinshan seat',()=>{
   let match=createMatch({players,seed:111,now:0});
   match.players[0].hand=[27,0,1,2,3,4,5,6,7,8,9,10,11,12];match.drawnTile=12;
   match.players[1].hand=[27,27,27,0,1,2,3,4,5,6,7,8,9];
   match.players[1].hand.sort((a,b)=>a-b);
+  match.players[1].temporaryFuriten=true;
   match.revision++;
   match=applyAction(match,0,{type:'discard',tile:27},match.revision,1);
   assert.ok(legalActions(match,1).some(a=>a.type==='kan'));
@@ -86,6 +102,7 @@ test('an open kan takes a replacement draw, reveals the next dora and tracks rin
   const wallLength=match.liveWall.length;
   match=applyAction(match,1,{type:'kan',tiles:[27,27,27]},match.revision,3);
   assert.equal(match.phase,'DISCARD');assert.equal(match.activeSeat,1);assert.equal(match.rinshanSeat,1);
+  assert.equal(match.players[1].temporaryFuriten,false);
   assert.equal(match.players[1].melds[0].type,'kan');assert.equal(match.doraIndicators.length,2);
   assert.equal(match.players[1].hand.length,11);assert.equal(match.liveWall.length,wallLength-1);
 });
@@ -153,11 +170,11 @@ test('a fifth kan cannot be declared after four kans by the same player',()=>{
  assert.equal(legalActions(match,1).some(action=>action.type==='kan'),false);
 });
 
-test('kan actions are unavailable when the live wall is empty',()=>{
+test('the last discard offers ron and pass without further calls',()=>{
  let match=createMatch({players,seed:519,now:0});match.players[0].hand=[4,4,4,4,0,1,2,9,10,11,18,19,20,21];match.drawnTile=21;match.liveWall=[];match.revision++;
  assert.equal(legalActions(match,0).some(action=>['ankan','kakan'].includes(action.type)),false,'a concealed or added kan needs a live-wall replacement draw');
  match=createMatch({players,seed:520,now:0});match.phase='REACTION';match.lastDiscard={tile:27,seat:0,riverIndex:0};match.reactionSeats=[1];match.players[1].hand=[27,27,27,0,1,2,9,10,11,18,19,20,21];match.liveWall=[];match.revision++;
- assert.equal(legalActions(match,1).some(action=>action.type==='kan'),false,'a daiminkan also needs a live-wall tile to replenish the dead wall');
+ assert.equal(legalActions(match,1).some(action=>['chi','pon','kan'].includes(action.type)),false);
 });
 
 test('east-only match has a 12-hand ceiling even when the dealer keeps winning',()=>{
@@ -248,7 +265,7 @@ function fourRiichiFixture(ronOnFourth=false){
  const match=createMatch({players,seed:701,now:0});
  const waiting=[0,1,2,3,4,5,9,10,11,18,19,20];
  for(let seat=0;seat<4;seat++)match.players[seat].hand=[...waiting,ronOnFourth&&seat===0?32:27];
- match.players[0].hand.push(33);match.drawnTile=33;match.liveWall=[33,33,ronOnFourth?32:33,30];
+ match.players[0].hand.push(33);match.drawnTile=33;match.liveWall=[33,33,ronOnFourth?32:33,30,4,13,22];
  return match;
 }
 
@@ -269,7 +286,7 @@ test('four riichi abort only after all declaration discards resolve without ron 
  }
  assert.equal(match.phase,'HAND_RESULT');assert.equal(match.result.type,'abortive');assert.equal(match.result.reason,'four-riichi');
  assert.equal(match.riichiPot,4000);assert.deepEqual(match.players.map(player=>player.points),[24000,24000,24000,24000]);
- assert.equal(match.liveWall.length,1,'the hand ends before the next draw');
+ assert.equal(match.liveWall.length,4,'the hand ends before the next draw');
  match=advanceTurn(match,5);assert.equal(match.dealer,0);assert.equal(match.honba,1);assert.equal(match.riichiPot,4000);
 });
 
@@ -280,6 +297,8 @@ test('ron on the fourth riichi declaration wins before the abortive-draw check',
  assert.ok(legalActions(match,0).some(action=>action.type==='ron'));
  match=applyAction(match,0,{type:'ron'},match.revision,5);
  assert.equal(match.phase,'HAND_RESULT');assert.equal(match.result.type,'win');assert.equal(match.result.winner,0);assert.equal(match.result.winType,'ron');
+ assert.equal(match.players[3].riichi,false);assert.equal(match.players[3].discards.at(-1).riichi,false);
+ assert.equal(match.riichiDeclarations,3);assert.equal(match.result.deltas.reduce((a,b)=>a+b,0),3000);
 });
 
 test('passing ron on the fourth riichi declaration then resolves four-riichi',()=>{
@@ -367,4 +386,12 @@ test('a called discard or any earlier meld interrupts four-winds',()=>{
   match=applyAction(match,3,{type:'discard',tile:27},match.revision,4);
   assert.equal(match.phase,'DISCARD',interruption);assert.equal(match.result,null,interruption);
  }
+});
+
+test('riichi needs at least four live wall tiles',()=>{
+ const match=fourRiichiFixture();
+ match.liveWall.length=4;
+ assert.ok(legalActions(match,0).some(action=>action.type==='riichi_discard'));
+ match.liveWall.pop();
+ assert.ok(!legalActions(match,0).some(action=>action.type==='riichi_discard'));
 });

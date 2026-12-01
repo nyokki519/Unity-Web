@@ -149,7 +149,7 @@ function bestDiscard(actions, match, seat, random) {
 
 /** Entry-level policy. Decisions use only legal actions, our own hand and
  * opponents' public riichi/discard information; the wall is never inspected. */
-export function chooseAction(match, seat, random = Math.random) {
+export function chooseAction(match, seat, random = Math.random, {level='standard'}={}) {
   const actions = legalActions(match, seat);
   const win = actions.find(action => action.type === 'tsumo' || action.type === 'ron');
   if (win) return win;
@@ -162,10 +162,22 @@ export function chooseAction(match, seat, random = Math.random) {
   };
   const nineTerminals=actions.find(action=>action.type==='nine_terminals');
   if(nineTerminals&&shanten(player.hand,player.melds.length)>=3)return nineTerminals;
-  const reference=referenceAction(match,seat,actions);
-  if(reference)return reference;
   const riichi = actions.filter(action => action.type === 'riichi_discard');
   const discards = actions.filter(action => action.type === 'discard');
+  if(level==='beginner'){
+    if(!discards.length)return actions.find(action=>action.type==='pass');
+    const choices=riichi.length?riichi:discards;
+    const best=Math.min(...choices.map(action=>distance(withoutTiles(player.hand,[action.tile]),player.melds.length)));
+    return pick(choices.filter(action=>distance(withoutTiles(player.hand,[action.tile]),player.melds.length)===best),random);
+  }
+  if(level==='defensive'&&discards.length&&!player.riichi){
+    const threats=match.players.filter((other,index)=>index!==seat&&other.riichi);
+    const safe=threats.length?discards.filter(action=>dangerFor(action.tile,threats)===0):[];
+    const behindOnLast=match.handNumber===4&&match.players.some(other=>other.points-player.points>=6000);
+    if(safe.length&&!behindOnLast&&!riichi.length)return bestDiscard(safe,match,seat,random);
+  }
+  const reference=referenceAction(match,seat,actions);
+  if(reference)return reference;
   if (riichi.length) return bestDiscard(riichi, match, seat, random);
   if (discards.length) return bestDiscard(discards, match, seat, random);
 

@@ -26,6 +26,7 @@ function seededRandom(seed){
 }
 export function createCpuGame(suppliedEngine) {
   let match = null, currentView = null, random = Math.random;
+  let level = 'standard';
   const engine = () => {
     const api = suppliedEngine || configuredEngine;
     if (!api) throw new Error('対局エンジンは接続の準備中です。');
@@ -34,20 +35,23 @@ export function createCpuGame(suppliedEngine) {
     }
     return api;
   };
-  async function settle(api, onDiscard, previousDiscard = match.lastDiscard) {
+  async function settle(api, onDiscard, previousDiscard = match.lastDiscard, previousRiichi = match.riichiDeclarations) {
     for (let step = 0; step < 500; step++) {
       currentView = await api.view(match, 0);
       const discard = currentView.lastDiscard;
-      if (onDiscard && Number.isInteger(discard?.riverIndex)
-        && (discard.seat !== previousDiscard?.seat || discard.riverIndex !== previousDiscard?.riverIndex)) {
+      const riichi=match.riichiDeclarations;
+      const newDiscard=Number.isInteger(discard?.riverIndex)
+        && (discard.seat !== previousDiscard?.seat || discard.riverIndex !== previousDiscard?.riverIndex);
+      if (onDiscard && (newDiscard||riichi>previousRiichi)) {
         onDiscard(currentView);
       }
       previousDiscard = discard;
+      previousRiichi = riichi;
       if (['HAND_RESULT','MATCH_RESULT'].includes(currentView.phase) || (await api.legalActions(match, 0)).length) return currentView;
       let acted = false;
       for (let seat = 1; seat < 4; seat++) {
         if (!(await api.legalActions(match, seat)).length) continue;
-        const action = await api.chooseAction(match, seat, random);
+        const action = await api.chooseAction(match, seat, random, {level});
         match = await api.applyAction(match, seat, action, match.revision, Date.now());
         acted = true; break;
       }
@@ -60,9 +64,10 @@ export function createCpuGame(suppliedEngine) {
     throw new Error('対局の進行を確認できませんでした。もう一度お試しください。');
   }
   return {
-    async startCpuMatch(characterId, seed = Date.now()) {
+    async startCpuMatch(characterId, seed = Date.now(), options = {}) {
       const api = engine(), chosen = getCharacter(characterId);
       if (!chosen) throw new Error('キャラクターを選択してください。');
+      level = ['beginner','defensive'].includes(options.level) ? options.level : 'standard';
       random=seededRandom(seed);
       const rivals = characters.filter(c => c.id !== characterId && c.series === chosen.series).slice(0, 3);
       const ordered = [chosen, ...rivals];
@@ -75,9 +80,17 @@ export function createCpuGame(suppliedEngine) {
       const legal = await api.legalActions(match, 0);
       const canonical = legal.find(candidate => JSON.stringify(candidate) === JSON.stringify(action));
       if (!canonical) throw new Error('現在の合法な操作を選んでください。');
-      const previousDiscard = match.lastDiscard;
-      match = await api.applyAction(match, 0, canonical, match.revision, Date.now());
-      return settle(api, onDiscard, previousDiscard);
+      const previous = match, view = currentView;
+      try {
+        match = await api.applyAction(match, 0, canonical, match.revision, Date.now());
+        return await settle(api, onDiscard, previous.lastDiscard, previous.riichiDeclarations);
+      } catch (error) {
+        // The engine returns new match states. Retrying starts from the last view
+        // the player could act on, including if a CPU policy throws mid-turn.
+        match = previous;
+        currentView = view;
+        throw error;
+      }
     },
     async continueMatch() {
       const api=engine();if(!match||match.phase!=='HAND_RESULT')throw new Error('局の結果を確認してから次へ進んでください。');

@@ -1,0 +1,248 @@
+{
+  "baselineCommit": "4d1a1fe",
+  "environment": {
+    "browser": "Chromium 154.0.8037.57, headless on Debian 13, same loopback host for both builds",
+    "node": "24.19.0",
+    "cache": "fresh browser context per viewport; service workers blocked for timings",
+    "method": "One navigation per viewport, from navigation start to character controls. Eight selections per viewport from pointerdown to next animation frame after selection DOM update. Frame intervals captured for about 1.08 seconds during the first discard and CPU responses.",
+    "limitations": "Mobile viewport and touch emulation. No physical mobile audio, thermals, Safari timing, or long-run performance measurement."
+  },
+  "testSuite": {
+    "passed": 833,
+    "failed": 0,
+    "questionValidationCount": 259
+  },
+  "stress": {
+    "seed": "lounge-stress-20261201",
+    "nodeVersion": "v24.19.0",
+    "sourceSHA256": {
+      "match.js": "9ea0cf5e07d9ffe9af8c269e484470f2025ba7c90d98adcbd60fcea542ced265",
+      "ai.js": "41a2393eacd5e58ad5f1bfa8544cfebdfb5b98ff12d1f89bf7123b964962af96",
+      "reference-ai.js": "97170b49133025330cfa6c69dc500f3f9b8d778892dae989f4b68f1fc48261b5",
+      "hand.js": "b0550b27f1e4e5f81d170825a725d0a42f558dd0504503348abe8220fb5c0b23",
+      "score.js": "353892c4a974d8c1f0418858f23c655c4b62bb2af830bdaddd2d0f699f8a7e02",
+      "yaku.js": "e4faed3a3a34129ad9cadc809d08a33afdf6f0987402678cc955a9df57b06137",
+      "tiles.js": "b0956781bb60c0ae0faf2d74d67586386f8046caf815d7bfafb2e7b47ef78fe6",
+      "harness": "acf61189863111c7e9044642dbfeb05f789820a2b8229b226f385ed26704f53e",
+      "package-lock.json": "6de3e509aad9d2e43786eb84d686092e78624055142abcd0f97c9f11104debac"
+    },
+    "policy": "stress",
+    "matches": 249,
+    "terminatedMatches": 249,
+    "hands": 1001,
+    "transitions": 88705,
+    "checks": {
+      "legalActions": 87704,
+      "revisions": 88705,
+      "pointConservation": 88954,
+      "tileConservation": 88954
+    },
+    "handOutcomes": {
+      "win": 19,
+      "exhaustive": 982,
+      "abortive": 0,
+      "nagashi": 0
+    },
+    "actionCounts": {
+      "discard": 74744,
+      "pass": 7492,
+      "pon": 1649,
+      "chi": 3703,
+      "kakan": 49,
+      "tsumo": 4,
+      "kan": 27,
+      "riichi_discard": 13,
+      "ron": 15,
+      "ankan": 8
+    }
+  },
+  "scoreDifferential": {
+    "seed": 877233,
+    "samples": 10000,
+    "compared": 7476,
+    "noYaku": 2524,
+    "mismatches": 0,
+    "examples": [],
+    "coverage": "Generated closed standard four-group-and-pair hands; alternating ron/tsumo. This is a differential smoke test, not exhaustive proof and does not cover calls, dora, or optional rule variants."
+  },
+  "browserMatches": {
+    "seeds": [
+      2026120114,
+      2026120115
+    ],
+    "mode": "Chromium 390 x 844 through main interface; second match reduced motion",
+    "observed": [
+      "chi",
+      "pon",
+      "added kan",
+      "riichi",
+      "ron",
+      "tsumo",
+      "exhaustive draw",
+      "settlement",
+      "next hand",
+      "final rankings",
+      "rematch"
+    ]
+  },
+  "friendRoom": "Four 390px browser contexts; ready, start, discard synchronization and session restoration on reload verified. Concealed hands stayed private.",
+  "soundFailure": "Nine blocked WAV loads; gesture started BGM, BGM muted independently, procedural effects started, touch discard and viewport rotation verified.",
+  "metrics": {
+    "before": [
+      {
+        "width": 375,
+        "height": 667,
+        "loadMs": 186.9,
+        "visualResponseP95Ms": 16.1,
+        "frameIntervalMedianMs": 16.7,
+        "frameIntervalP95Ms": 16.7,
+        "inputSamples": 8,
+        "audioOscillatorStarts": 0,
+        "audioBufferStarts": 13,
+        "layout": {
+          "scroll": 375,
+          "height": 667,
+          "stage": 772,
+          "hand": true,
+          "tap": 48.75,
+          "commit": 602.5
+        }
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "loadMs": 158.1,
+        "visualResponseP95Ms": 15.8,
+        "frameIntervalMedianMs": 16.7,
+        "frameIntervalP95Ms": 16.7,
+        "inputSamples": 8,
+        "audioOscillatorStarts": 0,
+        "audioBufferStarts": 13,
+        "layout": {
+          "scroll": 390,
+          "height": 844,
+          "stage": 844,
+          "hand": true,
+          "tap": 50.6875,
+          "commit": 663.375
+        }
+      },
+      {
+        "width": 844,
+        "height": 390,
+        "loadMs": 191.5,
+        "visualResponseP95Ms": 16,
+        "frameIntervalMedianMs": 16.7,
+        "frameIntervalP95Ms": 33.3,
+        "inputSamples": 8,
+        "audioOscillatorStarts": 0,
+        "audioBufferStarts": 13,
+        "layout": {
+          "scroll": 844,
+          "height": 390,
+          "stage": 760,
+          "hand": true,
+          "tap": 62,
+          "commit": 614
+        }
+      },
+      {
+        "width": 1280,
+        "height": 900,
+        "loadMs": 222.7,
+        "visualResponseP95Ms": 15.6,
+        "frameIntervalMedianMs": 16.7,
+        "frameIntervalP95Ms": 33.4,
+        "inputSamples": 8,
+        "audioOscillatorStarts": 0,
+        "audioBufferStarts": 13,
+        "layout": {
+          "scroll": 1280,
+          "height": 900,
+          "stage": 900,
+          "hand": true,
+          "tap": 62,
+          "commit": 711
+        }
+      }
+    ],
+    "after": [
+      {
+        "width": 375,
+        "height": 667,
+        "loadMs": 178.1,
+        "visualResponseP95Ms": 17.1,
+        "frameIntervalMedianMs": 16.7,
+        "frameIntervalP95Ms": 16.8,
+        "inputSamples": 8,
+        "audioOscillatorStarts": 14,
+        "audioBufferStarts": 13,
+        "layout": {
+          "scroll": 375,
+          "height": 667,
+          "stage": 667,
+          "hand": true,
+          "tap": 48.75,
+          "commit": 617.5
+        }
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "loadMs": 177.4,
+        "visualResponseP95Ms": 15.8,
+        "frameIntervalMedianMs": 16.7,
+        "frameIntervalP95Ms": 16.8,
+        "inputSamples": 8,
+        "audioOscillatorStarts": 14,
+        "audioBufferStarts": 13,
+        "layout": {
+          "scroll": 390,
+          "height": 844,
+          "stage": 844,
+          "hand": true,
+          "tap": 50.6875,
+          "commit": 621.375
+        }
+      },
+      {
+        "width": 844,
+        "height": 390,
+        "loadMs": 242.2,
+        "visualResponseP95Ms": 15.9,
+        "frameIntervalMedianMs": 16.7,
+        "frameIntervalP95Ms": 16.7,
+        "inputSamples": 8,
+        "audioOscillatorStarts": 14,
+        "audioBufferStarts": 13,
+        "layout": {
+          "scroll": 844,
+          "height": 390,
+          "stage": 489,
+          "hand": true,
+          "tap": 45.999996185302734,
+          "commit": 230
+        }
+      },
+      {
+        "width": 1280,
+        "height": 900,
+        "loadMs": 162.6,
+        "visualResponseP95Ms": 12.8,
+        "frameIntervalMedianMs": 16.7,
+        "frameIntervalP95Ms": 33.4,
+        "inputSamples": 8,
+        "audioOscillatorStarts": 15,
+        "audioBufferStarts": 13,
+        "layout": {
+          "scroll": 1280,
+          "height": 900,
+          "stage": 900,
+          "hand": true,
+          "tap": 75,
+          "commit": 739
+        }
+      }
+    ]
+  }
+}

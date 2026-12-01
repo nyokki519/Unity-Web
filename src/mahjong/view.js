@@ -5,6 +5,8 @@ const fields=(value,keys)=>Object.fromEntries(keys.filter(key=>['string','number
 const publicResult=result=>{
   if(!result)return null;
   const out=fields(result,['type','title','reason','winner','loser','winType','han','fu','chankan']);
+  if(result.type==='win'&&Number.isInteger(result.tile)&&result.tile>=0&&result.tile<=36)out.tile=result.tile;
+  if(result.type==='win'&&Array.isArray(result.winningHand))out.winningHand=result.winningHand.filter(tile=>Number.isInteger(tile)&&tile>=0&&tile<=36);
   for(const key of ['winners','deltas','tenpai'])if(Array.isArray(result[key]))out[key]=result[key].filter(v=>typeof v==='number');
   if(Array.isArray(result.yaku))out.yaku=result.yaku.map(y=>fields(y,['id','name','han','yakuman']));
   if(Array.isArray(result.rankings))out.rankings=result.rankings.map(r=>fields(r,['seat','rank','name','points','uma']));
@@ -21,7 +23,9 @@ export function view(room,seat,{actions=legalActions}={}){
       if(!player)return null;
       const p=match?.players[index];
       return {seat:index,name:player.name,ready:player.ready,connected:player.connected,points:p?.points??25000,handCount:p?.hand.length??0,
-        discards:copy(p?.discards||[]),melds:(p?.melds||[]).map(m=>({type:m.type,tiles:copy(m.tiles||[]),...(m.from!==undefined?{from:m.from}:{})})),riichi:Boolean(p?.riichi),...(index===seat?{hand:copy(p?.hand||[])}:{})};
+        discards:copy(p?.discards||[]),melds:(p?.melds||[]).map(m=>({...fields(m,['type','open','from','calledIndex']),
+          tiles:(m.tiles||[]).map((tile,tileIndex)=>index!==seat&&m.type==='kan'&&m.open===false&&(tileIndex===0||tileIndex===3)?null:tile)})),
+        riichi:Boolean(p?.riichi),...(index===seat?{hand:copy(p?.hand||[])}:{})};
     }),legalActions:match?copy(actions(match,seat)):[],deadlineAt:match?.deadlineAt??null};
   if(match){for(const key of ['activeSeat','dealer','round','roundWind','handNumber','honba','riichiPot','doraIndicators','lastDiscard'])if(match[key]!==undefined)state[key]=copy(match[key]);state.remainingTiles=match.liveWall?.length??match.wall?.length??0;
     if(match.phase==='DISCARD'&&match.activeSeat===seat&&match.drawnTile!==null)state.drawnTile=copy(match.drawnTile);
