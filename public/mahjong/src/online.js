@@ -56,6 +56,14 @@ export function createOnlineGame({
         if (message.state) deliver(message.state);
         const error = Object.assign(new Error(message.message || '操作を完了できません。'), {code:message.code});
         const command = pending.get(message.actionId);
+        if (message.code === 'STALE_STATE' && message.state?.phase === 'LOBBY' && command?.readyRetries > 0) {
+          pending.delete(message.actionId);
+          // Another seat changed the lobby. This command only sets our own flag.
+          Promise.resolve()
+            .then(() => send('ready', command.fields, command.readyRetries - 1))
+            .then(command.resolve, command.reject);
+          return;
+        }
         if (command) { pending.delete(message.actionId); command.reject(error); }
         surface(error);
       }
@@ -84,14 +92,14 @@ export function createOnlineGame({
       return {...session};
     } catch (error) { throw surface(error); }
   }
-  function send(action, fields = {}) {
+  function send(action, fields = {}, readyRetries = 0) {
     if (status !== 'connected' || socket?.readyState !== 1 || !Number.isInteger(state?.revision)) {
       throw surface(new Error('接続と最新の状態を確認してください。'));
     }
     const actionId = globalThis.crypto.randomUUID();
     const payload = {...fields,action,actionId,expectedRevision:state.revision};
     return new Promise((resolve, reject) => {
-      pending.set(actionId, {resolve,reject});
+      pending.set(actionId, {resolve,reject,fields,readyRetries});
       try { socket.send(JSON.stringify(payload)); }
       catch (error) { pending.delete(actionId); reject(surface(error)); }
     });
@@ -109,7 +117,7 @@ export function createOnlineGame({
       state = null; stopped = false; retries = 0; connect(); return true;
     },
     send,
-    setReady: ready => send('ready', {ready:!!ready}),
+    setReady: ready => send('ready', {ready:!!ready}, 3),
     start: () => send('start'),
     async leaveRoom() {
       const result=await send('leave');

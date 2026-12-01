@@ -8,7 +8,7 @@
     "limitations": "Mobile viewport and touch emulation. No physical mobile audio, thermals, Safari timing, or long-run performance measurement."
   },
   "testSuite": {
-    "passed": 833,
+    "passed": 834,
     "failed": 0,
     "questionValidationCount": 259
   },
@@ -85,7 +85,7 @@
       "rematch"
     ]
   },
-  "friendRoom": "Four 390px browser contexts; ready, start, discard synchronization and session restoration on reload verified. Concealed hands stayed private.",
+  "friendRoom": "Four 390px browser contexts: simultaneous readiness, six stale revisions handled locally, start, synchronized discard and session restoration on reload. Concealed hands stayed private.",
   "soundFailure": "Nine blocked WAV loads; gesture started BGM, BGM muted independently, procedural effects started, touch discard and viewport rotation verified.",
   "metrics": {
     "before": [
@@ -244,5 +244,6 @@
         }
       }
     ]
-  }
+  },
+  "offline": "With the local HTTP server stopped after Service Worker v65 finished installation, the cached direct entry loaded and accepted the first discard."
 }

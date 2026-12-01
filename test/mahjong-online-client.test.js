@@ -64,6 +64,34 @@ test('stale errors reject pending play, remain observable, and deliver authorita
   const next = h.game.send('pass'); assert.equal(h.socket.sent[2].expectedRevision,9); h.socket.message({type:'ack',actionId:h.socket.sent[2].actionId}); await next;
 });
 
+test('only lobby readiness retries a stale revision with a fresh command ID', async t => {
+  const h = await connected(await load()); t.after(() => h.game.stop());
+  const ready = h.game.setReady(true);
+  const initial = h.socket.sent.at(-1);
+  h.socket.message({type:'error',code:'STALE_STATE',actionId:initial.actionId,state:{phase:'LOBBY',revision:5}});
+  await Promise.resolve();
+  const retry = h.socket.sent.at(-1);
+  assert.notEqual(retry.actionId,initial.actionId);
+  assert.equal(retry.expectedRevision,5);
+  assert.equal(retry.ready,true);
+  assert.equal(h.errors.length,0);
+  h.socket.message({type:'ack',actionId:retry.actionId,revision:6});
+  assert.equal((await ready).revision,6);
+
+  const pending = h.game.setReady(false);
+  const rejected = assert.rejects(pending,{code:'STALE_STATE'});
+  const attempts = new Set();
+  for (let revision=6; revision<=9; revision++) {
+    const wire = h.socket.sent.at(-1);
+    attempts.add(wire.actionId);
+    h.socket.message({type:'error',code:'STALE_STATE',actionId:wire.actionId,state:{phase:'LOBBY',revision}});
+    await Promise.resolve();
+  }
+  await rejected;
+  assert.equal(attempts.size,4);
+  assert.equal(h.errors.length,1);
+});
+
 test('HTTP errors surface without opening a socket or storing credentials', async () => {
   const h = harness(await load(), {fetchImpl:async () => ({ok:false,json:async () => ({error:'ROOM_FULL',message:'満員です'})})});
   await assert.rejects(h.game.joinRoom('1111','A'), error => error.code==='ROOM_FULL' && error.message==='満員です');
