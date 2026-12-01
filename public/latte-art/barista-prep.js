@@ -1,5 +1,6 @@
 import {
   ESPRESSO_DENSITY,
+  MAX_ESPRESSO_ML,
   MAX_STEAM_TEMPERATURE,
   MIN_ESPRESSO_ML,
   MIN_MILK_TEMPERATURE,
@@ -20,6 +21,8 @@ const DEPTH_HINTS = {
   deep: '深い位置では渦が弱くなり、ミルクは温まります。',
 };
 const SHOT_PHASES = { infusion: '蒸らし中', drops: '最初の滴', flow: '抽出中', full: '抽出上限' };
+const STEAM_TARGET_MIN = 55;
+const STEAM_TARGET_MAX = 65;
 
 const TEMPLATE = `
   <div class="barista-prep" data-prep-stage="espresso">
@@ -47,37 +50,60 @@ const TEMPLATE = `
           <p data-prep="instruction"></p>
         </div>
         <div data-prep="espresso-panel">
-          <dl class="prep-readouts" aria-label="抽出のメーター">
-            <div><dt>抽出量</dt><dd data-prep="shot-volume">0.0 mL</dd></div>
-            <div><dt>抽出時間</dt><dd data-prep="shot-time">0.0 s</dd></div>
-            <div><dt>温度</dt><dd data-prep="shot-temperature">22 °C</dd></div>
-          </dl>
-          <fieldset class="prep-fields" data-prep="shot-settings" aria-label="抽出の設定">
-            <label class="prep-grind" for="prepGrind">挽き目 <output data-prep="grind-value" for="prepGrind">中細挽き</output></label>
-            <input type="range" id="prepGrind" data-prep="grind" min="0" max="4" step="1" value="2" aria-valuetext="中細挽き">
-            <div class="prep-secondary-fields">
-              <label class="prep-dose" for="prepDose">豆の量
-                <select id="prepDose" data-prep="dose">
-                  <option value="16">16 g</option>
-                  <option value="18" selected>18 g</option>
-                  <option value="20">20 g</option>
-                </select>
-              </label>
-              <label class="prep-preheat"><input type="checkbox" data-prep="preheat" checked> カップを温める</label>
+          <div class="prep-instrument" data-prep="shot-console">
+            <dl class="prep-instrument-readouts" aria-label="抽出のメーター">
+              <div class="prep-instrument-primary"><dt>抽出量</dt><dd data-prep="shot-volume">0.0 mL</dd></div>
+              <div><dt>経過</dt><dd data-prep="shot-time">0.0 s</dd></div>
+              <div><dt>カップ内</dt><dd data-prep="shot-temperature">—</dd></div>
+            </dl>
+            <div class="prep-meter-track">
+              <progress data-prep="shot-progress" aria-label="抽出量（mL）" max="${MAX_ESPRESSO_ML}" value="0"></progress>
+              <i class="prep-shot-target" aria-hidden="true"></i>
             </div>
-          </fieldset>
+            <div class="prep-meter-scale">
+              <span aria-hidden="true">0</span>
+              <span data-prep="shot-target">目安 38 mL</span>
+              <span aria-hidden="true">${MAX_ESPRESSO_ML}</span>
+            </div>
+          </div>
           <div class="prep-actions">
             <button type="button" class="prep-primary" data-prep="shot-toggle">抽出を始める</button>
             <button type="button" class="prep-primary" data-prep="to-steam" hidden>ミルクへ進む <span aria-hidden="true">→</span></button>
             <button type="button" class="prep-outline" data-prep="shot-reset" hidden>淹れ直す</button>
           </div>
+          <details class="prep-recipe" data-prep="recipe">
+            <summary><span>レシピ設定</span><span data-prep="recipe-summary"></span></summary>
+            <fieldset class="prep-fields" data-prep="shot-settings" aria-label="抽出の設定">
+              <label class="prep-grind" for="prepGrind">挽き目 <output data-prep="grind-value" for="prepGrind">中細挽き</output></label>
+              <input type="range" id="prepGrind" data-prep="grind" min="0" max="4" step="1" value="2" aria-valuetext="中細挽き">
+              <div class="prep-secondary-fields">
+                <label class="prep-dose" for="prepDose">豆の量
+                  <select id="prepDose" data-prep="dose">
+                    <option value="16">16 g</option>
+                    <option value="18" selected>18 g</option>
+                    <option value="20">20 g</option>
+                  </select>
+                </label>
+                <label class="prep-preheat"><input type="checkbox" data-prep="preheat" checked> カップを温める</label>
+              </div>
+            </fieldset>
+          </details>
         </div>
         <div data-prep="steam-panel" hidden>
-          <dl class="prep-readouts" aria-label="ミルクのメーター">
-            <div><dt>温度</dt><dd data-prep="milk-temperature">5 °C</dd></div>
-            <div><dt>泡の割合</dt><dd data-prep="milk-foam">0 %</dd></div>
-            <div><dt>泡のきめ</dt><dd data-prep="milk-texture">—</dd></div>
-          </dl>
+          <div class="prep-instrument" data-prep="milk-console" style="--steam-target-start:${STEAM_TARGET_MIN / MAX_STEAM_TEMPERATURE * 100}%;--steam-target-end:${(1 - STEAM_TARGET_MAX / MAX_STEAM_TEMPERATURE) * 100}%">
+            <dl class="prep-instrument-readouts" aria-label="ミルクのメーター">
+              <div class="prep-instrument-primary"><dt>ミルク温度</dt><dd data-prep="milk-temperature">5 °C</dd></div>
+              <div><dt>泡の割合</dt><dd data-prep="milk-foam">0 %</dd></div>
+              <div><dt>泡のきめ</dt><dd data-prep="milk-texture">—</dd></div>
+            </dl>
+            <div class="prep-meter-track">
+              <progress data-prep="milk-progress" aria-label="ミルク温度（°C）" max="${MAX_STEAM_TEMPERATURE}" value="5"></progress>
+              <i class="prep-milk-target" aria-hidden="true"></i>
+            </div>
+            <div class="prep-meter-scale">
+              <span aria-hidden="true">0</span><span>目安 ${STEAM_TARGET_MIN}〜${STEAM_TARGET_MAX} °C</span><span aria-hidden="true">${MAX_STEAM_TEMPERATURE}</span>
+            </div>
+          </div>
           <fieldset class="prep-fields prep-depth" aria-describedby="prepDepthHint">
             <legend>ノズルの深さ</legend>
             <div class="prep-depth-options">
@@ -151,16 +177,37 @@ export function mountBaristaPrep(host, { onReady, onExit, onSound = () => {} }) 
     if (stage === 'espresso') {
       setText(ui['shot-volume'], `${shot.volume.toFixed(1)} mL`);
       setText(ui['shot-time'], `${shot.time.toFixed(1)} s`);
-      setText(ui['shot-temperature'], `${Math.round(shot.temperature)} °C`);
-      const label = running ? SHOT_PHASES[shot.phase] : shotStopped ? '抽出完了' : '抽出待ち';
+      setText(ui['shot-temperature'], shot.volume > 0 ? `${Math.round(shot.temperature)} °C` : '—');
+      ui['shot-progress'].value = shot.volume;
+      const target = targetVolume();
+      const inRange = shot.volume >= target * .88 && shot.volume <= target * 1.12;
+      ui['shot-console'].toggleAttribute('data-in-range', inRange);
+      const label = running || shot.phase === 'full' ? SHOT_PHASES[shot.phase] : shotStopped ? '抽出停止' : '抽出待ち';
       setText(ui['machine-state'], label);
     } else {
       setText(ui['milk-temperature'], `${Math.round(milk.temperature)} °C`);
       setText(ui['milk-foam'], `${Math.round(milk.foam * 100)} %`);
       setText(ui['milk-texture'], milk.temperature === 5 ? '—' : textureLabel(milk));
+      ui['milk-progress'].value = milk.temperature;
+      ui['milk-console'].toggleAttribute('data-in-range', milk.temperature >= STEAM_TARGET_MIN && milk.temperature <= STEAM_TARGET_MAX);
       const label = running ? 'スチーム中' : milkStopped ? 'スチーム停止' : 'スチーム待ち';
       setText(ui['machine-state'], label);
     }
+  }
+
+  function targetVolume() {
+    return Number(ui.dose.value) * 2 / ESPRESSO_DENSITY;
+  }
+
+  function updateRecipe() {
+    const grind = GRIND_NAMES[Number(ui.grind.value)];
+    const target = targetVolume();
+    setText(ui['grind-value'], grind);
+    ui.grind.setAttribute('aria-valuetext', grind);
+    setText(ui['recipe-summary'], `${grind} · ${ui.dose.value} g · ${ui.preheat.checked ? '予熱あり' : '予熱なし'}`);
+    setText(ui['shot-target'], `目安 ${Math.round(target)} mL`);
+    ui['shot-console'].style.setProperty('--shot-target', `${(target / MAX_ESPRESSO_ML) * 100}%`);
+    updateInstruction();
   }
 
   function updateControls() {
@@ -194,8 +241,8 @@ export function mountBaristaPrep(host, { onReady, onExit, onSound = () => {} }) 
 
   function updateInstruction() {
     if (stage === 'espresso') {
-      const targetMl = Math.round(Number(ui.dose.value) * 2 / ESPRESSO_DENSITY);
-      if (!shotStopped) setText(ui.instruction, `抽出量が ${targetMl} mL 前後になったら止めます。`);
+      const targetMl = targetVolume();
+      if (!shotStopped) setText(ui.instruction, running ? 'クレマの色と抽出量を見ながら、目安で止めます。' : '挽き目と豆の量を選び、抽出を始めます。');
       else if (shot.volume < MIN_ESPRESSO_ML) setText(ui.instruction, '量が足りません。淹れ直して、もう少し長く抽出します。');
       else if (shot.quality >= 0.79) setText(ui.instruction, '抽出量が豆の量と釣り合い、クレマが残りました。');
       else if (shot.volume > targetMl * 1.12) setText(ui.instruction, '抽出が長めです。クレマの色が薄くなりました。');
@@ -301,6 +348,7 @@ export function mountBaristaPrep(host, { onReady, onExit, onSound = () => {} }) 
       return;
     }
     shot = createExtraction({ grind: Number(ui.grind.value), dose: Number(ui.dose.value), preheat: ui.preheat.checked });
+    ui.recipe.open = false;
     start();
   });
   click('shot-reset', () => {
@@ -333,12 +381,9 @@ export function mountBaristaPrep(host, { onReady, onExit, onSound = () => {} }) 
     const ingredients = getPreparedIngredients(shot, milk);
     if (!running && shotStopped && milkStopped && ingredients) onReady(ingredients);
   });
-  ui.grind.addEventListener('input', () => {
-    const label = GRIND_NAMES[Number(ui.grind.value)];
-    setText(ui['grind-value'], label);
-    ui.grind.setAttribute('aria-valuetext', label);
-  }, { signal });
-  ui.dose.addEventListener('change', updateInstruction, { signal });
+  ui.grind.addEventListener('input', updateRecipe, { signal });
+  ui.dose.addEventListener('change', updateRecipe, { signal });
+  ui.preheat.addEventListener('change', updateRecipe, { signal });
   function setDepth(next) {
     if (depth === next) return;
     if (running) advanceTo(view.performance.now());
@@ -378,6 +423,7 @@ export function mountBaristaPrep(host, { onReady, onExit, onSound = () => {} }) 
   motion.addEventListener('change', draw, { signal });
   const resize = new view.ResizeObserver(draw);
   resize.observe(ui.scene);
+  updateRecipe();
   updateControls();
   draw();
   ui.title.focus({ preventScroll: true });

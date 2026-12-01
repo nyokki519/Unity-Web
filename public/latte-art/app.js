@@ -586,7 +586,7 @@ function loadPrepStyles() {
   prepStyles ??= new Promise((resolve, reject) => {
     const link = document.createElement('link');
     link.rel = 'stylesheet';
-    link.href = new URL('./barista-prep.css?v=barista-1', import.meta.url);
+    link.href = new URL('./barista-prep.css?v=espresso-workstation-1', import.meta.url);
     link.onload = resolve;
     link.onerror = () => {
       link.remove();
@@ -617,7 +617,7 @@ async function openPrep() {
   $('prepHost').replaceChildren(loading);
   dialog.showModal();
   try {
-    const [{ mountBaristaPrep }] = await Promise.all([import('./barista-prep.js?v=barista-1'), loadPrepStyles()]);
+    const [{ mountBaristaPrep }] = await Promise.all([import('./barista-prep.js?v=espresso-workstation-1'), loadPrepStyles()]);
     if (!dialog.open || request !== prepRequest) return;
     prepCleanup = mountBaristaPrep($('prepHost'), {
       onExit: () => dialog.close(),

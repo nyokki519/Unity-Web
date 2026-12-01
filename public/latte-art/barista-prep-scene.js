@@ -4,12 +4,16 @@ const WIDTH = 1024;
 const HEIGHT = 650;
 const SHOT_X = 435;
 const STEAM_X = 700;
+const GAUGE_X = 307;
+const GAUGE_Y = 241;
 const PI2 = Math.PI * 2;
 
 const SHOT_BOWL = 'M339 438 C344 475 360 504 391 523 C413 536 457 537 481 523 C508 507 525 475 532 438 Z';
 const SHOT_FLOOR_RADIUS = 28;
 const SHOT_FULL_RADIUS = 86;
 const SHOT_SPOUTS = [420, 449];
+const SCALE_TOP = 'M351 498 H523 L573 529 Q578 534 571 536 H324 Q316 536 320 531 Z';
+const SCALE_FRONT = 'M320 532 Q320 537 327 537 H572 Q577 535 577 531 L574 546 Q573 551 568 551 H327 Q324 550 323 546 Z';
 const PITCHER_BOWL = 'M601 435 C617 469 618 509 638 532 C657 554 712 564 746 538 C768 521 778 472 783 428 Z';
 const PITCHER_RIM = 'M600 435 C600 425 621 426 633 411 C653 387 696 386 734 393 C768 399 784 412 783 428 C783 448 746 475 701 478 C655 479 624 453 600 435 Z';
 const MACHINE = 'M213 181 Q213 155 245 149 L806 149 Q848 150 868 179 L881 227 L881 431 L205 444 L205 202 Z';
@@ -170,7 +174,7 @@ function paintMachine(ctx) {
   rectangle(ctx, 207, 551, 80, 18, [0, 0, 6, 6], '#151818');
   rectangle(ctx, 804, 551, 78, 16, [0, 0, 6, 6], '#171b17');
 
-  fill(ctx, FACE, linear(ctx, 240, 191, 775, 324, [[0, '#b7b8a2'], [0.11, '#727e72'], [0.43, '#acb09e'], [0.65, '#7c8c81'], [1, '#344742']]));
+  fill(ctx, FACE, linear(ctx, 240, 191, 775, 324, [[0, '#bbb9aa'], [0.11, '#858984'], [0.43, '#bdc0b6'], [0.65, '#858e89'], [1, '#3e4c49']]));
   fill(ctx, FACE, linear(ctx, 532, 187, 532, 302, [[0, '#e1d9b950'], [0.07, '#ffffff1b'], [0.49, '#ffffff00'], [0.83, '#253b3259'], [0.97, '#15211b74'], [1, '#07110ce0']]));
   brushing(ctx, FACE, 213, 186, 633, 117, 2400, 607);
   stroke(ctx, 'M228 213 Q228 197 248 196 L813 196 Q829 197 834 214', '#d9dcc388', 1.75);
@@ -194,7 +198,7 @@ function paintMachine(ctx) {
   rectangle(ctx, 43, -12, 105, 1, 1, '#b5bca34c');
   ctx.restore();
 
-  paintGauge(ctx, 276, 241);
+  paintGauge(ctx, GAUGE_X, GAUGE_Y);
   rectangle(ctx, 368, 222, 131, 39, 5, '#35473e');
   rectangle(ctx, 371, 225, 125, 33, 4, '#172521');
   stroke(ctx, 'M372 256 L494 256', '#b6b9a259', 1);
@@ -216,8 +220,23 @@ function paintGauge(ctx, x, y) {
     ctx.lineWidth = 1;
     ctx.stroke();
   }
-  stroke(ctx, 'M275 242 L266 225', '#813d2b', 1.9);
-  ellipse(ctx, x, y, 3, 3, '#675c49');
+  ctx.beginPath();
+  ctx.arc(x, y, 15, -1.07, -.27);
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = '#968050';
+  ctx.stroke();
+}
+
+function paintGaugeNeedle(ctx, shot, extracting) {
+  const load = extracting ? Math.min(1, shot.time / 2.2) : 0;
+  const angle = Math.PI * (.77 + 1.07 * load);
+  ctx.beginPath();
+  ctx.moveTo(GAUGE_X, GAUGE_Y);
+  ctx.lineTo(GAUGE_X + Math.cos(angle) * 18, GAUGE_Y + Math.sin(angle) * 18);
+  ctx.lineWidth = 1.8;
+  ctx.strokeStyle = '#863f2f';
+  ctx.stroke();
+  ellipse(ctx, GAUGE_X, GAUGE_Y, 3, 3, '#675c49');
 }
 
 function paintKnob(ctx, x, y) {
@@ -242,6 +261,21 @@ const cupSpeckles = makeParticles(128, 208);
 const cremaParticles = makeParticles(130, 116);
 const milkParticles = makeParticles(215, 53);
 
+function paintShotScale(ctx) {
+  shadeEllipse(ctx, 446, 542, 157, 24, '#10130fc9');
+  fill(ctx, SCALE_FRONT, linear(ctx, 442, 531, 442, 552, [
+    [0, '#4c4e42'], [.17, '#343932'], [.72, '#161c19'], [1, '#0d110f'],
+  ]));
+  fill(ctx, SCALE_TOP, linear(ctx, 424, 497, 450, 537, [
+    [0, '#4d524a'], [.35, '#3d4239'], [.9, '#292f28'], [1, '#5d5e4d'],
+  ]));
+  brushing(ctx, SCALE_TOP, 320, 498, 260, 41, 350, 668);
+  stroke(ctx, 'M325 536 H572', '#aca18a65', 1.2);
+  stroke(ctx, 'M346 542 H397 M487 542 H548', '#222924');
+  rectangle(ctx, 424, 540, 46, 5, 2, '#0b100e');
+  rectangle(ctx, 445, 541, 5, 1.8, 1, '#acad85');
+}
+
 function makeParticles(count, seed) {
   const random = randomSequence(seed);
   return Array.from({ length: count }, () => ({
@@ -261,7 +295,7 @@ export function espressoSurface(volume) {
 }
 
 function paintCup(ctx, shot, clock, extracting, reduced) {
-  shadeEllipse(ctx, SHOT_X + 6, 531, 144, 27, '#14180fe8');
+  shadeEllipse(ctx, SHOT_X + 6, 528, 103, 15, '#11140fe8');
   const handle = 'M516 454 C570 427 587 447 578 473 C571 497 535 508 510 500 L512 485 C545 488 560 466 559 458 C552 453 542 456 524 467 Z';
   fill(ctx, handle, linear(ctx, 545, 441, 560, 500, [[0, '#fff3d7'], [0.2, '#d9bd93'], [0.56, '#a58461'], [0.69, '#f2d8a9'], [1, '#896b4d']]));
   stroke(ctx, 'M524 454 C560 440 575 443 575 457', '#fff8d48e', 2);
@@ -306,6 +340,13 @@ function paintCrema(ctx, shot, { y, width, height, landingY }, clock, extracting
     [[0, '#ffe1b14d'], [.47, '#f8ba6828'], [1, '#f8ba6800']]);
   ctx.fillRect(SHOT_X - width, y - height, width * 2, height * 2);
   const spin = reduced ? 0 : shot.time * .38;
+  for (let i = 0; i < 8; i++) {
+    const angle = i * 2.3999 + spin * .45;
+    const spread = .22 + i * .069;
+    const tint = i % 3 === 0 ? '#4a210f75' : i % 2 ? '#f0a85362' : '#da8b4c6e';
+    shadeEllipse(ctx, SHOT_X + Math.cos(angle) * width * spread, y + Math.sin(angle) * height * spread,
+      width * (.24 + (i % 3) * .08), Math.max(.1, height * .31), tint);
+  }
   for (const p of cremaParticles) {
     const angle = p.angle + spin * (1 - p.radial);
     const x = SHOT_X + Math.cos(angle) * p.radial * width;
@@ -326,8 +367,8 @@ function paintCrema(ctx, shot, { y, width, height, landingY }, clock, extracting
   if (extracting && shot.phase === 'flow') {
     for (const [index, x] of SHOT_SPOUTS.entries()) {
       const pulse = reduced ? .4 : (clock * 3.05 + index * .32) % 1;
-      ellipse(ctx, x, landingY, 3 + pulse * 12, 1 + pulse * 4.5, '#542d1b40', '#f5c38c54', .8);
-      ellipse(ctx, x, landingY, 2.3, 1.05, '#633218be');
+      ellipse(ctx, x, landingY, 3 + pulse * 13, 1 + pulse * 5.5, '#542d1b30', '#f5c38c65', .8);
+      ellipse(ctx, x, landingY, 3.4, 1.4, '#5b2a17bd', '#e8a5688a', .55);
     }
   }
   ctx.restore();
@@ -335,8 +376,8 @@ function paintCrema(ctx, shot, { y, width, height, landingY }, clock, extracting
 
 function paintStreams(ctx, shot, clock, { landingY }, reduced) {
   const pale = shot.blonding;
-  const tea = `rgb(${132 + pale * 62} ${56 + pale * 56} ${21 + pale * 27})`;
-  const amber = `rgb(${193 + pale * 47} ${101 + pale * 52} ${44 + pale * 30})`;
+  const tea = `rgb(${111 + pale * 81} ${40 + pale * 71} ${15 + pale * 31})`;
+  const amber = `rgb(${193 + pale * 47} ${96 + pale * 60} ${39 + pale * 33})`;
   ctx.lineCap = 'round';
   for (const [index, x] of SHOT_SPOUTS.entries()) {
     const shimmer = reduced ? 0 : Math.sin(clock * 23 + index) * 1.6;
@@ -347,14 +388,14 @@ function paintStreams(ctx, shot, clock, { landingY }, reduced) {
       ellipse(ctx, x - 0.6, y - 1.5, 0.7, 3.1, '#f9d99a7c');
       continue;
     }
-    const width = 3.3 + Math.sin(clock * 19 + index) * 0.44 - pale * 0.5;
+    const width = 3.7 + (reduced ? 0 : Math.sin(clock * 19 + index) * 0.52) - pale * 0.6;
     ctx.beginPath();
     ctx.moveTo(x, 364);
     ctx.bezierCurveTo(x + shimmer, 394, x - shimmer, landingY - 15, x, landingY);
     ctx.strokeStyle = '#32190d7e';
     ctx.lineWidth = width + 2;
     ctx.stroke();
-    ctx.strokeStyle = linear(ctx, x - 2, 365, x + 4, 365, [[0, amber], [0.58, tea], [1, '#5f2b17']]);
+    ctx.strokeStyle = linear(ctx, x - 2, 365, x + 3, 365, [[0, '#361909'], [.2, amber], [.54, tea], [1, '#5f2b17']]);
     ctx.lineWidth = width;
     ctx.stroke();
     ctx.lineCap = 'butt';
@@ -478,6 +519,7 @@ export function createBaristaScene(canvas) {
   const base = backing.getContext('2d', { alpha: false });
   paintCafe(base);
   paintMachine(base);
+  paintShotScale(base);
 
   return ({ stage, shot, milk, depth, clock, extracting, steaming, reduced }) => {
     const { width, height } = canvas.getBoundingClientRect();
@@ -489,17 +531,19 @@ export function createBaristaScene(canvas) {
       canvas.width = pixelsWide;
       canvas.height = pixelsHigh;
     }
-    const progress = stage === 'espresso' ? Math.min(1, shot.volume / 29) : Math.min(1, (milk.temperature - 5) / 42);
+    const espresso = stage === 'espresso';
+    const progress = Math.min(1, (milk.temperature - 5) / 42);
     const close = reduced ? 0 : progress * progress * (3 - 2 * progress);
-    const focalX = stage === 'espresso' ? SHOT_X + 22 - 13 * close : STEAM_X - 28 + 10 * close;
-    const focalY = 356 + (stage === 'espresso' ? 28 : 26) * close;
-    const zoom = Math.max(height / 451, width / 845) * (1 + .12 * close);
+    const focalX = espresso ? SHOT_X + 15 : STEAM_X - 28 + 10 * close;
+    const focalY = espresso ? 386 : 356 + 26 * close;
+    const zoom = espresso ? Math.max(height / 350, width / 735) : Math.max(height / 451, width / 845) * (1 + .12 * close);
     const x = Math.min(0, Math.max(width - WIDTH * zoom, width * 0.5 - focalX * zoom));
     const y = height * 0.5 - focalY * zoom;
     ctx.setTransform(zoom * ratio, 0, 0, zoom * ratio, x * ratio, y * ratio);
     ctx.fillStyle = '#23302c';
     ctx.fillRect(-WIDTH, -HEIGHT, WIDTH * 3, HEIGHT * 3);
     ctx.drawImage(backing, 0, 0);
+    paintGaugeNeedle(ctx, shot, extracting);
     paintDisplay(ctx, stage, shot, milk, extracting || steaming);
     paintCup(ctx, shot, clock, extracting, reduced);
     if (stage === 'steam') paintPitcher(ctx, milk, depth, clock, steaming, reduced);
