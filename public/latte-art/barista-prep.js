@@ -54,7 +54,7 @@ const TEMPLATE = `
             <dl class="prep-instrument-readouts" aria-label="抽出のメーター">
               <div class="prep-instrument-primary"><dt>抽出量</dt><dd data-prep="shot-volume">0.0 mL</dd></div>
               <div><dt>経過</dt><dd data-prep="shot-time">0.0 s</dd></div>
-              <div><dt>カップ内</dt><dd data-prep="shot-temperature">—</dd></div>
+              <div><dt>液温</dt><dd data-prep="shot-temperature">—</dd></div>
             </dl>
             <div class="prep-meter-track">
               <progress data-prep="shot-progress" aria-label="抽出量（mL）" max="${MAX_ESPRESSO_ML}" value="0"></progress>
@@ -84,7 +84,7 @@ const TEMPLATE = `
                     <option value="20">20 g</option>
                   </select>
                 </label>
-                <label class="prep-preheat"><input type="checkbox" data-prep="preheat" checked> カップを温める</label>
+                <label class="prep-preheat"><input type="checkbox" data-prep="preheat" checked> グラスを温める</label>
               </div>
             </fieldset>
           </details>
@@ -247,7 +247,7 @@ export function mountBaristaPrep(host, { onReady, onExit, onSound = () => {} }) 
       else if (shot.quality >= 0.79) setText(ui.instruction, '抽出量が豆の量と釣り合い、クレマが残りました。');
       else if (shot.volume > targetMl * 1.12) setText(ui.instruction, '抽出が長めです。クレマの色が薄くなりました。');
       else if (shot.volume < targetMl * 0.88) setText(ui.instruction, '短めの抽出です。好みの濃さで次へ進めます。');
-      else setText(ui.instruction, '抽出量は目安に近づきました。挽き目やカップの温度でもクレマの状態が変わります。');
+      else setText(ui.instruction, '抽出量は目安に近づきました。挽き目や器の予熱でもクレマの状態が変わります。');
     } else if (milkStopped && milk.temperature < MIN_MILK_TEMPERATURE) {
       setText(ui.instruction, 'まだ冷たいので、スチームを再開します。');
     } else if (milkStopped && milk.temperature > 65) {

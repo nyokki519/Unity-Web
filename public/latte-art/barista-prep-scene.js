@@ -8,9 +8,9 @@ const GAUGE_X = 307;
 const GAUGE_Y = 241;
 const PI2 = Math.PI * 2;
 
-const SHOT_BOWL = 'M339 438 C344 475 360 504 391 523 C413 536 457 537 481 523 C508 507 525 475 532 438 Z';
-const SHOT_FLOOR_RADIUS = 28;
-const SHOT_FULL_RADIUS = 86;
+const SHOT_GLASS = 'M373 426 L384 516 C387 539 482 539 486 516 L497 426 Z';
+const SHOT_FLOOR_RADIUS = 43;
+const SHOT_FULL_RADIUS = 55;
 const SHOT_SPOUTS = [420, 449];
 const SCALE_TOP = 'M351 498 H523 L573 529 Q578 534 571 536 H324 Q316 536 320 531 Z';
 const SCALE_FRONT = 'M320 532 Q320 537 327 537 H572 Q577 535 577 531 L574 546 Q573 551 568 551 H327 Q324 550 323 546 Z';
@@ -254,10 +254,6 @@ function paintKnob(ctx, x, y) {
   rectangle(ctx, x - 1, y - 18, 2, 7, 1, '#e2dfbb');
 }
 
-const ceramic = [
-  [0, '#92795d'], [0.1, '#c5ac88'], [0.29, '#f8e9cc'], [0.51, '#e4cda9'], [0.78, '#ad9072'], [1, '#765f48'],
-];
-const cupSpeckles = makeParticles(128, 208);
 const cremaParticles = makeParticles(130, 116);
 const milkParticles = makeParticles(215, 53);
 
@@ -285,45 +281,75 @@ function makeParticles(count, seed) {
 
 export function espressoSurface(volume) {
   const fill = Math.max(0, Math.min(1, volume / MAX_ESPRESSO_ML));
-  // For a widening bowl, the volume below a level is proportional to the
-  // difference of the cubed radii of the bottom and the surface.
+  // This tapered glass widens gently with height. Integrating its cross section
+  // gives the difference of the cubed radii at the floor and liquid surface.
   const radius = Math.cbrt(SHOT_FLOOR_RADIUS ** 3 + (SHOT_FULL_RADIUS ** 3 - SHOT_FLOOR_RADIUS ** 3) * fill);
   const depth = (radius - SHOT_FLOOR_RADIUS) / (SHOT_FULL_RADIUS - SHOT_FLOOR_RADIUS);
-  const y = 464 - 32 * depth;
+  const y = 518 - 70 * depth;
   const width = radius * Math.sqrt(Math.max(0, Math.min(1, volume / .75)));
-  return { y, width, height: width * .445, landingY: y + radius * .054 };
+  return { y, width, height: width * .34, landingY: y + radius * .045 };
 }
 
-function paintCup(ctx, shot, clock, extracting, reduced) {
-  shadeEllipse(ctx, SHOT_X + 6, 528, 103, 15, '#11140fe8');
-  const handle = 'M516 454 C570 427 587 447 578 473 C571 497 535 508 510 500 L512 485 C545 488 560 466 559 458 C552 453 542 456 524 467 Z';
-  fill(ctx, handle, linear(ctx, 545, 441, 560, 500, [[0, '#fff3d7'], [0.2, '#d9bd93'], [0.56, '#a58461'], [0.69, '#f2d8a9'], [1, '#896b4d']]));
-  stroke(ctx, 'M524 454 C560 440 575 443 575 457', '#fff8d48e', 2);
-  ellipse(ctx, SHOT_X, 526, 50, 10, '#997e5d', '#d2b891', 1.4);
-  fill(ctx, SHOT_BOWL, linear(ctx, 334, 460, 534, 510, ceramic));
-  fill(ctx, SHOT_BOWL, linear(ctx, 437, 442, 437, 531, [[0, '#f9e8c85c'], [0.54, '#ffffff00'], [0.85, '#744d2f32'], [1, '#623b2373']]));
+const shotGraduations = [10, 20, 30, 40, 50].map(volume => ({ volume, ...espressoSurface(volume) }));
+
+function paintEspressoBody(ctx, shot, { y, width, height }) {
+  const color = Math.round(shot.blonding * 18);
+  ctx.beginPath();
+  ctx.ellipse(SHOT_X, y, width, height, 0, Math.PI, 0, true);
+  ctx.lineTo(SHOT_X + SHOT_FLOOR_RADIUS, 518);
+  ctx.bezierCurveTo(471, 535, 399, 535, SHOT_X - SHOT_FLOOR_RADIUS, 518);
+  ctx.closePath();
+  ctx.fillStyle = linear(ctx, SHOT_X, y, SHOT_X, 535, [
+    [0, `rgb(${107 + color} ${57 + color} 32)`],
+    [.22, `rgb(${75 + color} ${36 + color} 19)`],
+    [1, '#28140e'],
+  ]);
+  ctx.fill();
+  ctx.fillStyle = linear(ctx, SHOT_X - SHOT_FULL_RADIUS, y, SHOT_X + SHOT_FULL_RADIUS, y, [
+    [0, '#a35d27c7'], [.17, '#ad6a3429'], [.46, '#30150b00'], [.76, '#250c0738'], [1, '#a26d3d90'],
+  ]);
+  ctx.fill();
+}
+
+function paintShotGlass(ctx, shot, clock, extracting, reduced) {
+  shadeEllipse(ctx, SHOT_X + 2, 532, 76, 12, '#0c110de8');
+  fill(ctx, SHOT_GLASS, linear(ctx, 369, 470, 502, 470, [
+    [0, '#a5b9ad56'], [.16, '#9fb8aa1a'], [.55, '#e5f3eb10'], [.85, '#465b4e38'], [1, '#ced7c64f'],
+  ]));
+  ellipse(ctx, SHOT_X, 518, 47, 15, '#1f292843', '#c0cec282', 1.75);
+  ellipse(ctx, SHOT_X, 426, 59, 20, '#a1b1a42b');
+  stroke(ctx, 'M373 426 C373 399 497 399 497 426', '#c1cfc3bd', 2);
+
+  const surface = espressoSurface(shot.volume);
+  if (surface.width > .15) {
+    paintEspressoBody(ctx, shot, surface);
+    paintCrema(ctx, shot, surface, clock, extracting, reduced);
+  }
+  if (extracting && (shot.phase === 'flow' || shot.phase === 'drops')) paintStreams(ctx, shot, clock, surface, reduced);
+
+  stroke(ctx, 'M373 426 L384 516 C388 539 482 539 486 516 L497 426',
+    linear(ctx, 371, 435, 496, 480, [[0, '#e4e9d9b0'], [.17, '#cddad776'], [.52, '#e9eee68a'], [.87, '#738a81ad'], [1, '#dce5dbbb']]), 2);
+  stroke(ctx, 'M377 440 L389 511 Q392 522 402 524', '#dbe5d78c', 2.6);
+  stroke(ctx, 'M486 444 L480 510 Q477 521 466 524', '#dae8d169', 1.4);
+  stroke(ctx, 'M384 519 C393 534 477 534 486 519', '#d8e2d1a4', 2.1);
+  stroke(ctx, 'M373 426 C373 453 497 453 497 426', '#e5ede2e4', 2.3);
+  stroke(ctx, 'M379 427 C388 448 480 448 491 427', '#f1f4e57d', 1);
   ctx.save();
-  ctx.clip(path(SHOT_BOWL));
-  for (const p of cupSpeckles) {
-    const x = SHOT_X + Math.sin(p.angle) * p.radial * 99;
-    const y = 479 + Math.cos(p.angle) * p.radial * 63;
-    ellipse(ctx, x, y, 0.3 + p.size * 1.3, 0.25 + p.size * 0.7, p.tone < 0.48 ? '#a579425e' : '#9d734439');
+  ctx.font = '600 8px monospace';
+  ctx.textAlign = 'right';
+  ctx.fillStyle = '#f1e7c8d4';
+  ctx.strokeStyle = '#f1e7c8a6';
+  ctx.lineWidth = 1;
+  for (const { volume, y, width, height } of shotGraduations) {
+    const markY = y + height * .71;
+    const markX = SHOT_X + width * .72;
+    ctx.beginPath();
+    ctx.moveTo(markX - (volume % 20 ? 9 : 12), markY);
+    ctx.lineTo(markX, markY);
+    ctx.stroke();
+    if (volume % 20 === 10) ctx.fillText(String(volume), markX - 12, markY + 2.5);
   }
   ctx.restore();
-  ellipse(ctx, SHOT_X, 437, 97, 49, linear(ctx, 349, 409, 532, 459, [[0, '#c5a277'], [0.23, '#fff2ce'], [0.58, '#f3dfba'], [0.77, '#d2b087'], [1, '#a28363']]), '#866c51', 1.4);
-  ellipse(ctx, SHOT_X, 434, 91, 43, linear(ctx, 424, 394, 449, 476, [
-    [0, '#bda37c'], [.23, '#e5cea8'], [.53, '#bb9b75'], [.81, '#846446'], [1, '#d9bf93'],
-  ]), '#fff2ce', 1.35);
-  ctx.save();
-  ctx.clip();
-  shadeEllipse(ctx, 444, 459, 69, 23, '#4e321d6f');
-  shadeEllipse(ctx, SHOT_X - 3, 464, 31, 12, '#dcc194b5');
-  const surface = espressoSurface(shot.volume);
-  if (surface.width > .15) paintCrema(ctx, shot, surface, clock, extracting, reduced);
-  ctx.restore();
-  stroke(ctx, 'M342 440 C348 466 388 484 433 485 C473 486 515 467 528 444', '#fff0c9c0', 2.2);
-  stroke(ctx, 'M352 437 C355 411 396 394 438 394 C468 394 492 402 509 415', '#fff6d895', 1.4);
-  if (extracting && (shot.phase === 'flow' || shot.phase === 'drops')) paintStreams(ctx, shot, clock, surface, reduced);
 }
 
 function paintCrema(ctx, shot, { y, width, height, landingY }, clock, extracting, reduced) {
@@ -545,7 +571,7 @@ export function createBaristaScene(canvas) {
     ctx.drawImage(backing, 0, 0);
     paintGaugeNeedle(ctx, shot, extracting);
     paintDisplay(ctx, stage, shot, milk, extracting || steaming);
-    paintCup(ctx, shot, clock, extracting, reduced);
+    paintShotGlass(ctx, shot, clock, extracting, reduced);
     if (stage === 'steam') paintPitcher(ctx, milk, depth, clock, steaming, reduced);
     else paintWand(ctx, 382);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
