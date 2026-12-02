@@ -29,7 +29,7 @@ test('pre-infusion releases no espresso and ends in a drop phase before steady f
   assert.ok(flow.volume > drops.volume + 8);
 });
 
-test('espresso rises inside the tapered shot glass and streams land on its surface', () => {
+test('espresso fills the rounded inner bowl, leaving air below the rim at the pump limit', () => {
   const levels = [0, .2, 2, 18, 36, MAX_ESPRESSO_ML].map(espressoSurface);
   assert.equal(levels[0].width, 0);
   assert.ok(levels[1].width < levels[2].width * .6);
@@ -40,9 +40,11 @@ test('espresso rises inside the tapered shot glass and streams land on its surfa
     assert.ok(surface.y < before.y && surface.landingY < before.landingY);
     assert.ok(Math.abs(surface.landingY - surface.y) < surface.height);
   }
-  assert.ok(levels[0].y - levels.at(-1).y >= 65);
-  assert.ok(levels.at(-1).width / levels[2].width < 1.3, 'the glass widens gently');
-  assert.ok(espressoSurface(20).y < (levels[0].y + levels.at(-1).y) / 2 + 10);
+  const fullShot = levels.at(-1);
+  assert.ok(levels[0].y - fullShot.y >= 58);
+  assert.ok(fullShot.depth > .25 && fullShot.depth < .3, 'a 52 mL shot leaves room in the 90 mL glass');
+  assert.ok(espressoSurface(20).y - espressoSurface(40).y < levels[0].y - espressoSurface(20).y,
+    'the same amount rises more over the round floor than in the wide part');
   assert.deepEqual(espressoSurface(MAX_ESPRESSO_ML + 1), levels.at(-1));
 });
 
