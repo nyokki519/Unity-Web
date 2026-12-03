@@ -226,7 +226,7 @@ export function ratingScreen({state,send,draft={}}){
   const panel=el('article','rating-panel');
   panel.append(el('h2','',practice?'ひとりで鑑賞練習':'二つの作品を、見比べる。'),
    el('p','','美術館などが公開する作品画像を見比べ、作者や制作時期を見分ける手がかりを探します。'),
-   el('p','',practice?'AかBを選び、正解と二つの作品の背景を確かめましょう。':'AかBを選ぶと、締切後に選んだ部屋へ。正解の扉が開くと、作品名と解説を読めます。'),
+   el('p','',practice?'AかBを選び、正解と二つの作品の背景を確かめましょう。':'AとBを見比べ、お題に合うと思う方を選択します。締切後に選んだ部屋へ進み、正解の扉が開くと作品名と解説を読めます。'),
    el('p','rating-note','正解数とゲーム内の格付けは最後に発表します。'));
   root.append(panel);
   if(host){
