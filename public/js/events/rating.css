@@ -179,6 +179,7 @@ body.reduce-motion .rating-result-theater .rating-door-b.is-open{transform:rotat
 .rating-gallery-tabs button { min-width: 48px; }
 .rating-gallery-frame {
  position: relative;
+ container-type: size;
  height: clamp(140px, calc(100dvh - 200px), 610px);
  overflow: hidden;
  border: 1px solid #56452d;
@@ -192,7 +193,16 @@ body.reduce-motion .rating-result-theater .rating-door-b.is-open{transform:rotat
  width: 100%;
  height: 100%;
 }
-.rating-gallery-frame[data-enlarged="true"] > .rating-gallery-view { width: 200%; height: 200%; }
+.rating-gallery-frame[data-enlarged="true"] > .rating-gallery-view {
+ --zoomed-width: min(200cqw, calc(200cqh * var(--rating-image-ratio)));
+ --zoomed-height: min(200cqh, calc(200cqw / var(--rating-image-ratio)));
+ width: max(100%, var(--zoomed-width));
+ height: max(100%, var(--zoomed-height));
+}
+.rating-gallery-frame[data-enlarged="true"] .rating-gallery-image {
+ width: var(--zoomed-width);
+ height: var(--zoomed-height);
+}
 .rating-gallery-view[hidden], .rating-gallery [hidden], .rating-work-open [hidden] { display: none; }
 .rating-gallery-image { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
 .rating-gallery-caption { margin: 8px 0 0; color: #eadfcb; font-size: 13px; }

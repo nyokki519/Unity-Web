@@ -8,12 +8,16 @@ function options(question){return ['A','B'].map(key=>{const value=question?.choi
 function imageCard(choice,selected,disabled,onSelect,{blind=false}={}){const card=button('',()=>onSelect(choice.key),`rating-choice${blind?' rating-choice-blind':''}`);card.type='button';card.disabled=disabled;card.setAttribute('aria-pressed',String(selected));if(selected)card.className+=' is-selected';card.append(el('span','rating-choice-letter',choice.key));if(choice.asset){const image=el('img','rating-choice-image');image.src=choice.asset;image.alt=choice.alt;image.loading='eager';image.addEventListener('load',()=>{if(image.naturalWidth>0&&image.naturalHeight>0)image.style.aspectRatio=`${image.naturalWidth} / ${image.naturalHeight}`;});image.addEventListener('error',()=>{image.hidden=true;card.className+=' rating-image-unavailable';});card.append(image);}else{const visual=el('div','rating-choice-art',choice.key==='A'?'✦':'◈');visual.setAttribute('aria-hidden','true');card.append(visual);}card.append(el('span','rating-choice-label',choice.label));return card;}
 const galleryStates = new WeakMap();
 
-function artworkImage(choice, className) {
+function artworkImage(choice, className, onLoad) {
  const image = el('img', className);
  const unavailable = el('span', 'rating-work-unavailable', '画像を読み込めませんでした');
  unavailable.hidden = true;
  image.alt = choice.alt;
- image.addEventListener('load', () => { image.hidden = false; unavailable.hidden = true; });
+ image.addEventListener('load', () => {
+  image.hidden = false;
+  unavailable.hidden = true;
+  onLoad?.();
+ });
  image.addEventListener('error', () => { image.hidden = true; unavailable.hidden = false; });
  image.src = choice.asset;
  return {image, unavailable};
@@ -48,12 +52,16 @@ function artworkViewer(choices, draft) {
  const frame = el('div', 'rating-gallery-frame');
  frame.setAttribute('role', 'group');
  frame.setAttribute('aria-label', '拡大した作品をスクロールして見る');
- const works = choices.map(choice => artworkImage(choice, 'rating-gallery-image'));
+ const works = choices.map((choice,index) => artworkImage(choice, 'rating-gallery-image', () => {
+  if (dialog.open && settings.index === index) refresh();
+ }));
  const caption = el('p', 'rating-gallery-caption');
  caption.setAttribute('aria-live', 'polite');
 
  const refresh = () => {
-  const wasEnlarged = frame.dataset.enlarged === 'true';
+  const {naturalWidth, naturalHeight} = works[settings.index].image;
+  const ratio = naturalWidth && naturalHeight ? naturalWidth / naturalHeight : 1;
+  frame.style.setProperty('--rating-image-ratio', String(ratio));
   frame.dataset.enlarged = String(settings.enlarged);
   frame.tabIndex = settings.enlarged ? 0 : -1;
   zoom.textContent = settings.enlarged ? '全体を表示' : '細部を拡大';
@@ -63,7 +71,7 @@ function artworkViewer(choices, draft) {
   }
   const choice = choices[settings.index];
   caption.textContent = choice.work ? `${choice.key}　${choice.work.displayTitle || choice.work.title}` : `作品${choice.key}`;
-  if (!wasEnlarged && settings.enlarged) {
+  if (settings.enlarged) {
    frame.scrollLeft = (frame.scrollWidth - frame.clientWidth) / 2;
    frame.scrollTop = (frame.scrollHeight - frame.clientHeight) / 2;
   }
