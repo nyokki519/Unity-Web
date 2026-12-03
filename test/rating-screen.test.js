@@ -77,3 +77,46 @@ test('TALK opens only the correct room door and announces the room clearly',()=>
  assert.equal(doors.find(n=>n.className.includes('rating-door-b'))?.className.includes('is-open'),true);
  assert.ok(doors.find(n=>n.className.includes('rating-door-b'))?.attributes['aria-label'].includes('正解'));
 }));
+
+const historical = {
+ kind:'historical-art',
+ prompt:'どちらの作品が先に描かれた？',
+ choices:{
+  A:{label:'選択肢 A',alt:'作品A',asset:'/rating/verified/work-01.webp'},
+  B:{label:'選択肢 B',alt:'作品B',asset:'/rating/verified/work-02.webp'}
+ }
+};
+
+test('historical artwork zoom is independent of voting and both works remain available during suspense',()=>withDocument(()=>{
+ const actions=[];
+ for(const phase of ['ANSWER','CLOSED','REVEAL']){
+  const nodes=flatten(ratingScreen({state:state(phase,{question:historical,participating:true}),send:(...args)=>actions.push(args)}));
+  const viewer=nodes.find(n=>n.tagName==='DIALOG');
+  assert.ok(viewer,phase);
+  assert.deepEqual(nodes.filter(n=>n.tagName==='BUTTON'&&n.className==='rating-work-open').map(n=>n.attributes['aria-label']),['作品Aを拡大','作品Bを拡大']);
+  assert.ok(!nodes.some(n=>n.tagName==='A'));
+  if(phase==='ANSWER')nodes.find(n=>n.tagName==='BUTTON'&&n.textContent==='Bを選ぶ').listeners.click();
+ }
+ assert.deepEqual(actions,[['event_answer',{value:{choice:'B'}}]]);
+}));
+
+test('historical reveal shows the correct choice, then both work records, then context and official links',()=>withDocument(()=>{
+ const make=(key,title,creator,date,institution,recordUrl)=>({...historical.choices[key],work:{title,creator,date,institution,recordUrl}});
+ const question={...historical,choices:{
+  A:make('A','作品甲','画家甲','1650年','甲美術館','https://museum.example/1'),
+  B:make('B','Work B','Artist B','1660年','乙美術館','https://museum.example/2')
+ }};
+ Object.assign(question.choices.B.work,{displayTitle:'作品乙',displayCreator:'画家乙'});
+ const explanation='二つの作品の制作背景を比較します。';
+ const nodes=flatten(ratingScreen({state:state('TALK',{question,result:{correctChoice:'A',explanation}}),send:()=>{}}));
+ const answer=nodes.findIndex(n=>n.textContent==='正解は A。');
+ const firstTitle=nodes.findIndex(n=>n.textContent==='作品甲');
+ const secondTitle=nodes.findIndex(n=>n.textContent==='作品乙');
+ const context=nodes.findIndex(n=>n.textContent===explanation);
+ assert.ok(answer>=0&&firstTitle>answer&&secondTitle>firstTitle&&context>secondTitle);
+ for(const detail of ['画家甲','1650年','甲美術館','画家乙','1660年','乙美術館'])assert.ok(nodes.some(n=>n.textContent===detail),detail);
+ const links=nodes.filter(n=>n.tagName==='A');
+ assert.deepEqual(links.map(n=>n.href),['https://museum.example/1','https://museum.example/2']);
+ assert.ok(links.every(n=>nodes.indexOf(n)>context));
+ assert.ok(nodes.findIndex(n=>n.textContent==='Work B · Artist B')>context);
+}));

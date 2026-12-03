@@ -1,11 +1,173 @@
-import {el,button,field} from '../dom.js';
+import {el,button} from '../dom.js';
 
 const LABELS=['一流','二流','三流','四流','映す価値なし'];
-export const ratingCategories=Object.freeze(['センス格付け','AI画像格付け','芸術格付け','プロの仕事','骨董品鑑定','盛り付け格付け']);
+export const ratingCategories=Object.freeze(['オランダ絵画','ヨーロッパ絵画','日本の版画']);
 let cssRequested=false;
-function styles(){if(cssRequested||typeof document==='undefined')return;cssRequested=true;const link=el('link');link.rel='stylesheet';link.href='/js/events/rating.css?v=rating-v8';document.head.append(link);}
-function options(question){return ['A','B'].map(key=>{const value=question?.choices?.[key]||{};return{key,label:String(value.label||`選択肢 ${key}`),asset:String(value.asset||''),alt:String(value.alt||value.label||`選択肢 ${key}`)};});}
+function styles(){if(cssRequested||typeof document==='undefined')return;cssRequested=true;const link=el('link');link.rel='stylesheet';link.href='/js/events/rating.css?v=rating-history-v1';document.head.append(link);}
+function options(question){return ['A','B'].map(key=>{const value=question?.choices?.[key]||{};return{key,label:String(value.label||`選択肢 ${key}`),asset:String(value.asset||''),alt:String(value.alt||value.label||`選択肢 ${key}`),work:value.work};});}
 function imageCard(choice,selected,disabled,onSelect,{blind=false}={}){const card=button('',()=>onSelect(choice.key),`rating-choice${blind?' rating-choice-blind':''}`);card.type='button';card.disabled=disabled;card.setAttribute('aria-pressed',String(selected));if(selected)card.className+=' is-selected';card.append(el('span','rating-choice-letter',choice.key));if(choice.asset){const image=el('img','rating-choice-image');image.src=choice.asset;image.alt=choice.alt;image.loading='eager';image.addEventListener('load',()=>{if(image.naturalWidth>0&&image.naturalHeight>0)image.style.aspectRatio=`${image.naturalWidth} / ${image.naturalHeight}`;});image.addEventListener('error',()=>{image.hidden=true;card.className+=' rating-image-unavailable';});card.append(image);}else{const visual=el('div','rating-choice-art',choice.key==='A'?'✦':'◈');visual.setAttribute('aria-hidden','true');card.append(visual);}card.append(el('span','rating-choice-label',choice.label));return card;}
+const galleryStates = new WeakMap();
+
+function artworkImage(choice, className) {
+ const image = el('img', className);
+ const unavailable = el('span', 'rating-work-unavailable', '画像を読み込めませんでした');
+ unavailable.hidden = true;
+ image.alt = choice.alt;
+ image.addEventListener('load', () => { image.hidden = false; unavailable.hidden = true; });
+ image.addEventListener('error', () => { image.hidden = true; unavailable.hidden = false; });
+ image.src = choice.asset;
+ return {image, unavailable};
+}
+
+function workDetails(work, fallback) {
+ const details = el('figcaption', 'rating-work-details');
+ details.append(el('h3', 'rating-work-title', work?.displayTitle || work?.title || fallback));
+ if (work) {
+  const facts = el('ul', 'rating-work-facts');
+  for (const value of [work.displayCreator || work.creator, work.date, work.institution]) {
+   if (value) facts.append(el('li', '', value));
+  }
+  details.append(facts);
+ }
+ return details;
+}
+
+function artworkViewer(choices, draft) {
+ const settings = galleryStates.get(draft) || {index:0, opener:0, enlarged:false, open:false};
+ galleryStates.set(draft, settings);
+ const dialog = el('dialog', 'rating-gallery');
+ dialog.setAttribute('aria-label', '作品を見比べる');
+ const header = el('div', 'rating-gallery-header');
+ const close = button('閉じる', () => dialog.close(), 'rating-gallery-control');
+ close.autofocus = true;
+ header.append(el('h3', '', '作品を見比べる'), close);
+ const controls = el('div', 'rating-gallery-controls');
+ const group = el('div', 'rating-gallery-tabs');
+ group.setAttribute('role', 'group');
+ group.setAttribute('aria-label', '表示する作品');
+ const frame = el('div', 'rating-gallery-frame');
+ frame.setAttribute('role', 'group');
+ frame.setAttribute('aria-label', '拡大した作品をスクロールして見る');
+ const works = choices.map(choice => artworkImage(choice, 'rating-gallery-image'));
+ const caption = el('p', 'rating-gallery-caption');
+ caption.setAttribute('aria-live', 'polite');
+
+ const refresh = () => {
+  const wasEnlarged = frame.dataset.enlarged === 'true';
+  frame.dataset.enlarged = String(settings.enlarged);
+  frame.tabIndex = settings.enlarged ? 0 : -1;
+  zoom.textContent = settings.enlarged ? '全体を表示' : '細部を拡大';
+  for (const [index, tab] of tabs.entries()) {
+   tab.setAttribute('aria-pressed', String(index === settings.index));
+   works[index].image.parentElement.hidden = index !== settings.index;
+  }
+  const choice = choices[settings.index];
+  caption.textContent = choice.work ? `${choice.key}　${choice.work.displayTitle || choice.work.title}` : `作品${choice.key}`;
+  if (!wasEnlarged && settings.enlarged) {
+   frame.scrollLeft = (frame.scrollWidth - frame.clientWidth) / 2;
+   frame.scrollTop = (frame.scrollHeight - frame.clientHeight) / 2;
+  }
+ };
+ const tabs = choices.map((choice, index) => button(choice.key, () => {
+  settings.index = index;
+  refresh();
+ }, 'rating-gallery-control'));
+ const zoom = button('細部を拡大', () => {
+  settings.enlarged = !settings.enlarged;
+  refresh();
+ }, 'rating-gallery-control');
+ group.append(...tabs);
+ controls.append(group, zoom);
+ for (const {image, unavailable} of works) {
+  const view = el('div', 'rating-gallery-view');
+  view.append(image, unavailable);
+  frame.append(view);
+ }
+ dialog.append(header, controls, frame, caption);
+
+ const open = () => {
+  settings.open = true;
+  dialog.showModal();
+  refresh();
+ };
+ dialog.addEventListener('close', () => {
+  if (!dialog.isConnected) return;
+  settings.open = false;
+  dialog.parentElement.querySelector(`[data-rating-work="${choices[settings.opener].key}"]`)?.focus();
+ });
+ if (settings.open) queueMicrotask(() => {
+  if (dialog.isConnected) open();
+ });
+ return {dialog, open(index) {
+  settings.index = index;
+  settings.opener = index;
+  open();
+ }};
+}
+
+function artworkPair(root, question, draft, {answer, selected, correct} = {}) {
+ const choices = options(question);
+ if (!choices.every(choice => choice.asset)) return;
+ const viewer = artworkViewer(choices, draft);
+ const pair = el('div', 'rating-work-pair');
+ for (const [index, choice] of choices.entries()) {
+  const work = el('figure', 'rating-work');
+  const inspect = button('', () => viewer.open(index), 'rating-work-open');
+  inspect.dataset.ratingWork = choice.key;
+  inspect.setAttribute('aria-label', `作品${choice.key}を拡大`);
+  inspect.setAttribute('aria-haspopup', 'dialog');
+  const label = el('span', 'rating-work-letter', choice.key);
+  const icon = el('span', 'rating-work-expand');
+  icon.setAttribute('aria-hidden', 'true');
+  const {image, unavailable} = artworkImage(choice, 'rating-work-image');
+  inspect.append(image, unavailable, label, icon);
+  work.append(inspect);
+  if (answer) {
+   const picked = selected === choice.key;
+   const choose = button(picked ? `${choice.key}を選択済み` : `${choice.key}を選ぶ`, () => answer(choice.key), 'rating-work-vote');
+   choose.setAttribute('aria-pressed', String(picked));
+   choose.disabled = Boolean(selected);
+   work.append(choose);
+  } else if (correct) {
+   work.append(workDetails(choice.work, choice.label));
+  }
+  pair.append(work);
+ }
+ root.append(pair, viewer.dialog);
+}
+
+function officialRecords(question, sources) {
+ const section = el('section', 'rating-records');
+ section.append(el('h3', '', '作品の公式記録'));
+ const list = el('ul');
+ for (const choice of options(question)) {
+  const work = choice.work;
+  if (!work?.recordUrl) continue;
+  const item = el('li', 'rating-record');
+  const link = el('a', '', `${choice.key}　${work.institution}`);
+  link.href = work.recordUrl;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  link.setAttribute('aria-label', `作品${choice.key}、${work.institution}の公式記録（新しいタブ）`);
+  item.append(link);
+  const source = sources?.[choice.key];
+  const credit = [work.accession, source?.license].filter(Boolean).join(' · ');
+  if (credit) item.append(el('p', 'rating-record-credit', credit));
+  const catalogueTitle = work.displayTitle && work.displayTitle !== work.title ? work.title : '';
+  const catalogueCreator = work.displayCreator && work.displayCreator !== work.creator ? work.creator : '';
+  const catalogue = [catalogueTitle, catalogueCreator].filter(Boolean).join(' · ');
+  if (catalogue) item.append(el('p', 'rating-record-credit', catalogue));
+  if (source?.attribution) {
+   const attribution = el('details', 'rating-record-attribution');
+   attribution.append(el('summary', '', '画像のクレジット'), el('p', 'rating-record-credit', source.attribution));
+   item.append(attribution);
+  }
+  list.append(item);
+ }
+ section.append(list);
+ return section;
+}
+
 function questionNotice(question){return typeof question?.practiceNotice==='string'?question.practiceNotice:'';}
 function rankName(row){return row.rankLabel||LABELS[Math.min(LABELS.length-1,Math.max(0,row.rankIndex||0))]||'一流';}
 function standingsList(rows,selfId){const list=el('ol','rating-standings');for(const [index,row]of [...(rows||[])].sort((a,b)=>(a.place??999)-(b.place??999)).entries()){const item=el('li',`rating-standing rank-${Math.min(4,row.rankIndex||0)}${row.playerId===selfId?' is-self':''}`);item.append(el('span','rating-place',String(row.place??index+1).padStart(2,'0')),el('span','rating-standing-name',row.name||'参加者'),el('span','rating-rank-label',rankName(row)),el('span','rating-score',`${row.correct??0} / ${row.total??0} 正解`));list.append(item);}return list;}
@@ -28,52 +190,124 @@ export function updateRatingReveal(state,offset=0,root=document){
 function resultDoors(correct){
  const stage=el('div','rating-theater rating-result-theater');stage.setAttribute('aria-label',`${correct}の部屋が正解`);
  stage.append(el('p','rating-kicker','THE REVEAL'),el('p','rating-suspense','正解の扉が開く。'));
- const doors=el('div','rating-doors');for(const key of ['A','B']){const isCorrect=key===correct,door=el('div',`rating-door rating-door-${key.toLowerCase()} ${isCorrect?'is-open':'is-closed'}`);door.setAttribute('aria-label',isCorrect?`${key}の部屋、正解。扉が開きました。`:`${key}の部屋、不正解。扉は閉じています。`);door.append(el('span','rating-door-letter',`${key} ROOM`),el('span','rating-door-mark',isCorrect?'✧':'◇'),el('span','rating-door-caption',isCorrect?'正解':'こちらではありません'));doors.append(door);}stage.append(doors);return stage;
+ const doors=el('div','rating-doors');
+ for(const key of ['A','B']){
+  const isCorrect=key===correct;
+  const doorway=el('div','rating-doorway');
+  const door=el('div',`rating-door rating-door-${key.toLowerCase()} ${isCorrect?'is-open':'is-closed'}`);
+  door.setAttribute('aria-label',isCorrect?`${key}の部屋、正解。扉が開きました。`:`${key}の部屋、不正解。扉は閉じています。`);
+  door.append(el('span','rating-door-letter',`${key} ROOM`),el('span','rating-door-mark',isCorrect?'✧':'◇'),el('span','rating-door-caption',isCorrect?'正解':'こちらではありません'));
+  if(isCorrect){
+   const light=el('div','rating-open-doorway');
+   light.setAttribute('aria-hidden','true');
+   light.append(el('span','',`${key} ROOM`),el('strong','','正解'));
+   doorway.append(light);
+  }
+  doorway.append(door);
+  doors.append(doorway);
+ }
+ stage.append(doors);
+ return stage;
 }
 
-export function ratingScreen({state,send}){
- styles();const e=state.event,q=e.question||{},self=state.players.find(p=>p.id===state.selfId),host=state.selfId===state.hostId;
- const root=el('section','rating-game');root.dataset.phase=e.phase;root.setAttribute('aria-label','一流格付けチェック');
- const eyebrow=el('p','rating-eyebrow',`EXHIBIT ${String((e.roundIndex||0)+1).padStart(2,'0')} / ${e.categoryLabel||q.category||'鑑定の間'}`);root.append(eyebrow);
+export function ratingRoundLimit(event) {
+ const requested = event.options?.roundLimit ?? 3;
+ if (!Number.isInteger(event.remainingQuestions)) return requested;
+ const started = (event.roundIndex || 0) + (event.phase === 'RULES' ? 0 : 1);
+ return Math.min(requested, started + event.remainingQuestions);
+}
+
+export function ratingScreen({state,send,draft={}}){
+ styles();const e=state.event,q=e.question||{},host=state.selfId===state.hostId;
+ const historical=q.kind==='historical-art',practice=e.options?.practice===true;
+ const root=el('section','rating-game');root.dataset.phase=e.phase;if(historical)root.dataset.exhibition='historical';root.setAttribute('aria-label','一流格付けチェック');
+ if(e.phase!=='RULES'&&(e.categoryLabel||q.category))root.append(el('p','rating-eyebrow',e.categoryLabel||q.category));
  if(e.phase==='RULES'){
-  const panel=el('article','rating-panel');panel.append(el('p','rating-kicker','PRIVATE APPRAISAL'),el('h2','','一流格付けチェック'),el('p','','AとBを見比べ、お題に合うと思う方を選択。全員の回答後、二つの待機室に分かれてから扉の向こうを発表します。誤答するとランクが下がります。'),el('p','rating-note','ランクは演出上の称号です。正解数とあわせて最後に発表します。'));root.append(panel);
-  if(host){const settings=el('section','rating-host-settings');settings.append(el('p','rating-kicker','本日の鑑定'),el('p','',`${e.options?.roundLimit||3}問 · 制限時間 ${e.options?.seconds||45}秒`),el('p','rating-muted','ジャンルは各問題に沿って出題されます。'));root.append(settings);}
-  else root.append(el('p','rating-muted','司会が最初の問題を選んでいます。'));
+  const panel=el('article','rating-panel');
+  panel.append(el('h2','',practice?'ひとりで鑑賞練習':'二つの作品を、見比べる。'),
+   el('p','','美術館などが公開する作品画像を見比べ、作者や制作時期を見分ける手がかりを探します。'),
+   el('p','',practice?'AかBを選び、正解と二つの作品の背景を確かめましょう。':'AかBを選ぶと、締切後に選んだ部屋へ。正解の扉が開くと、作品名と解説を読めます。'),
+   el('p','rating-note','正解数とゲーム内の格付けは最後に発表します。'));
+  root.append(panel);
+  if(host){
+   const settings=el('section','rating-host-settings');
+   settings.append(el('p','',`${ratingRoundLimit(e)}問 · 1問 ${e.options?.seconds||45}秒`));
+   root.append(settings);
+  }else root.append(el('p','rating-muted','司会が最初の問題を選んでいます。'));
  }else if(['ANSWER','CONSULT'].includes(e.phase)){
   const notice=questionNotice(q);if(notice)root.append(el('p','rating-note',notice));
   root.append(el('p','rating-prompt',q.prompt||'二つを比べ、このお題に合うと思う方を選んでください。'));
-  const choices=el('div','rating-choice-grid');const locked=Boolean(e.ownAnswer);
-  for(const choice of options(q))choices.append(imageCard(choice,e.ownAnswer?.value?.choice===choice.key,locked,key=>send('event_answer',{value:{choice:key}}),{blind:true}));
-  root.append(choices);
-  if(locked){const key=e.ownAnswer?.value?.choice;root.append(el('p','rating-locked','選択を受け付けました。みんなの回答がそろうまでお待ちください。'),el('p','rating-private-pick',key?`あなたは ${key} の部屋へ。`:''));}
-  else root.append(el('p','rating-nudge','選択は公開まで他の人には見えません。'));
+  const locked=Boolean(e.ownAnswer),selected=e.ownAnswer?.value?.choice;
+  const pick=key=>send('event_answer',{value:{choice:key}});
+  if(historical)artworkPair(root,q,draft,{answer:e.participating!==false&&!e.ownAnswer?.skip?pick:null,selected});
+  else {
+   const choices=el('div','rating-choice-grid');
+   for(const choice of options(q))choices.append(imageCard(choice,selected===choice.key,locked,pick,{blind:true}));
+   root.append(choices);
+  }
+  if(e.participating===false)root.append(el('p','rating-nudge','この問題は鑑賞できます。回答には次のラウンドから参加できます。'));
+  else if(locked)root.append(el('p','rating-locked',practice?'選択を受け付けました。':'選択を受け付けました。みんなの回答がそろうまでお待ちください。'),el('p','rating-private-pick',selected?`あなたは ${selected} の部屋へ。`:''));
+  else if(!historical)root.append(el('p','rating-nudge','選択は公開まで他の人には見えません。'));
  }else if(e.phase==='CLOSED'){
   const names=e.waitingRooms||{};const distribution=e.distribution||{};
-  root.append(el('p','rating-phase-caption','全員の回答が出そろいました。いったん各部屋へご案内します。'),el('h2','rating-section-title','扉の前で、結果を待つ。'));
+  root.append(el('h2','rating-section-title',practice?'答えを確かめる':'扉の前で、結果を待つ。'));
   const rooms=el('div','rating-waiting-grid');rooms.append(waitingRoom('Aの部屋',names.A||[],distribution.A,'A'),waitingRoom('Bの部屋',names.B||[],distribution.B,'B'));root.append(rooms);
   if(!host)root.append(el('p','rating-muted','司会が発表を始めるまで、部屋でお待ちください。'));
+  if(historical)artworkPair(root,q,draft);
  }else if(e.phase==='REVEAL'){
  const elapsed=revealElapsed(state,e),beat=revealBeat(elapsed);root.className+=' is-revealing';root.dataset.revealBeat=beat.key;
   const stage=el('div','rating-theater');stage.dataset.beat=beat.key;stage.setAttribute('aria-live','polite');const suspense=el('p','rating-suspense',beat.line);stage.append(el('p','rating-kicker','THE REVEAL'),suspense);
   const doors=el('div','rating-doors');for(const key of ['A','B']){const door=el('div',`rating-door rating-door-${key.toLowerCase()} is-waiting`);door.setAttribute('aria-label',`${key}の部屋、発表待ち`);door.append(el('span','rating-door-letter',`${key} ROOM`),el('span','rating-door-mark','✧'),el('span','rating-door-caption','鑑定の間'));doors.append(door);}stage.append(doors);stage.append(el('p','rating-suspense-sub','二つの部屋は、まだどちらも閉じています。'));root.append(stage);
+  if(historical)artworkPair(root,q,draft);
+ }else if(e.phase==='FINAL'&&!e.result){
+  root.append(el('h2','rating-section-title',practice?'鑑賞練習を終了しました。':'鑑定を終了しました。'));
  }else if(['TALK','FINAL'].includes(e.phase)){
   const notice=questionNotice(q);if(notice)root.append(el('p','rating-note',notice));
-  const result=e.result||{},correct=result.correctChoice||'A',dist=result.distribution||{};const titleText=e.phase==='FINAL'?'最終格付け':'鑑定結果';
-  root.append(el('h2','rating-section-title',titleText),resultDoors(correct),el('p','rating-answer-reveal',`正解は ${correct}。`));
-  const choices=el('div','rating-choice-grid rating-result-choices');for(const choice of options(q)){const card=imageCard(choice,false,true,()=>{});card.className+=choice.key===correct?' is-correct':' is-incorrect';choices.append(card);}root.append(choices);
-  const explanation=el('article','rating-explanation');explanation.append(el('p','rating-kicker','鑑定メモ'),el('p','',result.explanation||'作品の細部を見比べて、違いを探してみましょう。'));root.append(explanation);if(result.sources){const credits=el('details','rating-sources'),summary=el('summary','','画像の出典・制作情報');credits.append(summary);for(const key of ['A','B']){const source=result.sources[key];if(!source)continue;const row=el('div','rating-source-row');row.append(el('strong','',`${key}：${source.creator||source.tool||source.kind}`),el('p','',source.attribution||source.promptNote||source.license||''));if(source.sourceUrl){const link=el('a','', '出典ページを確認');link.href=source.sourceUrl;link.target='_blank';link.rel='noopener noreferrer';row.append(link);}credits.append(row);}root.append(credits);}
-  const distribution=el('div','rating-distribution');for(const key of ['A','B']){const side=el('div',`rating-distribution-side rating-room-${key.toLowerCase()}`);side.append(el('b','',`${key}を選択`),el('span','',`${dist[key]??0}人`));distribution.append(side);}root.append(distribution);
+  const result=e.result||{},correct=result.correctChoice,dist=result.distribution||{};
+  if(correct){
+   root.append(el('h2','rating-section-title',e.phase==='FINAL'?'最終格付け':'鑑定結果'),resultDoors(correct),el('p','rating-answer-reveal',`正解は ${correct}。`));
+   if(historical)artworkPair(root,q,draft,{correct});
+   else {
+    const choices=el('div','rating-choice-grid rating-result-choices');
+    for(const choice of options(q)){
+     const card=imageCard(choice,false,true,()=>{});
+     card.className+=choice.key===correct?' is-correct':' is-incorrect';
+     choices.append(card);
+    }
+    root.append(choices);
+   }
+   if(result.explanation){
+    const explanation=el('article','rating-explanation');
+    explanation.append(el('h3','',historical?'鑑賞の手がかり':'鑑定メモ'),el('p','',result.explanation));
+    root.append(explanation);
+   }
+   if(historical&&options(q).some(choice=>choice.work?.recordUrl))root.append(officialRecords(q,result.sources));
+   else if(result.sources){
+    const credits=el('details','rating-sources');
+    credits.append(el('summary','','画像の出典・制作情報'));
+    for(const key of ['A','B']){
+     const source=result.sources[key];
+     if(!source)continue;
+     const row=el('div','rating-source-row');
+     row.append(el('strong','',`${key}：${source.creator||source.tool||source.kind}`),el('p','',source.attribution||source.promptNote||source.license||''));
+     if(source.sourceUrl){
+      const link=el('a','','出典ページを確認');
+      link.href=source.sourceUrl;
+      link.target='_blank';
+      link.rel='noopener noreferrer';
+      row.append(link);
+     }
+     credits.append(row);
+    }
+    root.append(credits);
+   }
+   if(q.talkPrompt&&historical&&e.phase==='TALK')root.append(el('p','rating-discussion',q.talkPrompt));
+  }
+  const distribution=el('div','rating-distribution');for(const key of ['A','B']){const side=el('div',`rating-distribution-side rating-room-${key.toLowerCase()}`);side.append(el('b','',`${key}を選択`),el('span','',`${dist[key]??0}人`));distribution.append(side);}if(!practice)root.append(distribution);
   if(result.standings?.length){root.append(el('h3','rating-section-title',e.phase==='FINAL'?'本日の格付け':'現在のランク'),standingsList(result.standings,state.selfId));}
-  if(e.phase==='TALK'&&host)root.append(button((e.roundIndex||0)+1>=(e.options?.roundLimit||1)?'最終結果へ':'次の鑑定へ',()=>send('event_next'),'rating-reveal-trigger'));
+  if(e.phase==='TALK'&&host)root.append(button(((e.roundIndex||0)+1>=(e.options?.roundLimit||1)||e.remainingQuestions===0)?'最終結果へ':'次の鑑定へ',()=>send('event_next'),'rating-reveal-trigger'));
  }else root.append(el('p','rating-muted','鑑定の準備中です。'));
  return root;
 }
 
 export const ratingRanks=Object.freeze([...LABELS]);
-export function ratingQuestionEditor({send,categories}){
- const form=el('form','rating-question-editor');form.append(el('h3','','オリジナル問題を追加'));const make=(name,label,type='text',value='')=>{const input=el('input');input.name=name;input.type=type;input.required=true;input.value=value;return input;};
- const category=el('select');for(const item of categories||[]) {const option=el('option','',item);option.value=item;category.append(option);}form.append(field('ジャンル',category),field('問題文',make('prompt','問題文')),field('会話のきっかけ',make('talkPrompt','会話のきっかけ')));
- for(const key of ['A','B'])form.append(field(`${key}の画像パス（/rating/xxx.svg）`,make(`${key}-asset`,`${key}画像`)),field(`${key}の画像説明`,make(`${key}-alt`,`${key}画像の説明`)),field(`${key}の表示ラベル`,make(`${key}-label`,`${key}の説明`)));
- const correct=el('select');for(const key of ['A','B']){const option=el('option','',`${key}が正解`);option.value=key;correct.append(option);}form.append(field('正解（発表まで非公開）',correct),field('正解の根拠',make('explanation','根拠')));
- form.append(el('p','rating-muted','追加する画像は自作、または利用許諾を確認した作品に限ってください。画像は /rating/ 配下のSVGを指定します。'));const submit=el('button','button secondary','問題を追加');submit.type='submit';form.append(submit);form.addEventListener('submit',event=>{event.preventDefault();const val=name=>form.querySelector(`[name="${name}"]`).value;send('event_question',{question:{game:'RATING',category:category.value,prompt:val('prompt'),talkPrompt:val('talkPrompt'),choices:Object.fromEntries(['A','B'].map(key=>[key,{asset:val(`${key}-asset`),alt:val(`${key}-alt`),label:val(`${key}-label`)}])),correct:correct.value,explanation:val('explanation'),source:{kind:'original-created',assetLicense:'自作または利用許諾を確認した素材',editorialNote:'司会が追加したオリジナル問題'}}});});return form;
-}
