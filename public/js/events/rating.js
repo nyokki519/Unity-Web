@@ -378,6 +378,7 @@ export function ratingScreen({state,send,draft={}}){
   if(historical)artworkPair(root,q,draft);
  }else if(e.phase==='FINAL'&&!e.result){
   root.append(el('h2','rating-section-title',practice?'鑑賞練習を終了しました。':'鑑定を終了しました。'));
+  if(e.previousStandings?.length)root.append(el('h3','rating-section-title','本日の格付け'),standingsList(e.previousStandings,state.selfId));
  }else if(['TALK','FINAL'].includes(e.phase)){
   const notice=questionNotice(q);if(notice)root.append(el('p','rating-note',notice));
   const result=e.result||{},correct=result.correctChoice,dist=result.distribution||{};

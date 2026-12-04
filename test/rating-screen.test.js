@@ -78,6 +78,13 @@ test('TALK opens only the correct room door and announces the room clearly',()=>
  assert.ok(doors.find(n=>n.className.includes('rating-door-b'))?.attributes['aria-label'].includes('正解'));
 }));
 
+test('forced final displays previous points and keeps the unannounced result closed',()=>withDocument(()=>{
+ const view=state('FINAL',{result:null,previousStandings:[{playerId:'p1',name:'葵',place:1,correct:1,total:1}]});
+ const nodes=flatten(ratingScreen({state:view,send:()=>{}}));
+ assert.ok(nodes.some(n=>n.textContent==='1 / 1 正解'));
+ assert.ok(!nodes.some(n=>n.className.includes('rating-theater')));
+}));
+
 const historical = {
  kind:'historical-art',
  prompt:'どちらの作品が先に描かれた？',

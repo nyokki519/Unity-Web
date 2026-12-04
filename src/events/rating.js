@@ -88,6 +88,14 @@ export function validateRatingAnswer(value){
  return{choice:value.choice};
 }
 
+export function ratingStandings(event,room){
+ const ordered=Object.entries(event.ratingStandings||{}).map(([playerId,standing])=>({
+  playerId,name:room.players[playerId]?.name||'参加者',...standing,rankLabel:RATING_RANKS[standing.rankIndex],
+ })).sort((a,b)=>a.rankIndex-b.rankIndex||b.correct-a.correct||a.name.localeCompare(b.name,'ja'));
+ let place=0,lastKey='';
+ return ordered.map((row,index)=>{const key=`${row.rankIndex}:${row.correct}`;if(key!==lastKey)place=index+1;lastKey=key;return{...row,place};});
+}
+
 export function ratingResult(event,room){
  const distribution={A:0,B:0},waitingRooms={A:[],B:[]};
  for(const id of event.participants){const answer=event.answers[id];if(!answer?.value)continue;const choice=answer.value.choice;distribution[choice]++;waitingRooms[choice].push(room.players[id]?.name||'参加者');}
@@ -97,7 +105,6 @@ export function ratingResult(event,room){
   if(answer.value.choice===event.question.correct)standing.correct++;
   else standing.rankIndex=Math.min(RATING_RANKS.length-1,standing.rankIndex+1);
  }
- const ordered=event.participants.map(id=>({playerId:id,name:room.players[id]?.name||'参加者',...event.ratingStandings[id],rankLabel:RATING_RANKS[event.ratingStandings[id].rankIndex]})).sort((a,b)=>a.rankIndex-b.rankIndex||b.correct-a.correct||a.name.localeCompare(b.name,'ja'));
- let place=0,lastKey='';const standings=ordered.map((row,index)=>{const key=`${row.rankIndex}:${row.correct}`;if(key!==lastKey)place=index+1;lastKey=key;return{...row,place};});
+ const standings=ratingStandings(event,room);
  return{correctChoice:event.question.correct,explanation:event.question.explanation,distribution,waitingRooms,standings,sources:Object.fromEntries(Object.entries(event.question.choices).map(([key,choice])=>[key,choice.provenance||null]))};
 }

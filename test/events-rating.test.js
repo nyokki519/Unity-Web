@@ -74,6 +74,28 @@ test('RATING keeps official work records private even on a forced end during sus
  }finally{f.store.close();}
 });
 
+test('RATING early finish retains published standings without scoring the open question',()=>{
+ const f=fixture(2,'RATING');try{
+  f.room.event.history.push({gameId:'BOUNDARY',questionId:'earlier-event'});
+  const [first,second]=historicalQuestions;
+  f.cmd('event_begin',{questionId:first.id});
+  f.cmd('event_answer',{value:{choice:first.correct}});
+  f.cmd('event_close');f.cmd('event_reveal');f.advance(6500);
+  const justPublished=f.engine.view(f.room,f.host.playerId).event;
+  assert.equal(justPublished.completed,1);
+  f.cmd('event_next');
+  f.cmd('event_begin',{questionId:second.id});
+  f.cmd('event_answer',{value:{choice:second.correct}},f.sessions[1]);
+  f.cmd('event_end');
+  const finished=f.engine.view(f.room,f.host.playerId).event;
+  assert.equal(finished.phase,'FINAL');
+  assert.equal(finished.completed,1);
+  assert.equal(finished.result,null);
+  assert.deepEqual(finished.previousStandings,justPublished.result.standings);
+  assertHidden(finished.question);
+ }finally{f.store.close();}
+});
+
 test('RATING answer keys do not enter another game’s question editor, including in restored rooms',()=>{
  const f=fixture(2,'BOUNDARY');try{
   assert.ok(!f.room.event.questions.some(q=>q.game==='RATING'));
