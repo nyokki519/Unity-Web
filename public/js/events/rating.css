@@ -166,7 +166,7 @@ body.reduce-motion .rating-result-theater .rating-door-b.is-open{transform:rotat
  text-underline-offset: .23em;
 }
 .rating-record-credit { margin: 2px 0; color: #cdc0a7; font-size: 11px; }
-.rating-record-attribution { margin: 4px 0 0; }
+.rating-screen .rating-record-attribution { padding: 4px 0 0; margin: 4px 0 0; border-color: #5c4b35; }
 .rating-record-attribution summary { display: list-item; padding: 10px 0; color: #e7d7b4; font-size: 11px; cursor: pointer; }
 .rating-discussion { margin: 18px 0; color: #ead9b9; font-size: 14px; line-height: 1.7; }
 .rating-gallery {
@@ -253,6 +253,9 @@ body.reduce-motion .rating-result-theater .rating-door-b.is-open{transform:rotat
  background: #241e17;
  border-color: #8f784d;
 }
+.rating-screen .rating-question-picker { margin-bottom: 6px; }
+.rating-question-preview { margin-bottom: 14px; color: #e6d8bb; font-size: 13px; line-height: 1.65; }
+.rating-question-preview:empty { display: none; }
 .rating-panel { background: radial-gradient(ellipse at 0 0, #3a2e1c, #1b1710 69%); }
 .rating-panel p { margin: 9px 0 0; }
 .rating-host-settings { margin-block: 10px 0; padding-block: 12px; }
@@ -277,8 +280,8 @@ body.reduce-motion .rating-result-theater .rating-door-b.is-open{transform:rotat
 .rating-game[data-exhibition="historical"] .rating-score { grid-column: 2 / 4; }
 .rating-game[data-exhibition="historical"] .rating-reveal-trigger { margin-block: 14px 20px; }
 .rating-exhibition-review { margin-top: 24px; }
-.rating-exhibit-review { margin: 8px 0; border: 1px solid #756044; border-radius: 9px; }
-.rating-exhibit-review > summary { padding: 12px; color: #f2e1bf; cursor: pointer; }
+.rating-screen .rating-exhibit-review { padding: 0; margin: 8px 0; border: 1px solid #756044; border-radius: 9px; }
+.rating-exhibit-review > summary { padding: 10px 12px; color: #f2e1bf; line-height: 1.55; cursor: pointer; }
 .rating-exhibit-index { padding-inline: 5px 9px; color: #c8ab78; font-size: 12px; }
 .rating-exhibit-titles { font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
 .rating-exhibit-body { padding: 0 12px 12px; }

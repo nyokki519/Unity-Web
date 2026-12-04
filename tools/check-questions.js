@@ -21,6 +21,9 @@ for(const question of rating){
   if(!entry||entry.localAsset!==choice.asset||entry.filePageUrl!==choice.work.recordUrl||!entry.sourceRecord.isPublicDomain||workIds.has(reference))throw new Error(`Incorrect or repeated official work: ${question.id} ${side}`);
   workIds.add(reference);
   if(entry.title!==choice.work.title||entry.creator!==choice.work.creator||entry.objectDate!==choice.work.date||entry.accession!==choice.work.accession||entry.sourceInstitution!==choice.work.institution||entry.license!==choice.provenance.license)throw new Error(`Displayed credit differs from official work: ${question.id} ${side}`);
+  if(!choice.work.displayDate)throw new Error(`Missing Japanese catalogue date: ${question.id} ${side}`);
+  const protectedLabels=[entry.title,entry.creator,choice.work.displayTitle,choice.work.displayCreator,entry.accession];
+  if(protectedLabels.some(value=>value&&choice.alt.toLowerCase().includes(value.toLowerCase())))throw new Error(`Artwork description identifies the official record: ${question.id} ${side}`);
   if(!entry.preview||entry.preview.localAsset!==choice.preview)throw new Error(`Missing artwork preview: ${question.id} ${side}`);
   for(const image of [entry,entry.preview]){
    const bytes=readFileSync(resolve(process.cwd(),'public',image.localAsset.slice(1)));

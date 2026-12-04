@@ -3,7 +3,7 @@ import {el,button,title,labeledSelect} from '../dom.js';import {invitation} from
 import {individualInput,individualResults} from './individual.js';import {guessingScreen} from './guessing.js';import {teamInput,teamResults,teamRoster} from './teams.js';import {eventHostControls,eventSettings} from './host.js';import {eventQuestionEditor} from './editor.js';import {createTierBoard,createTierComparison} from './tier.js?v=tier-board-v9';
 import {ratingScreen,ratingRoundLimit,updateRatingReveal} from './rating.js?v=rating-history-v1';
 export function eventScreen(props){
- const {state,send,draft,leave}=props,e=state.event,host=state.selfId===state.hostId,screen=el('div',`screen narrow event-screen${e.gameId==='RATING'?' rating-screen':''}`);screen.dataset.game=e.gameId;screen.dataset.phase=e.phase;
+ const {state,send,draft={},leave}=props,e=state.event,host=state.selfId===state.hostId,screen=el('div',`screen narrow event-screen${e.gameId==='RATING'?' rating-screen':''}`);screen.dataset.game=e.gameId;screen.dataset.phase=e.phase;
  const ruleText=e.gameId==='TIER'?'全員のTier表を公開して、違いを話します。正解はありません。':e.gameId==='BOUNDARY'&&e.question?.scale?`${e.question.scale.min}〜${e.question.scale.max}${e.question.scale.unit}で回答し、締切後に匿名分布を見ます。名前と数値は紐づけて公開しません。自分の数値を話すかは自由。`:e.rule;
  const privacyText=e.gameId==='TIER'?'回答は公開まで本人にだけ表示されます。':'話したくないことはパスできます。ルームは未使用24時間、終了後1時間で削除対象。';
  const rating=e.gameId==='RATING',practice=rating&&e.options.practice===true;
@@ -25,12 +25,23 @@ export function eventScreen(props){
    const {difficulty,category}=e.options;
    const matches=(value,filter)=>!filter||filter==='すべて'||value===filter;
    const qs=(e.questions||[]).filter(q=>q.game===e.gameId&&q.enabled&&matches(q.difficulty,difficulty)&&matches(q.category,category)&&!e.used?.includes(q.id));
-   const sel=labeledSelect('今回のお題',[['','おまかせ'],...qs.map(q=>[q.id,`${q.category||'鑑定'} · ${q.prompt}`])],'');
+   const preview=el('p','rating-question-preview');
+   preview.id='rating-question-preview';
+   preview.setAttribute('aria-live','polite');
+   const showQuestion=id=>{
+    const selected=qs.find(q=>q.id===id);
+    draft.ratingQuestionId=selected?.id||'';
+    preview.textContent=selected?selected.prompt:qs.length?`条件に合う未出題の${qs.length}問から選びます。`:'';
+   };
+   showQuestion(draft.ratingQuestionId);
+   const sel=labeledSelect('今回のお題',[['','おまかせ'],...qs.map(q=>[q.id,`${q.category||'鑑定'} · ${q.prompt}`])],draft.ratingQuestionId,showQuestion);
    sel.className+=' rating-question-picker';
-   sel.querySelector('select').name='event-question';
-   const start=button(practice?'鑑賞練習を始める →':'鑑定を始める →',()=>send('event_begin',{questionId:sel.querySelector('select').value||undefined}),'button wide');
+   const select=sel.querySelector('select');
+   select.name='event-question';
+   select.setAttribute('aria-describedby',preview.id);
+   const start=button(practice?'鑑賞練習を始める →':'鑑定を始める →',()=>send('event_begin',{questionId:select.value||undefined}),'button wide');
    start.disabled=qs.length===0;
-   screen.append(eventSettings(props),sel);
+   screen.append(eventSettings(props),sel,preview);
    if(!qs.length)screen.append(el('p','room-notice','条件に合うお題がありません。ジャンルや難易度の設定を変更してください。'));
    screen.append(start);
   }

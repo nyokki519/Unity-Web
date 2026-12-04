@@ -20,7 +20,8 @@
           "accession": "32.100.15",
           "recordUrl": "https://www.metmuseum.org/art/collection/search/436676",
           "displayTitle": "水差しを持つ女性と寝台のそばの男性",
-          "displayCreator": "ピーテル・デ・ホーホ"
+          "displayCreator": "ピーテル・デ・ホーホ",
+          "displayDate": "1667〜1670年頃"
         },
         "provenance": {
           "kind": "licensed",
@@ -43,7 +44,8 @@
           "accession": "89.15.21",
           "recordUrl": "https://www.metmuseum.org/art/collection/search/437881",
           "displayTitle": "水差しを持つ若い女性",
-          "displayCreator": "ヨハネス・フェルメール"
+          "displayCreator": "ヨハネス・フェルメール",
+          "displayDate": "1662年頃"
         },
         "provenance": {
           "kind": "licensed",
@@ -76,7 +78,7 @@
         "label": "Interior of the Oude Kerk, Delft",
         "asset": "/rating/verified/1bec54226565ba33ce11.webp",
         "preview": "/rating/verified/f6d75f8764e84a1560ad.webp",
-        "alt": "青緑がかった柱と高いアーチが並ぶデルフト旧教会の室内",
+        "alt": "青緑がかった柱が並ぶ教会の室内。右奥の柱の脇に高い木の台が見える。",
         "work": {
           "title": "Interior of the Oude Kerk, Delft",
           "creator": "Hendrick van Vliet",
@@ -85,7 +87,8 @@
           "accession": "1976.23.2",
           "recordUrl": "https://www.metmuseum.org/art/collection/search/437915",
           "displayTitle": "デルフト旧教会の内部",
-          "displayCreator": "ヘンドリック・ファン・フリート"
+          "displayCreator": "ヘンドリック・ファン・フリート",
+          "displayDate": "1660年"
         },
         "provenance": {
           "kind": "licensed",
@@ -99,7 +102,7 @@
         "label": "Interior of the Oude Kerk, Delft",
         "asset": "/rating/verified/cf5950bccc61d1e0cbda.webp",
         "preview": "/rating/verified/bc8d2438d716c3e33011.webp",
-        "alt": "白い柱に紋章が飾られ、手前に二人が座るデルフト旧教会の室内",
+        "alt": "白い柱に紋章が飾られ、手前に二人が座り、奥に低い木の仕切りが見える教会の室内。",
         "work": {
           "title": "Interior of the Oude Kerk, Delft",
           "creator": "Emanuel de Witte",
@@ -108,7 +111,8 @@
           "accession": "2001.403",
           "recordUrl": "https://www.metmuseum.org/art/collection/search/438490",
           "displayTitle": "デルフト旧教会の内部",
-          "displayCreator": "エマヌエル・デ・ウィッテ"
+          "displayCreator": "エマヌエル・デ・ウィッテ",
+          "displayDate": "1650年とみられる"
         },
         "provenance": {
           "kind": "licensed",
@@ -141,7 +145,7 @@
         "label": "The Merry Drinker",
         "asset": "/rating/verified/7868045f7c8720dde6b2.webp",
         "preview": "/rating/verified/4751b153088be80017b0.webp",
-        "alt": "大きな黒い帽子をかぶり、片手を広げる笑顔の男性",
+        "alt": "黒い大きな帽子の男性が片手を開き、もう片方に透明なグラスを持っている。",
         "work": {
           "title": "The Merry Drinker",
           "creator": "Frans Hals",
@@ -150,7 +154,8 @@
           "accession": "SK-A-135",
           "recordUrl": "https://www.rijksmuseum.nl/en/collection/object/The-Merry-Drinker--884b50ad9157e0b12a90e4a5e8acf336",
           "displayTitle": "陽気な酒飲み",
-          "displayCreator": "フランス・ハルス"
+          "displayCreator": "フランス・ハルス",
+          "displayDate": "1628年頃〜1630年頃"
         },
         "provenance": {
           "kind": "licensed",
@@ -164,7 +169,7 @@
         "label": "The Jolly Drinker",
         "asset": "/rating/verified/bb69155e793acce6458b.webp",
         "preview": "/rating/verified/1a0930bbd2a0a75b6c0d.webp",
-        "alt": "赤い羽根を付けた帽子をかぶり、笑顔でこちらを向く男性",
+        "alt": "羽根飾りの帽子の男性が両手でふた付きの酒器を掲げ、その上の壁に小さな印が見える。",
         "work": {
           "title": "The Jolly Drinker",
           "creator": "Judith Leyster",
@@ -173,7 +178,8 @@
           "accession": "SK-A-1685",
           "recordUrl": "https://www.rijksmuseum.nl/en/collection/object/The-Jolly-Drinker--6857f6c4108e6c76957270776cddd621",
           "displayTitle": "陽気な酒飲み",
-          "displayCreator": "ユディト・レイステル"
+          "displayCreator": "ユディト・レイステル",
+          "displayDate": "1629年"
         },
         "provenance": {
           "kind": "licensed",
@@ -215,7 +221,8 @@
           "accession": "14.40.623",
           "recordUrl": "https://www.metmuseum.org/art/collection/search/437549",
           "displayTitle": "麦畑",
-          "displayCreator": "ヤーコプ・ファン・ロイスダール"
+          "displayCreator": "ヤーコプ・ファン・ロイスダール",
+          "displayDate": "1670年頃"
         },
         "provenance": {
           "kind": "licensed",
@@ -238,7 +245,8 @@
           "accession": "50.145.22",
           "recordUrl": "https://www.metmuseum.org/art/collection/search/436653",
           "displayTitle": "森の小道",
-          "displayCreator": "メインデルト・ホッベマ"
+          "displayCreator": "メインデルト・ホッベマ",
+          "displayDate": "1670年頃"
         },
         "provenance": {
           "kind": "licensed",
@@ -271,7 +279,7 @@
         "label": "Young Woman Peeling Apples",
         "asset": "/rating/verified/582d59776f90843d52fd.webp",
         "preview": "/rating/verified/b53941fd94c1cfd42811.webp",
-        "alt": "椅子に腰掛け、膝の上で手を動かす赤い上着の女性",
+        "alt": "赤い上着の女性が腰掛け、膝の上の果物に小刀を当てている。",
         "work": {
           "title": "Young Woman Peeling Apples",
           "creator": "Nicolaes Maes",
@@ -280,7 +288,8 @@
           "accession": "14.40.612",
           "recordUrl": "https://www.metmuseum.org/art/collection/search/436934",
           "displayTitle": "リンゴの皮をむく若い女",
-          "displayCreator": "ニコラース・マース"
+          "displayCreator": "ニコラース・マース",
+          "displayDate": "1655年頃"
         },
         "provenance": {
           "kind": "licensed",
@@ -294,7 +303,7 @@
         "label": "The Lacemaker",
         "asset": "/rating/verified/1d15d519fe542eaffbf8.webp",
         "preview": "/rating/verified/ab7e33cda20fe9bffbb0.webp",
-        "alt": "室内で腰掛け、手もとの細かな仕事に目を向ける赤い上着の女性",
+        "alt": "赤い上着の女性が膝の上の台で細い糸を扱い、隣の椅子に幼い子どもがいる。",
         "work": {
           "title": "The Lacemaker",
           "creator": "Nicolaes Maes",
@@ -303,7 +312,8 @@
           "accession": "32.100.5",
           "recordUrl": "https://www.metmuseum.org/art/collection/search/436932",
           "displayTitle": "レースを作る女性",
-          "displayCreator": "ニコラース・マース"
+          "displayCreator": "ニコラース・マース",
+          "displayDate": "1656年頃"
         },
         "provenance": {
           "kind": "licensed",
@@ -336,7 +346,7 @@
         "label": "Still Life with Fruit, Glassware, and a Wanli Bowl",
         "asset": "/rating/verified/6e5bf6330b70f2a65171.webp",
         "preview": "/rating/verified/7bea905825ad9b672082.webp",
-        "alt": "暗い背景の前にグラスと果物を置いた卓上静物",
+        "alt": "傾いた青白い鉢の縁から細く黄色い果物の皮が垂れ、背後にグラスが立つ卓上静物。",
         "work": {
           "title": "Still Life with Fruit, Glassware, and a Wanli Bowl",
           "creator": "Willem Kalf",
@@ -345,7 +355,8 @@
           "accession": "53.111",
           "recordUrl": "https://www.metmuseum.org/art/collection/search/436805",
           "displayTitle": "果物とガラス器、万暦鉢のある静物",
-          "displayCreator": "ウィレム・カルフ"
+          "displayCreator": "ウィレム・カルフ",
+          "displayDate": "1659年"
         },
         "provenance": {
           "kind": "licensed",
@@ -359,7 +370,7 @@
         "label": "Still Life with Lobster and Fruit",
         "asset": "/rating/verified/76781f4f36013a66f0bf.webp",
         "preview": "/rating/verified/7fd24e2c78b5351b354f.webp",
-        "alt": "暗い背景の前に果物や赤いロブスターを置いた卓上静物",
+        "alt": "赤いロブスターのそばから細く黄色い果物の皮が垂れ、右奥に青白い鉢がある卓上静物。",
         "work": {
           "title": "Still Life with Lobster and Fruit",
           "creator": "Abraham van Beyeren",
@@ -368,7 +379,8 @@
           "accession": "1971.254",
           "recordUrl": "https://www.metmuseum.org/art/collection/search/435663",
           "displayTitle": "ロブスターと果物のある静物",
-          "displayCreator": "アブラハム・ファン・ベイエレン"
+          "displayCreator": "アブラハム・ファン・ベイエレン",
+          "displayDate": "1650年代初めとみられる"
         },
         "provenance": {
           "kind": "licensed",
@@ -401,7 +413,7 @@
         "label": "The Dissolute Household",
         "asset": "/rating/verified/0c5f4df3bbe6da6e2bf3.webp",
         "preview": "/rating/verified/99f07b2cd3552824c6db.webp",
-        "alt": "卓の周りに人々が集まり、手前に弦楽器が倒れている宴席",
+        "alt": "卓の近くで女性が酒を注ぎ、その女性のもう一方の手に卓の奥の男性が指を重ねる宴席。",
         "work": {
           "title": "The Dissolute Household",
           "creator": "Jan Steen",
@@ -410,7 +422,8 @@
           "accession": "1982.60.31",
           "recordUrl": "https://www.metmuseum.org/art/collection/search/437747",
           "displayTitle": "放蕩な家庭",
-          "displayCreator": "ヤン・ステーン"
+          "displayCreator": "ヤン・ステーン",
+          "displayDate": "1663〜1664年頃"
         },
         "provenance": {
           "kind": "licensed",
@@ -424,7 +437,7 @@
         "label": "Merry Company on a Terrace",
         "asset": "/rating/verified/728de64fe28de980a6d8.webp",
         "preview": "/rating/verified/5026d5477ab74c98d500.webp",
-        "alt": "人々が庭の近くに集まり、手前では犬が動き回る宴席",
+        "alt": "中央の女性がグラスを手にこちらを向き、周りに人々が集まる庭先の宴席。",
         "work": {
           "title": "Merry Company on a Terrace",
           "creator": "Jan Steen",
@@ -433,7 +446,8 @@
           "accession": "58.89",
           "recordUrl": "https://www.metmuseum.org/art/collection/search/437749",
           "displayTitle": "テラスの陽気な一団",
-          "displayCreator": "ヤン・ステーン"
+          "displayCreator": "ヤン・ステーン",
+          "displayDate": "1670年頃"
         },
         "provenance": {
           "kind": "licensed",
@@ -475,7 +489,8 @@
           "accession": "25.110.27",
           "recordUrl": "https://www.metmuseum.org/art/collection/search/436309",
           "displayTitle": "ビロード帽のひげの男",
-          "displayCreator": "ホーファールト・フリンク"
+          "displayCreator": "ホーファールト・フリンク",
+          "displayDate": "1645年"
         },
         "provenance": {
           "kind": "licensed",
@@ -498,7 +513,8 @@
           "accession": "14.40.618",
           "recordUrl": "https://www.metmuseum.org/art/collection/search/437397",
           "displayTitle": "自画像",
-          "displayCreator": "レンブラント"
+          "displayCreator": "レンブラント",
+          "displayDate": "1660年"
         },
         "provenance": {
           "kind": "licensed",
@@ -531,7 +547,7 @@
         "label": "Still Life with a Skull and a Writing Quill",
         "asset": "/rating/verified/aaf0d6485916eff4f15c.webp",
         "preview": "/rating/verified/1515c5c60200305dc90a.webp",
-        "alt": "横長の画面で、頭蓋骨の周りに本や羽根ペンを置いた静物画",
+        "alt": "頭蓋骨のそばに横倒しのグラスがあり、下に本や羽根ペンがある横長の静物画。",
         "work": {
           "title": "Still Life with a Skull and a Writing Quill",
           "creator": "Pieter Claesz",
@@ -540,7 +556,8 @@
           "accession": "49.107",
           "recordUrl": "https://www.metmuseum.org/art/collection/search/435904",
           "displayTitle": "頭蓋骨と羽根ペンのある静物",
-          "displayCreator": "ピーテル・クラース"
+          "displayCreator": "ピーテル・クラース",
+          "displayDate": "1628年"
         },
         "provenance": {
           "kind": "licensed",
@@ -554,7 +571,7 @@
         "label": "Vanitas Still Life",
         "asset": "/rating/verified/7d3fff40e5234b3cec70.webp",
         "preview": "/rating/verified/d9181f2b2cbf68cc1394.webp",
-        "alt": "縦長の画面で、頭蓋骨の両側に花と壺を配した静物画",
+        "alt": "頭蓋骨の上に大きな透明の球が浮かび、両側に花と壺のある縦長の静物画。",
         "work": {
           "title": "Vanitas Still Life",
           "creator": "Jacques de Gheyn II",
@@ -563,7 +580,8 @@
           "accession": "1974.1",
           "recordUrl": "https://www.metmuseum.org/art/collection/search/436485",
           "displayTitle": "ヴァニタスの静物",
-          "displayCreator": "ジャック・デ・ヘイン2世"
+          "displayCreator": "ジャック・デ・ヘイン2世",
+          "displayDate": "1603年"
         },
         "provenance": {
           "kind": "licensed",
@@ -605,7 +623,8 @@
           "accession": "1974.356.32",
           "recordUrl": "https://www.metmuseum.org/art/collection/search/437436",
           "displayTitle": "ルーヴシエンヌの道",
-          "displayCreator": "オーギュスト・ルノワール"
+          "displayCreator": "オーギュスト・ルノワール",
+          "displayDate": "1870年頃"
         },
         "provenance": {
           "kind": "licensed",
@@ -628,7 +647,8 @@
           "accession": "64.154.2",
           "recordUrl": "https://www.metmuseum.org/art/collection/search/437685",
           "displayTitle": "ヴェルサイユからルーヴシエンヌへの道",
-          "displayCreator": "アルフレッド・シスレー"
+          "displayCreator": "アルフレッド・シスレー",
+          "displayDate": "1879年とみられる"
         },
         "provenance": {
           "kind": "licensed",
@@ -670,7 +690,8 @@
           "accession": "25.110.4",
           "recordUrl": "https://www.metmuseum.org/art/collection/search/437520",
           "displayTitle": "アルボンヌ近郊の夕暮れ",
-          "displayCreator": "テオドール・ルソー"
+          "displayCreator": "テオドール・ルソー",
+          "displayDate": "1860〜1865年頃"
         },
         "provenance": {
           "kind": "licensed",
@@ -693,7 +714,8 @@
           "accession": "1975.1.165",
           "recordUrl": "https://www.metmuseum.org/art/collection/search/459096",
           "displayTitle": "鴨のいる風景",
-          "displayCreator": "シャルル＝フランソワ・ドービニー"
+          "displayCreator": "シャルル＝フランソワ・ドービニー",
+          "displayDate": "1872年"
         },
         "provenance": {
           "kind": "licensed",
@@ -735,7 +757,8 @@
           "accession": "1981.57.1",
           "recordUrl": "https://www.metmuseum.org/art/collection/search/436033",
           "displayTitle": "ルーカス・シュピールハウゼン",
-          "displayCreator": "ルーカス・クラーナハ（父）"
+          "displayCreator": "ルーカス・クラーナハ（父）",
+          "displayDate": "1532年"
         },
         "provenance": {
           "kind": "licensed",
@@ -758,7 +781,8 @@
           "accession": "49.7.29",
           "recordUrl": "https://www.metmuseum.org/art/collection/search/436659",
           "displayTitle": "ケルンのデリック・ベルク",
-          "displayCreator": "ハンス・ホルバイン（子）"
+          "displayCreator": "ハンス・ホルバイン（子）",
+          "displayDate": "1536年"
         },
         "provenance": {
           "kind": "licensed",
@@ -800,7 +824,8 @@
           "accession": "29.100.66",
           "recordUrl": "https://www.metmuseum.org/art/collection/search/435884",
           "displayTitle": "壺、カップ、リンゴのある静物",
-          "displayCreator": "ポール・セザンヌ"
+          "displayCreator": "ポール・セザンヌ",
+          "displayDate": "1877年頃"
         },
         "provenance": {
           "kind": "licensed",
@@ -823,7 +848,8 @@
           "accession": "1997.391.2",
           "recordUrl": "https://www.metmuseum.org/art/collection/search/437999",
           "displayTitle": "ティーポットと果物のある静物",
-          "displayCreator": "ポール・ゴーギャン"
+          "displayCreator": "ポール・ゴーギャン",
+          "displayDate": "1896年"
         },
         "provenance": {
           "kind": "licensed",
@@ -865,7 +891,8 @@
           "accession": "08.183.1",
           "recordUrl": "https://www.metmuseum.org/art/collection/search/435641",
           "displayTitle": "聖母子",
-          "displayCreator": "ジョヴァンニ・ベッリーニ"
+          "displayCreator": "ジョヴァンニ・ベッリーニ",
+          "displayDate": "1480年代後半"
         },
         "provenance": {
           "kind": "licensed",
@@ -888,7 +915,8 @@
           "accession": "49.7.15",
           "recordUrl": "https://www.metmuseum.org/art/collection/search/437824",
           "displayTitle": "聖母子",
-          "displayCreator": "ティツィアーノ・ヴェチェッリオ"
+          "displayCreator": "ティツィアーノ・ヴェチェッリオ",
+          "displayDate": "1508年頃"
         },
         "provenance": {
           "kind": "licensed",
@@ -930,7 +958,8 @@
           "accession": "2012.416",
           "recordUrl": "https://www.metmuseum.org/art/collection/search/441971",
           "displayTitle": "聖ペテロの涙",
-          "displayCreator": "ホセ・デ・リベーラ"
+          "displayCreator": "ホセ・デ・リベーラ",
+          "displayDate": "1612〜1613年頃"
         },
         "provenance": {
           "kind": "licensed",
@@ -953,7 +982,8 @@
           "accession": "1976.100.21",
           "recordUrl": "https://www.metmuseum.org/art/collection/search/437970",
           "displayTitle": "聖ベネディクトゥス",
-          "displayCreator": "フランシスコ・デ・スルバラン"
+          "displayCreator": "フランシスコ・デ・スルバラン",
+          "displayDate": "1640〜1645年頃"
         },
         "provenance": {
           "kind": "licensed",
@@ -995,7 +1025,8 @@
           "accession": "JP1427",
           "recordUrl": "https://www.metmuseum.org/art/collection/search/55458",
           "displayTitle": "東海道保土ヶ谷",
-          "displayCreator": "葛飾北斎"
+          "displayCreator": "葛飾北斎",
+          "displayDate": "1830〜1832年頃"
         },
         "provenance": {
           "kind": "licensed",
@@ -1018,7 +1049,8 @@
           "accession": "JP755",
           "recordUrl": "https://www.metmuseum.org/art/collection/search/37199",
           "displayTitle": "保土ヶ谷",
-          "displayCreator": "歌川広重"
+          "displayCreator": "歌川広重",
+          "displayDate": "1840年頃"
         },
         "provenance": {
           "kind": "licensed",
@@ -1051,7 +1083,7 @@
         "label": "The Actor Sawamura Sojuro III",
         "asset": "/rating/verified/20aa72587a09242e8c77.webp",
         "preview": "/rating/verified/faa417366f2351455f71.webp",
-        "alt": "赤い袖の役者が脚を広げ、顔を横に向ける木版画",
+        "alt": "赤い袖と張り出した肩を見せ、両脚を開いて構える役者の木版画。",
         "work": {
           "title": "The Actor Sawamura Sojuro III",
           "creator": "Tōshūsai Sharaku",
@@ -1060,7 +1092,8 @@
           "accession": "JP2645",
           "recordUrl": "https://www.metmuseum.org/art/collection/search/37348",
           "displayTitle": "三代目沢村宗十郎",
-          "displayCreator": "東洲斎写楽"
+          "displayCreator": "東洲斎写楽",
+          "displayDate": "1794〜1795年"
         },
         "provenance": {
           "kind": "licensed",
@@ -1074,7 +1107,7 @@
         "label": "Kabuki Actor Sawamura Sōjūrō III, from the series Portraits of Kabuki Actors on Stage (Yakusha butai no sugata-e)",
         "asset": "/rating/verified/ff04cbfedfcec756ed7d.webp",
         "preview": "/rating/verified/438ca042653b2b8a7715.webp",
-        "alt": "暗色の花模様の着物を着た役者が立つ木版画",
+        "alt": "暗色の花模様の着物をまとい、脚を近づけて片手を前に構える役者の木版画。",
         "work": {
           "title": "Kabuki Actor Sawamura Sōjūrō III, from the series Portraits of Kabuki Actors on Stage (Yakusha butai no sugata-e)",
           "creator": "Utagawa Toyokuni I",
@@ -1083,7 +1116,8 @@
           "accession": "JP1531",
           "recordUrl": "https://www.metmuseum.org/art/collection/search/55644",
           "displayTitle": "三代目沢村宗十郎",
-          "displayCreator": "初代歌川豊国"
+          "displayCreator": "初代歌川豊国",
+          "displayDate": "1794年頃"
         },
         "provenance": {
           "kind": "licensed",
@@ -1125,7 +1159,8 @@
           "accession": "JP1746",
           "recordUrl": "https://www.metmuseum.org/art/collection/search/56053",
           "displayTitle": "扇屋滝川",
-          "displayCreator": "初代歌川豊国"
+          "displayCreator": "初代歌川豊国",
+          "displayDate": "1794年頃"
         },
         "provenance": {
           "kind": "licensed",
@@ -1148,7 +1183,8 @@
           "accession": "JP1524",
           "recordUrl": "https://www.metmuseum.org/art/collection/search/53657",
           "displayTitle": "初売座敷之図 扇屋滝川",
-          "displayCreator": "鳥文斎栄之"
+          "displayCreator": "鳥文斎栄之",
+          "displayDate": "1794〜1795年頃"
         },
         "provenance": {
           "kind": "licensed",

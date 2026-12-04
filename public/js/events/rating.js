@@ -43,7 +43,7 @@ function workDetails(work, fallback) {
  details.append(el('h3', 'rating-work-title', work?.displayTitle || work?.title || fallback));
  if (work) {
   const facts = el('ul', 'rating-work-facts');
-  for (const value of [work.displayCreator || work.creator, work.date, institutionName(work.institution)]) {
+  for (const value of [work.displayCreator || work.creator, work.displayDate || work.date, institutionName(work.institution)]) {
    if (value) facts.append(el('li', '', value));
   }
   details.append(facts);
@@ -207,6 +207,7 @@ function artworkPair(root, question, draft, {answer, selected, correct} = {}) {
   const inspect = button('', () => viewer.open(index), 'rating-work-open');
   inspect.dataset.ratingWork = choice.key;
   inspect.setAttribute('aria-label', `作品${choice.key}を拡大`);
+  inspect.setAttribute('aria-description', choice.alt);
   inspect.setAttribute('aria-haspopup', 'dialog');
   const label = el('span', 'rating-work-letter', right?`${choice.key} 正解`:choice.key);
   const icon = el('span', 'rating-work-expand');
@@ -256,7 +257,8 @@ function officialRecords(question, sources) {
   if (credit) item.append(el('p', 'rating-record-credit', credit));
   const catalogueTitle = work.displayTitle && work.displayTitle !== work.title ? work.title : '';
   const catalogueCreator = work.displayCreator && work.displayCreator !== work.creator ? work.creator : '';
-  const catalogue = [catalogueTitle, catalogueCreator].filter(Boolean).join(' · ');
+  const catalogueDate = work.displayDate && work.displayDate !== work.date ? work.date : '';
+  const catalogue = [catalogueTitle, catalogueCreator, catalogueDate].filter(Boolean).join(' · ');
   if (catalogue || source?.attribution) {
    const attribution = el('details', 'rating-record-attribution');
    attribution.append(el('summary', '', catalogue?'原題・画像クレジット':'画像のクレジット'), el('p', 'rating-record-credit', catalogue||source.attribution));
@@ -350,7 +352,7 @@ export function ratingScreen({state,send,draft={}}){
  styles();const e=state.event,q=e.question||{},host=state.selfId===state.hostId;
  const historical=q.kind==='historical-art'||e.phase==='FINAL'&&e.exhibits?.length,practice=e.options?.practice===true;
  const root=el('section','rating-game');root.dataset.phase=e.phase;if(historical)root.dataset.exhibition='historical';root.setAttribute('aria-label','一流格付けチェック');
- if(e.phase!=='RULES'&&(e.categoryLabel||q.category))root.append(el('p','rating-eyebrow',e.categoryLabel||q.category));
+ if(!['RULES','FINAL'].includes(e.phase)&&(e.categoryLabel||q.category))root.append(el('p','rating-eyebrow',e.categoryLabel||q.category));
  if(e.phase==='RULES'){
   const panel=el('article','rating-panel');
   panel.append(el('h2','',practice?'ひとりで鑑賞練習':'二つの作品を、見比べる。'),

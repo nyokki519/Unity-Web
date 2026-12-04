@@ -107,6 +107,7 @@ test('historical artwork zoom is independent of voting and both works remain ava
  const actions=[];
  for(const phase of ['ANSWER','CLOSED','REVEAL']){
   const nodes=flatten(ratingScreen({state:state(phase,{question:historical,participating:true}),send:(...args)=>actions.push(args)}));
+  assert.equal(nodes.find(n=>n.attributes['aria-label']==='作品Bを拡大').attributes['aria-description'],historical.choices.B.alt);
   const viewer=nodes.find(n=>n.tagName==='DIALOG');
   assert.ok(viewer,phase);
   assert.deepEqual(nodes.filter(n=>n.tagName==='BUTTON'&&n.className==='rating-work-open').map(n=>n.attributes['aria-label']),['作品Aを拡大','作品Bを拡大']);
@@ -133,9 +134,9 @@ test('historical reveal shows the correct choice, then both work records, then c
  const make=(key,title,creator,date,institution,recordUrl)=>({...historical.choices[key],work:{title,creator,date,institution,recordUrl}});
  const question={...historical,choices:{
   A:make('A','作品甲','画家甲','1650年','甲美術館','https://museum.example/1'),
-  B:make('B','Work B','Artist B','1660年','乙美術館','https://museum.example/2')
+  B:make('B','Work B','Artist B','probably 1660','乙美術館','https://museum.example/2')
  }};
- Object.assign(question.choices.B.work,{displayTitle:'作品乙',displayCreator:'画家乙'});
+ Object.assign(question.choices.B.work,{displayTitle:'作品乙',displayCreator:'画家乙',displayDate:'1660年とみられる'});
  const explanation='二つの作品の制作背景を比較します。';
  const nodes=flatten(ratingScreen({state:state('TALK',{question,result:{correctChoice:'A',explanation}}),send:()=>{}}));
  const answer=nodes.findIndex(n=>n.textContent==='正解は A。');
@@ -143,11 +144,11 @@ test('historical reveal shows the correct choice, then both work records, then c
  const secondTitle=nodes.findIndex(n=>n.textContent==='作品乙');
  const context=nodes.findIndex(n=>n.textContent===explanation);
  assert.ok(answer>=0&&firstTitle>answer&&secondTitle>firstTitle&&context>secondTitle);
- for(const detail of ['画家甲','1650年','甲美術館','画家乙','1660年','乙美術館'])assert.ok(nodes.some(n=>n.textContent===detail),detail);
+ for(const detail of ['画家甲','1650年','甲美術館','画家乙','1660年とみられる','乙美術館'])assert.ok(nodes.some(n=>n.textContent===detail),detail);
  const links=nodes.filter(n=>n.tagName==='A');
  assert.deepEqual(links.map(n=>n.href),['https://museum.example/1','https://museum.example/2']);
  assert.ok(links.every(n=>nodes.indexOf(n)>context));
- const original=nodes.find(n=>n.textContent==='Work B · Artist B');
+ const original=nodes.find(n=>n.textContent==='Work B · Artist B · probably 1660');
  assert.equal(original.parentElement.tagName,'DETAILS');
  assert.ok(nodes.indexOf(original)>context);
  assert.ok(links.every(link=>link.parentElement.tagName==='LI'));

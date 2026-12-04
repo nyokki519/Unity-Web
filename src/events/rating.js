@@ -25,6 +25,7 @@ function historicalWork(input){
  };
  if(input.displayTitle!==undefined)work.displayTitle=text(input.displayTitle,160);
  if(input.displayCreator!==undefined)work.displayCreator=text(input.displayCreator,120);
+ if(input.displayDate!==undefined)work.displayDate=text(input.displayDate,100);
  return work;
 }
 
@@ -37,7 +38,8 @@ export function ratingQuestionView(question,revealed,{picker=false}={}){
  if(picker)return result;
  result.choices=Object.fromEntries(Object.entries(question.choices).map(([key,choice])=>{
   if(revealed)return [key,{...choice}];
-  return [key,{asset:choice.asset,...(choice.preview?{preview:choice.preview}:{}),label:`選択肢 ${key}`,alt:`選択肢 ${key}の画像。細部を観察してください。`}];
+  const alt=question.kind===HISTORICAL_RATING?choice.alt:`選択肢 ${key}の画像。細部を観察してください。`;
+  return [key,{asset:choice.asset,...(choice.preview?{preview:choice.preview}:{}),label:`選択肢 ${key}`,alt}];
  }));
  if(question.source?.kind==='original-created')result.practiceNotice='練習問題：オリジナル図版の観察です。実在の作品・プロ・骨董品を判定する資料ではありません。';
  if(revealed)Object.assign(result,{correct:question.correct,explanation:question.explanation,talkPrompt:question.talkPrompt});
