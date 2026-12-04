@@ -41,6 +41,7 @@ test('all released works have linked licensed records and matching caption metad
    const asset=gallery.assets.find(asset=>asset.questionId===row.id&&asset.choice===side);
    assert.ok(asset,`No inventory entry for ${row.id} ${side}`);
    assert.equal(choice.asset,asset.localAsset);
+   assert.equal(choice.preview,asset.preview.localAsset);
    assert.equal(choice.work.recordUrl,asset.filePageUrl);
    assert.equal(choice.work.creator,asset.creator);
    assert.equal(choice.work.title,asset.title);

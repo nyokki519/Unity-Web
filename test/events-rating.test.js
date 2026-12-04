@@ -88,6 +88,22 @@ test('RATING answer keys do not enter another game’s question editor, includin
  }finally{f.store.close();}
 });
 
+test('RATING loads the editable pool only after first switching to another event',()=>{
+ const f=fixture(2,'RATING');try{
+  assert.deepEqual(f.room.event.questions,[]);
+  f.cmd('event_switch',{gameId:'BOUNDARY'});
+  const sample=f.room.event.questions.find(q=>q.game==='BOUNDARY');
+  assert.ok(sample);
+  const edited={...sample,prompt:'変更したお題'};
+  f.cmd('event_question',{question:edited});
+  f.cmd('event_switch',{gameId:'RATING'});
+  f.cmd('event_switch',{gameId:'BOUNDARY'});
+  const view=f.engine.view(f.room,f.host.playerId).event;
+  assert.equal(view.questions.find(q=>q.id===edited.id).prompt,edited.prompt);
+  assert.ok(!view.questions.some(q=>q.game==='RATING'));
+ }finally{f.store.close();}
+});
+
 test('RATING rooms use the current catalogue even after restoring old options and problem data',()=>{
  const f=fixture(2,'RATING');try{
   f.room.event.questions=[{id:'old-generated',game:'RATING',prompt:'古い問題'}];
@@ -117,6 +133,8 @@ test('RATING practice owns a single-player room and shares the official answer r
   engine.connect(host.code,host.playerId);
   cmd('start');
   assert.equal(view().options.practice,true);
+  assert.deepEqual(room.event.questions,[]);
+  assert.equal(view().questions.length,historicalQuestions.length);
   assert.throws(()=>cmd('event_switch',{gameId:'BOUNDARY'}),e=>e.code==='BAD_PHASE');
   const question=historicalQuestions[0];
   cmd('event_begin',{questionId:question.id});

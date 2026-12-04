@@ -14,10 +14,11 @@ export function eventScreen(props){
  if(!rating||e.phase==='RULES')screen.append(rating?title('UNITY MIX',e.name):title(e.name,e.question?.prompt||e.name));
  if(!rating&&!(e.gameId==='TIER'&&e.phase==='ANSWER'))screen.append(el('p','event-rule',ruleText),el('p','small muted',privacyText));
  if(rating&&e.phase==='RULES'&&!practice)screen.append(el('p','small muted rating-privacy','選んだ部屋は回答締切後、正解は扉が開いた後に公開されます。'));
- const motion=el('input');motion.type='checkbox';motion.checked=localStorage.getItem('mix-reduce-motion')==='true';motion.addEventListener('change',()=>{localStorage.setItem('mix-reduce-motion',String(motion.checked));document.body.classList.toggle('reduce-motion',motion.checked);});const m=el('label','check-field');m.append(motion,el('span','','動きを減らす'));if(e.gameId==='TIER'){const display=el('details','event-display-settings');display.append(el('summary','','表示設定'),m);screen.append(display);}else screen.append(m);
+ const motion=el('input');motion.type='checkbox';motion.checked=localStorage.getItem('mix-reduce-motion')==='true';motion.addEventListener('change',()=>{localStorage.setItem('mix-reduce-motion',String(motion.checked));document.body.classList.toggle('reduce-motion',motion.checked);});const m=el('label','check-field');m.append(motion,el('span','','動きを減らす'));if(e.gameId==='TIER'){const display=el('details','event-display-settings');display.append(el('summary','','表示設定'),m);screen.append(display);}else if(rating)top.append(m);else screen.append(m);
  if(['WHO','STORY'].includes(e.gameId))screen.append(el('p','small muted',`10〜20分で会話するため、匿名回答はランダムに最大${e.options.itemLimit??(e.gameId==='STORY'?4:6)}件を公開します。他の回答は本人だけに表示。司会は開始前に件数を変更できます。`));
  const self=state.players.find(p=>p.id===state.selfId);if(!self.ready&&e.phase!=='FINAL')screen.append(button('次のラウンドの準備OK',()=>send('ready',{ready:true}),'button secondary'));
- const progress=el('p','event-status');progress.id='event-status';progress.setAttribute('role','status');const timer=el('p','event-timer');timer.id='event-timer';const sent=el('p','small muted');sent.id='event-send-status';sent.setAttribute('role','status');screen.append(progress,timer,sent);
+ const progress=el('p','event-status');progress.id='event-status';progress.setAttribute('role','status');const timer=el('p','event-timer');timer.id='event-timer';const sent=el('p','small muted');sent.id='event-send-status';sent.setAttribute('role','status');
+ if(rating){const strip=el('div','rating-round-status');strip.append(progress,timer);screen.append(strip,sent);}else screen.append(progress,timer,sent);
  if(e.gameId==='RATING'){
   screen.append(ratingScreen({state,send,draft}));
   if(e.phase==='RULES'&&host){
@@ -56,5 +57,6 @@ export function eventScreen(props){
 }
 export function updateEventScreen(state,offset){const e=state.event,votes=document.querySelector('#guess-progress');if(votes&&e.guess)votes.textContent=`予想済み ${e.guess.voteCount}人。回答者情報は正解公開後に表示されます。`;const n=document.querySelector('#event-status'),timer=document.querySelector('#event-timer');if(n){
  const rating=e.gameId==='RATING';
- n.textContent=rating&&e.phase==='FINAL'?`公開済み ${e.completed}問`:`ラウンド ${e.roundIndex+1} / ${rating?ratingRoundLimit(e):e.options.roundLimit}　回答 ${e.answeredCount} / ${e.participantCount}${['QUEST','CAFE'].includes(e.gameId)?'チーム':'人'}`;
- }if(timer)timer.textContent=e.gameId==='RATING'&&!e.deadlineAt?'':e.deadlineAt?`締切まで ${Math.max(0,Math.ceil((e.deadlineAt-Date.now()-offset)/1000))}秒`:['ANSWER','CONSULT','RULES'].includes(e.phase)?'締切前の回答は他の人に公開しません（カフェ下書きは同チームに共有）。':'スマートフォンを置いて、話す時間に。';if(e.gameId==='RATING')updateRatingReveal(state,offset);}
+ const progress=rating&&e.phase==='FINAL'?`公開済み ${e.completed}問`:`ラウンド ${e.roundIndex+1} / ${rating?ratingRoundLimit(e):e.options.roundLimit}　回答 ${e.answeredCount} / ${e.participantCount}${['QUEST','CAFE'].includes(e.gameId)?'チーム':'人'}`;
+ if(n.textContent!==progress)n.textContent=progress;
+ }if(timer){const remaining=e.gameId==='RATING'&&!e.deadlineAt?'':e.deadlineAt?`締切まで ${Math.max(0,Math.ceil((e.deadlineAt-Date.now()-offset)/1000))}秒`:['ANSWER','CONSULT','RULES'].includes(e.phase)?'締切前の回答は他の人に公開しません（カフェ下書きは同チームに共有）。':'スマートフォンを置いて、話す時間に。';if(timer.textContent!==remaining)timer.textContent=remaining;}if(e.gameId==='RATING')updateRatingReveal(state,offset);}

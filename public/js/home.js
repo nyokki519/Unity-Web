@@ -1,5 +1,5 @@
 import {el,button,title,eyebrow,field,input,labeledSelect,modeNames,modeDescription,logo} from './dom.js';
-export function home({create,join,resume,session,bonus,ratingPractice}){
+export function home({create,join,resume,session,bonus,ratingPractice,ratingGroup}){
  const screen=el('div','home screen');const intro=el('div','home-copy');
  intro.append(eyebrow('UNITY / A LITTLE CLOSER, EVERY ROUND'),el('p','display-name','UNITY MIX.'),el('h1','','遊ぶほど、\nその人が見えてくる。'),el('p','home-description','同じ問いに、違う答え。\nその理由を聞く時間が、いちばん面白い。'));
  const actions=el('div','actions');actions.append(button('ルームをつくる ↗',create),button('ルームに参加する',join,'button secondary'));intro.append(actions,el('p','small muted','2〜24人 · 登録不要 · それぞれのスマートフォンで'));
@@ -10,7 +10,10 @@ export function home({create,join,resume,session,bonus,ratingPractice}){
    start.disabled=true;
    try{await ratingPractice();}finally{start.disabled=false;}
   },'button secondary');
-  practice.append(el('h2','','格付けチェック｜歴史美術編'),el('p','small muted','実在する二作品を見比べ、正解発表で美術館の記録を確かめます。'),start);
+  const entry=el('div','actions');
+  if(ratingGroup)entry.append(button('歴史美術のルームをつくる',ratingGroup));
+  entry.append(start);
+  practice.append(el('h2','','格付けチェック｜歴史美術編'),el('p','small muted','絵画や版画を二つ見比べ、正解発表で美術館の記録を確かめます。'),entry);
   intro.append(practice);
  }
  const quick=el('nav','solo-shortcuts');quick.setAttribute('aria-label','ひとりで遊ぶ・CPU対戦');quick.append(el('p','field-label','ひとりで遊ぶ・CPU対戦'));

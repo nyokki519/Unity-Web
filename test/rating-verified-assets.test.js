@@ -25,6 +25,7 @@ test('museum artwork files are locally served, rights verified and content addre
   assert.equal(asset.sourceRecord.artistDisplayName,asset.creator);
   assert.equal(asset.sourceRecord.accessionNumber,asset.accession);
   assert.match(asset.accessed,/^\d{4}-\d{2}-\d{2}$/);
+  assert.match(asset.sourceSha256,/^[0-9a-f]{64}$/);
   assert.ok(asset.width>=550&&asset.height>=550&&Math.max(asset.width,asset.height)>=900);
   assert.equal(Math.max(asset.preview.width,asset.preview.height),640);
   assert.ok(Math.abs(asset.width/asset.height-asset.preview.width/asset.preview.height)<.006);

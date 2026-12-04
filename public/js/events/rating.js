@@ -52,7 +52,7 @@ function workDetails(work, fallback) {
 }
 
 function artworkViewer(choices, draft) {
- const settings = galleryStates.get(draft) || {index:0, opener:0, enlarged:false, open:false, pan:[null,null]};
+ const settings = galleryStates.get(draft) || {index:0, opener:0, scale:1, open:false, pan:[null,null]};
  galleryStates.set(draft, settings);
  const dialog = el('dialog', 'rating-gallery');
  dialog.setAttribute('aria-label', '作品を見比べる');
@@ -92,9 +92,14 @@ function artworkViewer(choices, draft) {
   const {naturalWidth, naturalHeight} = works[settings.index].image;
   const ratio = naturalWidth && naturalHeight ? naturalWidth / naturalHeight : 1;
   frame.style.setProperty('--rating-image-ratio', String(ratio));
-  frame.dataset.enlarged = String(settings.enlarged);
-  frame.tabIndex = settings.enlarged ? 0 : -1;
-  zoom.textContent = settings.enlarged ? '全体を表示' : '細部を拡大';
+  const enlarged=settings.scale>1;
+  frame.style.setProperty('--rating-zoom', String(settings.scale));
+  frame.dataset.enlarged = String(enlarged);
+  frame.tabIndex = enlarged ? 0 : -1;
+  zoom.textContent = enlarged ? '全体を表示' : '細部を拡大';
+  fineZoom.hidden = !enlarged;
+  fineZoom.disabled = status!=='ready';
+  fineZoom.textContent = settings.scale===4 ? '2倍に戻す' : 'さらに拡大';
   for (const [index, tab] of tabs.entries()) {
    tab.setAttribute('aria-pressed', String(index === settings.index));
    works[index].image.parentElement.hidden = index !== settings.index;
@@ -102,14 +107,14 @@ function artworkViewer(choices, draft) {
   }
   const choice = choices[settings.index];
   caption.textContent = choice.work ? `${choice.key}　${choice.work.displayTitle || choice.work.title}` : `作品${choice.key}`;
-  if (settings.enlarged) {
+  if (enlarged) {
    const [x,y] = settings.pan[settings.index] || [.5,.5];
    frame.scrollLeft = (frame.scrollWidth - frame.clientWidth) * x;
    frame.scrollTop = (frame.scrollHeight - frame.clientHeight) * y;
   }
  };
  frame.addEventListener('scroll', () => {
-  if (!settings.enlarged || !dialog.isConnected || !dialog.open) return;
+  if (settings.scale===1 || !dialog.isConnected || !dialog.open) return;
   const x = frame.scrollWidth - frame.clientWidth;
   const y = frame.scrollHeight - frame.clientHeight;
   settings.pan[settings.index] = [x>0?frame.scrollLeft/x:.5,y>0?frame.scrollTop/y:.5];
@@ -119,8 +124,12 @@ function artworkViewer(choices, draft) {
   refresh();
  }, 'rating-gallery-control'));
  const zoom = button('細部を拡大', () => {
-  settings.enlarged = !settings.enlarged;
-  if (!settings.enlarged) settings.pan[settings.index] = null;
+  settings.scale = settings.scale===1 ? 2 : 1;
+  if (settings.scale===1) settings.pan[settings.index] = null;
+  refresh();
+ }, 'rating-gallery-control');
+ const fineZoom = button('さらに拡大', () => {
+  settings.scale = settings.scale===2 ? 4 : 2;
   refresh();
  }, 'rating-gallery-control');
  const reload = button('拡大画像を再読み込み', () => {
@@ -129,7 +138,10 @@ function artworkViewer(choices, draft) {
   refresh();
  }, 'rating-gallery-control');
  group.append(...tabs);
- controls.append(group, zoom);
+ const zoomControls=el('div','rating-gallery-zoom');
+ fineZoom.hidden=true;
+ zoomControls.append(fineZoom,zoom);
+ controls.append(group, zoomControls);
  reload.hidden=true;
  for (const [index,{image, unavailable}] of works.entries()) {
   const view = el('div', 'rating-gallery-view');
@@ -325,7 +337,7 @@ export function ratingScreen({state,send,draft={}}){
   }else root.append(el('p','rating-muted','司会が最初の問題を選んでいます。'));
  }else if(['ANSWER','CONSULT'].includes(e.phase)){
   const notice=questionNotice(q);if(notice)root.append(el('p','rating-note',notice));
-  root.append(el('p','rating-prompt',q.prompt||'二つを比べ、このお題に合うと思う方を選んでください。'));
+  root.append(el('h1','rating-prompt',q.prompt||'二つを比べ、このお題に合うと思う方を選んでください。'));
   const locked=Boolean(e.ownAnswer),selected=e.ownAnswer?.value?.choice;
   const pick=key=>send('event_answer',{value:{choice:key}});
   if(historical)artworkPair(root,q,draft,{answer:e.participating!==false&&!e.ownAnswer?.skip?pick:null,selected});
@@ -335,8 +347,14 @@ export function ratingScreen({state,send,draft={}}){
    root.append(choices);
   }
   if(e.participating===false)root.append(el('p','rating-nudge','この問題は鑑賞できます。回答には次のラウンドから参加できます。'));
-  else if(locked)root.append(el('p','rating-locked',practice?'選択を受け付けました。':'選択を受け付けました。みんなの回答がそろうまでお待ちください。'),el('p','rating-private-pick',selected?`あなたは ${selected} の部屋へ。`:''));
-  else if(!historical)root.append(el('p','rating-nudge','選択は公開まで他の人には見えません。'));
+  else if(locked){
+   const confirmation=e.ownAnswer.skip?'今回はパスしました。':practice?'選択を受け付けました。':'選択を受け付けました。みんなの回答がそろうまでお待ちください。';
+   root.append(el('p','rating-locked',confirmation));
+   if(selected)root.append(el('p','rating-private-pick',`あなたは ${selected} の部屋へ。`));
+  }else{
+   if(!historical)root.append(el('p','rating-nudge','選択は公開まで他の人には見えません。'));
+   if(!practice)root.append(button('今回はパス',()=>send('event_answer',{skip:true}),'quiet-button rating-pass'));
+  }
  }else if(e.phase==='CLOSED'){
   const names=e.waitingRooms||{};const distribution=e.distribution||{};
   root.append(el('h2','rating-section-title',practice?'答えを確かめる':'扉の前で、結果を待つ。'));

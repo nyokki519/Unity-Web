@@ -5,7 +5,7 @@
     "The Metropolitan Museum of Art": "https://www.metmuseum.org/policies/image-resources",
     "Rijksmuseum, Amsterdam": "https://data.rijksmuseum.nl/policy/information-and-data-policy/"
   },
-  "imageTreatment": "公式の作品画像を全体表示用に色管理付きで縮小。切り抜き、合成、生成補完は行っていない。",
+  "imageTreatment": "所蔵館が公開した作品画像の全体をsRGBで書き出す。比較表示は長辺640px、拡大表示は1680px以下。",
   "assets": [
     {
       "id": "met-436676",
@@ -45,7 +45,8 @@
         "medium": "Oil on canvas",
         "recordType": "official-work-page",
         "artistCreditLine": "Pieter de Hooch (Dutch, Rotterdam 1629–1684 Amsterdam)"
-      }
+      },
+      "sourceSha256": "c08e53bf359d9679e463f58762899299e9d60f205b57b521e2d4d701661f2e1d"
     },
     {
       "id": "met-437881",
@@ -85,7 +86,8 @@
         "medium": "Oil on canvas",
         "recordType": "official-work-page",
         "artistCreditLine": "Johannes Vermeer (Dutch, Delft 1632–1675 Delft)"
-      }
+      },
+      "sourceSha256": "c9ea4ae8e4a6b2ed2125226248fa82fa92a6970579154e56fce341567bde8e50"
     },
     {
       "id": "met-437915",
@@ -125,7 +127,8 @@
         "medium": "Oil on canvas",
         "recordType": "official-work-page",
         "artistCreditLine": "Hendrick van Vliet (Dutch, Delft 1611/12–1675 Delft)"
-      }
+      },
+      "sourceSha256": "f26234eebc6b327c17d024b2fb72974948bee83b7feae0dadb11c07e5b5135cc"
     },
     {
       "id": "met-438490",
@@ -165,7 +168,8 @@
         "medium": "Oil on wood",
         "recordType": "official-work-page",
         "artistCreditLine": "Emanuel de Witte (Dutch, Alkmaar ca. 1616–1692 Amsterdam)"
-      }
+      },
+      "sourceSha256": "d24fbcde1eb489c185b2b68595b94c08a2a2704d72ad69e1e533a0a083f75b35"
     },
     {
       "id": "rijks-200109347",
@@ -205,7 +209,8 @@
         "medium": "oil on canvas",
         "recordType": "official-work-page",
         "artistCreditLine": "Frans Hals"
-      }
+      },
+      "sourceSha256": "2819889f8f70e582537db2e10473f8ee95b33e7188ec379612a9873aa6889ce5"
     },
     {
       "id": "rijks-20014007",
@@ -245,7 +250,8 @@
         "medium": "oil on canvas",
         "recordType": "official-work-page",
         "artistCreditLine": "Judith Leyster"
-      }
+      },
+      "sourceSha256": "6b4b15b2b4f0de32bcdd2772d1f9dc51bee93d93193226670c9e018d1bbfa125"
     },
     {
       "id": "met-437549",
@@ -285,7 +291,8 @@
         "medium": "Oil on canvas",
         "recordType": "official-work-page",
         "artistCreditLine": "Jacob van Ruisdael (Dutch, Haarlem 1628/29–1682 Amsterdam)"
-      }
+      },
+      "sourceSha256": "b725686628ce950478823bdf6a083c1ff92cb88e47dbd2f8c0cfaaaa33268798"
     },
     {
       "id": "met-436653",
@@ -325,7 +332,8 @@
         "medium": "Oil on canvas",
         "recordType": "official-work-page",
         "artistCreditLine": "Meyndert Hobbema (Dutch, Amsterdam 1638–1709 Amsterdam)"
-      }
+      },
+      "sourceSha256": "db7c4086cb51417d986e50d0388bd5cc07929157d2b7c44e692c8a3e5400e72a"
     },
     {
       "id": "met-436934",
@@ -365,7 +373,8 @@
         "medium": "Oil on wood",
         "recordType": "official-work-page",
         "artistCreditLine": "Nicolaes Maes (Dutch, Dordrecht 1634–1693 Amsterdam)"
-      }
+      },
+      "sourceSha256": "f2b1fd9e4100fd20b4d19589f6b75f26e8d48022040f5453dbd9a8b4c5b47351"
     },
     {
       "id": "met-436932",
@@ -405,7 +414,8 @@
         "medium": "Oil on canvas",
         "recordType": "official-work-page",
         "artistCreditLine": "Nicolaes Maes (Dutch, Dordrecht 1634–1693 Amsterdam)"
-      }
+      },
+      "sourceSha256": "2da118c7dfc05aee16781bc12d698adf241839012032c18192ca4146beff9707"
     },
     {
       "id": "met-436805",
@@ -445,7 +455,8 @@
         "medium": "Oil on canvas",
         "recordType": "official-work-page",
         "artistCreditLine": "Willem Kalf (Dutch, Rotterdam 1619–1693 Amsterdam)"
-      }
+      },
+      "sourceSha256": "d0671ef4b6c03515e299aa08206ce8fad61bd33449f25e65278d93c3a08a3870"
     },
     {
       "id": "met-435663",
@@ -485,7 +496,8 @@
         "medium": "Oil on wood",
         "recordType": "official-work-page",
         "artistCreditLine": "Abraham van Beyeren (Dutch, The Hague 1620/21–1690 Overschie)"
-      }
+      },
+      "sourceSha256": "32137b74ab7b00a958f0abf481d70aca52f6012d3c03f766b3944c601e3e4abc"
     },
     {
       "id": "met-437747",
@@ -525,7 +537,8 @@
         "medium": "Oil on canvas",
         "recordType": "official-work-page",
         "artistCreditLine": "Jan Steen (Dutch, Leiden 1626–1679 Leiden)"
-      }
+      },
+      "sourceSha256": "c3c4a4be3b1e6d5d3edb1275b50b94b88e390afa2b29631079dd1aa6fd756d6f"
     },
     {
       "id": "met-437749",
@@ -565,7 +578,8 @@
         "medium": "Oil on canvas",
         "recordType": "official-work-page",
         "artistCreditLine": "Jan Steen (Dutch, Leiden 1626–1679 Leiden)"
-      }
+      },
+      "sourceSha256": "6466b7e7d567a2a77f9303986bbedeb2f6f7a7b3f79b0147e3cab4ee332555cc"
     },
     {
       "id": "met-436309",
@@ -605,7 +619,8 @@
         "medium": "Oil on wood",
         "recordType": "official-work-page",
         "artistCreditLine": "Govert Flinck (Dutch, Cleve 1615–1660 Amsterdam)"
-      }
+      },
+      "sourceSha256": "4e6c719d4057e6525e8cb3ad77675427d6dbd8c11b81a848a8d06d189508d3d2"
     },
     {
       "id": "met-437397",
@@ -645,7 +660,8 @@
         "medium": "Oil on canvas",
         "recordType": "official-work-page",
         "artistCreditLine": "Rembrandt (Rembrandt van Rijn) (Dutch, Leiden 1606–1669 Amsterdam)"
-      }
+      },
+      "sourceSha256": "e3c5c1c17483c5b923542fb0740c1a70d34211abd8dc6d9ec951a206692658bb"
     },
     {
       "id": "met-435904",
@@ -685,7 +701,8 @@
         "medium": "Oil on wood",
         "recordType": "official-work-page",
         "artistCreditLine": "Pieter Claesz (Dutch, Berchem? 1596/97–1660 Haarlem)"
-      }
+      },
+      "sourceSha256": "6a48df711fd18046b5f1f880cdc4a8b1f02f5086e473bd99bf9f932a879aae98"
     },
     {
       "id": "met-436485",
@@ -725,7 +742,8 @@
         "medium": "Oil on wood",
         "recordType": "official-work-page",
         "artistCreditLine": "Jacques de Gheyn II (Netherlandish, Antwerp 1565–1629 The Hague)"
-      }
+      },
+      "sourceSha256": "36990a198b6cf0a713a1579aa13e598fcfe2f1bdcbf1ae717db2772c73917870"
     },
     {
       "id": "met-437436",
@@ -765,7 +783,8 @@
         "medium": "Oil on canvas",
         "recordType": "official-work-page",
         "artistCreditLine": "Auguste Renoir (French, Limoges 1841–1919 Cagnes-sur-Mer)"
-      }
+      },
+      "sourceSha256": "e38c4f606a2b5596f346eb305f82bfffc48595feb31fa3550318d2edde90ac3f"
     },
     {
       "id": "met-437685",
@@ -805,7 +824,8 @@
         "medium": "Oil on canvas",
         "recordType": "official-work-page",
         "artistCreditLine": "Alfred Sisley (British, Paris 1839–1899 Moret-sur-Loing)"
-      }
+      },
+      "sourceSha256": "b3d2ea47a076bf4db0d6256312d865b55a9725f09a1b222f2f2798890ef6bc54"
     },
     {
       "id": "met-437520",
@@ -845,7 +865,8 @@
         "medium": "Oil on wood",
         "recordType": "official-work-page",
         "artistCreditLine": "Théodore Rousseau (French, Paris 1812–1867 Barbizon)"
-      }
+      },
+      "sourceSha256": "d3b91e5edd9cf89d11fc2cd85c65133b772f29d4aff838e723fe4c81aa54c4aa"
     },
     {
       "id": "met-459096",
@@ -885,7 +906,8 @@
         "medium": "Oil on wood",
         "recordType": "official-work-page",
         "artistCreditLine": "Charles-François Daubigny (French, Paris 1817–1878 Paris)"
-      }
+      },
+      "sourceSha256": "ac1baac2952c927802248d0beb0e6d432dd89326f76f554c99f8cae1a8e34a49"
     },
     {
       "id": "met-436033",
@@ -925,7 +947,8 @@
         "medium": "Oil and gold on beech",
         "recordType": "official-work-page",
         "artistCreditLine": "Lucas Cranach the Elder (German, Kronach 1472–1553 Weimar)"
-      }
+      },
+      "sourceSha256": "aeb7e385d541e818055bc9f3b406cc3981545efe2a353f0f47e33a570d519f9e"
     },
     {
       "id": "met-436659",
@@ -965,7 +988,8 @@
         "medium": "Oil on canvas, transferred from wood",
         "recordType": "official-work-page",
         "artistCreditLine": "Hans Holbein the Younger (German, Augsburg 1497/98–1543 London)"
-      }
+      },
+      "sourceSha256": "adb108727e20252be2ca0819196d3662d4cbc2c43a05540aa39c41bd4a61f4bb"
     },
     {
       "id": "met-435884",
@@ -1005,7 +1029,8 @@
         "medium": "Oil on canvas",
         "recordType": "official-work-page",
         "artistCreditLine": "Paul Cézanne (French, Aix-en-Provence 1839–1906 Aix-en-Provence)"
-      }
+      },
+      "sourceSha256": "38668b983dae754460ba432afb9b9d7117f86e5cc06915d9797547159ae99875"
     },
     {
       "id": "met-437999",
@@ -1045,7 +1070,8 @@
         "medium": "Oil on canvas",
         "recordType": "official-work-page",
         "artistCreditLine": "Paul Gauguin (French, Paris 1848–1903 Atuona, Hiva Oa, Marquesas Islands)"
-      }
+      },
+      "sourceSha256": "ff645ca18b798ddf6340cda7380310ff7ba0fa3fcb6a580733f8497b2d0860c9"
     },
     {
       "id": "met-435641",
@@ -1085,7 +1111,8 @@
         "medium": "Oil on wood",
         "recordType": "official-work-page",
         "artistCreditLine": "Giovanni Bellini (Italian, Venice, 1424/26–1516 Venice)"
-      }
+      },
+      "sourceSha256": "00185285f327b5db5677a38cf072a9050d787dce0ceb151f06bf71727bcd3b59"
     },
     {
       "id": "met-437824",
@@ -1125,7 +1152,8 @@
         "medium": "Oil on wood",
         "recordType": "official-work-page",
         "artistCreditLine": "Titian (Tiziano Vecellio) (Italian, Pieve di Cadore ca. 1485/90?–1576 Venice)"
-      }
+      },
+      "sourceSha256": "6136e4f8780559aec894c277a61db67f69cd1b5489d4b2f4791e5189403a7d3f"
     },
     {
       "id": "met-441971",
@@ -1165,7 +1193,8 @@
         "medium": "Oil on canvas",
         "recordType": "official-work-page",
         "artistCreditLine": "Jusepe de Ribera (called Lo Spagnoletto) (Spanish, Játiva 1591–1652 Naples)"
-      }
+      },
+      "sourceSha256": "fb43ae3ad976348150ee833190172c22babfd2cec9bd9fb6a4cc23fe765e61f7"
     },
     {
       "id": "met-437970",
@@ -1205,7 +1234,8 @@
         "medium": "Oil on canvas",
         "recordType": "official-work-page",
         "artistCreditLine": "Francisco de Zurbarán (Spanish, Fuente de Cantos 1598–1664 Madrid)"
-      }
+      },
+      "sourceSha256": "ac16da1cb951fb68e18a0912fa1bff4787641d2a6655681156a8763e4a8a1921"
     },
     {
       "id": "met-55458",
@@ -1245,7 +1275,8 @@
         "medium": "Woodblock print; ink and color on paper",
         "recordType": "official-work-page",
         "artistCreditLine": "Katsushika Hokusai (Japanese, Tokyo (Edo) 1760–1849 Tokyo (Edo))"
-      }
+      },
+      "sourceSha256": "6e9ce31182fa4acc24bc4cd881440eedc1d32be2d837ea18afa6850d39e11df1"
     },
     {
       "id": "met-37199",
@@ -1285,7 +1316,8 @@
         "medium": "Woodblock print; ink and color on paper",
         "recordType": "official-work-page",
         "artistCreditLine": "Utagawa Hiroshige (Japanese, Tokyo (Edo) 1797–1858 Tokyo (Edo))"
-      }
+      },
+      "sourceSha256": "46ac43bbc0078f5ed107594de0591792671094467007f1569e57f6618258213e"
     },
     {
       "id": "met-37348",
@@ -1325,7 +1357,8 @@
         "medium": "Woodblock print; ink and color on paper",
         "recordType": "official-work-page",
         "artistCreditLine": "Tōshūsai Sharaku (Japanese, active 1794–95)"
-      }
+      },
+      "sourceSha256": "f2077a98dbea1cf62cb1ced259ffb83d5510418f9f1b8acae4a9cec9016e1ff2"
     },
     {
       "id": "met-55644",
@@ -1365,7 +1398,8 @@
         "medium": "Woodblock print; ink and color on paper",
         "recordType": "official-work-page",
         "artistCreditLine": "Utagawa Toyokuni I (Japanese, 1769–1825)"
-      }
+      },
+      "sourceSha256": "c709e99242ec41bec1f7f10acb469ba0476edbd3eaa5ab7eedcc6d7c237033db"
     },
     {
       "id": "met-56053",
@@ -1405,7 +1439,8 @@
         "medium": "Woodblock print (nishiki-e); ink and color on paper",
         "recordType": "official-work-page",
         "artistCreditLine": "Utagawa Toyokuni I (Japanese, 1769–1825)"
-      }
+      },
+      "sourceSha256": "068c2c725ee9b1ca182791732511b75126420f2e258cf5fbed507452ef9f4f51"
     },
     {
       "id": "met-53657",
@@ -1445,7 +1480,8 @@
         "medium": "Woodblock print; ink and color on paper",
         "recordType": "official-work-page",
         "artistCreditLine": "Chōbunsai Eishi (Japanese, 1756–1829)"
-      }
+      },
+      "sourceSha256": "9e682adc93d0c43b091118051fec0b3145537a8fb3b4ae7175822fa7af647eff"
     }
   ]
 }

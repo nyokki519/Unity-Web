@@ -125,6 +125,7 @@ body.reduce-motion .rating-result-theater .rating-door-b.is-open{transform:rotat
 .rating-image-status { margin: 8px 0 0; color: #eed6a6; font-size: 13px; }
 .rating-image-status:empty, .rating-image-retry[hidden] { display: none; }
 .rating-image-retry { min-height: 44px; }
+.rating-pass { min-height: 44px; color: #e7d6b4; }
 .rating-work-details { padding: 10px 1px 0; }
 .rating-work-title {
  margin: 0 0 6px;
@@ -181,7 +182,7 @@ body.reduce-motion .rating-result-theater .rating-door-b.is-open{transform:rotat
  overscroll-behavior: contain;
 }
 .rating-gallery::backdrop { background: #0d0b09e8; }
-.rating-gallery-header, .rating-gallery-controls, .rating-gallery-tabs {
+.rating-gallery-header, .rating-gallery-controls, .rating-gallery-tabs, .rating-gallery-zoom {
  display: flex;
  align-items: center;
  gap: 8px;
@@ -189,6 +190,8 @@ body.reduce-motion .rating-result-theater .rating-door-b.is-open{transform:rotat
 .rating-gallery-header, .rating-gallery-controls { justify-content: space-between; }
 .rating-gallery-header h3 { margin: 0; font-size: 16px; }
 .rating-gallery-controls { margin: 8px 0; }
+.rating-gallery-controls, .rating-gallery-zoom { flex-wrap: wrap; }
+.rating-gallery-zoom { justify-content: flex-end; }
 .rating-gallery-tabs button { min-width: 48px; }
 .rating-gallery-frame {
  position: relative;
@@ -207,8 +210,10 @@ body.reduce-motion .rating-result-theater .rating-door-b.is-open{transform:rotat
  height: 100%;
 }
 .rating-gallery-frame[data-enlarged="true"] > .rating-gallery-view {
- --zoomed-width: min(200cqw, calc(200cqh * var(--rating-image-ratio)));
- --zoomed-height: min(200cqh, calc(200cqw / var(--rating-image-ratio)));
+ --scaled-width: calc(100cqw * var(--rating-zoom, 2));
+ --scaled-height: calc(100cqh * var(--rating-zoom, 2));
+ --zoomed-width: min(var(--scaled-width), calc(var(--scaled-height) * var(--rating-image-ratio)));
+ --zoomed-height: min(var(--scaled-height), calc(var(--scaled-width) / var(--rating-image-ratio)));
  width: max(100%, var(--zoomed-width));
  height: max(100%, var(--zoomed-height));
 }
@@ -226,6 +231,20 @@ body.reduce-motion .rating-result-theater .rating-door-b.is-open{transform:rotat
 .rating-screen .event-status, .rating-screen .event-timer { margin-block: 6px; font-size: 13px; }
 .rating-screen .game-top { margin-bottom: 4px; }
 .rating-screen .game-top .eyebrow, .rating-screen .screen-heading .eyebrow { color: #e6ce9b; }
+.rating-screen .game-top { column-gap: 10px; row-gap: 4px; flex-wrap: wrap; }
+.rating-screen .game-top .check-field { min-height: 44px; margin: 0 0 0 auto; font-size: 12px; }
+.rating-screen .game-top .quiet-button { min-height: 44px; }
+.rating-round-status { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 0 12px; }
+.rating-screen[data-phase="RULES"] .rating-round-status { display: none; }
+.rating-game[data-exhibition="historical"] {
+ max-width: none;
+ border-color: #716048;
+ border-radius: 12px;
+ background: #1b1814;
+ box-shadow: inset 0 1px 0 #ffffff08;
+}
+.rating-game[data-exhibition="historical"]::before { display: none; }
+.rating-game[data-exhibition="historical"] .rating-eyebrow { margin-bottom: 8px; }
 .rating-screen .rating-settings label { color: #e7dcc6; }
 .rating-screen .rating-settings select, .rating-screen .rating-settings input,
 .rating-screen .rating-question-picker select {
@@ -237,7 +256,7 @@ body.reduce-motion .rating-result-theater .rating-door-b.is-open{transform:rotat
 .rating-panel p { margin: 9px 0 0; }
 .rating-host-settings { margin-block: 10px 0; padding-block: 12px; }
 .rating-host-settings p { margin: 0; color: #ede0c3; font-size: 14px; }
-.rating-game[data-exhibition="historical"] .rating-prompt { margin: 8px 0 14px; }
+.rating-game[data-exhibition="historical"] .rating-prompt { max-width: 58rem; margin: 8px 0 14px; font-weight: 500; line-height: 1.47; }
 .rating-game[data-exhibition="historical"] .rating-theater { margin: 10px 0; padding: 10px; }
 .rating-game[data-exhibition="historical"] .rating-door {
  min-height: clamp(88px, 24vw, 148px);
@@ -255,6 +274,15 @@ body.reduce-motion .rating-result-theater .rating-door-b.is-open{transform:rotat
  .rating-screen { padding: 12px; }
  .rating-game { padding: 13px; }
  .rating-work-open { aspect-ratio: 1; }
+ .rating-game[data-exhibition="historical"] .rating-prompt { font-size: clamp(19px, 5.1vw, 21px); }
+}
+@media(min-width:900px) {
+ .rating-screen[data-game="RATING"] { max-width: 980px; }
+ .rating-game[data-exhibition="historical"] .rating-work-open {
+  height: clamp(240px, 37vh, 360px);
+  aspect-ratio: auto;
+ }
+ .rating-game[data-exhibition="historical"] .rating-prompt { font-size: clamp(23px, 2.2vw, 30px); }
 }
 
 .rating-doorway { position: relative; }

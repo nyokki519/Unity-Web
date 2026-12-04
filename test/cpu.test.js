@@ -76,3 +76,17 @@ test('target size can shrink from fifteen to six by removing only CPU players',(
   assert.throws(()=>f.cmd('cpu_add',{total:6}),e=>e.code==='BAD_SETTINGS');assert.ok(humans.every(s=>!f.room.players[s.playerId].left));
  }finally{f.store.close();}
 });
+
+test('RATING uses legal CPU choices and enforces its ten-seat limit before the round',()=>{
+ const f=setup({eventGame:'RATING',eventOptions:{roundLimit:1}});try{
+  assert.throws(()=>f.cmd('cpu_add',{total:15}),e=>e.code==='ROOM_FULL');
+  f.cmd('cpu_add',{total:10});
+  assert.throws(()=>f.cmd('cpu_add',{count:1}),e=>e.code==='ROOM_FULL');
+  f.cmd('start');
+  f.cmd('event_begin');
+  f.advance();
+  assert.ok(bots(f).every(bot=>['A','B'].includes(f.room.event.answers[bot.id]?.value?.choice)));
+  f.cmd('event_answer',{value:{choice:'B'}});
+  assert.equal(f.room.event.phase,'CLOSED');
+ }finally{f.store.close();}
+});

@@ -10,13 +10,14 @@ export function configureCpu(room,msg){
   delete room.cpuTurn;return;
  }
  const active=Object.values(room.players).filter(p=>!p.left);
+ const capacity=room.settings.eventGame==='RATING'?10:24;
  const target=Object.hasOwn(msg,'total');
  if(target?(!Number.isInteger(msg.total)||msg.total<2||msg.total>24||Object.hasOwn(msg,'count')):(!Number.isInteger(msg.count)||msg.count<1||msg.count>23))fail('BAD_SETTINGS');
  if(target&&active.filter(p=>!p.cpu).length>msg.total)fail('BAD_SETTINGS');
  const delta=target?msg.total-active.length:msg.count;
  if(delta<0){for(const p of active.filter(p=>p.cpu).slice(delta))delete room.players[p.id];return;}
  const count=delta;
- if(active.length+count>24)fail('ROOM_FULL');
+ if(active.length+count>capacity)fail('ROOM_FULL');
  for(let i=0;i<count;i++){
   let n=1;while(Object.values(room.players).some(p=>p.name===`CPU ${String(n).padStart(2,'0')}`))n++;
   const id=randomUUID();room.players[id]={id,name:`CPU ${String(n).padStart(2,'0')}`,cpu:true,tokenHash:randomBytes(32).toString('hex'),ready:true,connected:true,left:false,joinedAt:room.updatedAt,disconnectedAt:null};
@@ -26,6 +27,7 @@ function numericAnswer(q,index){const s=sliderScale(q),ticks=Math.round((s.max-s
 function ranked(q,index){const ids=q.choices.map(c=>c.id),offset=index%ids.length,result=[...ids.slice(offset),...ids.slice(0,offset)];return index%2?result.reverse():result;}
 function response(q,mode,index){
  if(['ALIGN','PREDICT'].includes(mode))return{value:index%2?'b':'a'};
+ if(mode==='RATING')return{value:{choice:index%2?'B':'A'}};
  if(['LINE','BOUNDARY'].includes(mode))return{value:numericAnswer(q,index)};
  if(['RANK','VALUES'].includes(mode))return{value:ranked(q,index)};
  if(mode==='AUCTION'){const ids=ranked(q,index),base=Math.floor(100/ids.length),extra=100%ids.length;return{value:Object.fromEntries(ids.map((id,i)=>[id,base+(i<extra?1:0)]))};}
