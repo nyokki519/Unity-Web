@@ -183,6 +183,12 @@ body.reduce-motion .rating-result-theater .rating-door-b.is-open{transform:rotat
  overscroll-behavior: contain;
 }
 .rating-gallery::backdrop { background: #0d0b09e8; }
+.rating-gallery[open] {
+ display: flex;
+ flex-direction: column;
+ overflow: auto;
+}
+.rating-gallery[open] > :not(.rating-gallery-frame) { flex: none; }
 .rating-gallery-header, .rating-gallery-controls, .rating-gallery-tabs, .rating-gallery-zoom {
  display: flex;
  align-items: center;
@@ -197,7 +203,8 @@ body.reduce-motion .rating-result-theater .rating-door-b.is-open{transform:rotat
 .rating-gallery-frame {
  position: relative;
  container-type: size;
- height: clamp(140px, calc(100dvh - 200px), 610px);
+ flex: 0 1 clamp(140px, calc(100dvh - 200px), 610px);
+ min-height: min(140px, 26dvh);
  overflow: hidden;
  border: 1px solid #56452d;
  border-radius: 5px;
