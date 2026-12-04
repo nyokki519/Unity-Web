@@ -270,6 +270,7 @@ body.reduce-motion .rating-result-theater .rating-door-b.is-open{transform:rotat
 .rating-game[data-exhibition="historical"] .rating-suspense { min-height: 0; margin: 4px 0 8px; }
 .rating-game[data-exhibition="historical"] .rating-suspense-sub { margin: 7px 0 0; }
 .rating-game[data-exhibition="historical"] .rating-answer-reveal { margin: 12px 0; text-align: left; }
+.rating-your-result { margin: -7px 0 12px; color: #ded1b6; font-size: 14px; }
 @media(max-width:420px) {
  .rating-screen { padding: 12px; }
  .rating-game { padding: 13px; }

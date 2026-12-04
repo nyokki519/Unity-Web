@@ -384,6 +384,11 @@ export function ratingScreen({state,send,draft={}}){
   const result=e.result||{},correct=result.correctChoice,dist=result.distribution||{};
   if(correct){
    root.append(el('h2','rating-section-title',e.phase==='FINAL'?'最終格付け':'鑑定結果'),resultDoors(correct),el('p','rating-answer-reveal',`正解は ${correct}。`));
+   const personal=e.ownAnswer?.value?.choice;
+   if(e.phase==='TALK'&&personal){
+    const feedback=personal===correct?'あなたも正解です。':`あなたは ${personal} を選びました。`;
+    root.append(el('p','rating-your-result',feedback));
+   }
    if(historical)artworkPair(root,q,draft,{correct});
    else {
     const choices=el('div','rating-choice-grid rating-result-choices');

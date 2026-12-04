@@ -184,5 +184,10 @@ test('RATING practice owns a single-player room and shares the official answer r
   cmd('event_next');
   assert.equal(view().phase,'FINAL');
   assert.equal(view().completed,1);
+  cmd('again');
+  assert.equal(room.phase,'LOBBY');
+  cmd('start');
+  assert.equal(view().phase,'RULES');
+  assert.equal(view().completed,0);
  }finally{store.close();}
 });
