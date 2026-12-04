@@ -92,6 +92,20 @@ test('RATING keeps official work records private even on a forced end during sus
  }finally{f.store.close();}
 });
 
+test('RATING round settings cannot be reduced below the next round',()=>{
+ const f=fixture(2,'RATING');try{
+  f.cmd('event_begin');
+  f.cmd('event_close');f.cmd('event_reveal');f.advance(6500);
+  f.cmd('event_next');
+  assert.throws(()=>f.cmd('event_config',{options:{roundLimit:1}}),error=>error.code==='BAD_SETTINGS');
+  assert.equal(f.room.event.options.roundLimit,2);
+  f.cmd('event_config',{options:{roundLimit:2,seconds:30}});
+  f.cmd('event_begin');
+  assert.equal(f.room.event.roundIndex,1);
+  assert.equal(f.room.event.phase,'ANSWER');
+ }finally{f.store.close();}
+});
+
 test('RATING early finish retains published standings without scoring the open question',()=>{
  const f=fixture(2,'RATING');try{
   f.room.event.history.push({gameId:'BOUNDARY',questionId:'earlier-event'});

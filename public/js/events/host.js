@@ -20,7 +20,7 @@ export function eventSettings({state,send}){
  const e=state.event,rating=e.gameId==='RATING',wrap=el('details',rating?'rating-settings':'');
  wrap.append(el('summary','',rating?'ジャンル・難易度・時間を設定':'時間・ラウンド・難易度を設定'));
  const form=el('form'),inputs={};
- for(const [key,label,min,max] of [['seconds',rating?'回答時間（秒）':'回答・相談時間（秒）',30,600],...(!rating?[['guessSeconds','予想時間（秒）',30,600]]:[]),['roundLimit','ラウンド数',1,rating?12:15],...(['WHO','STORY'].includes(e.gameId)?[['itemLimit','公開する匿名回答数（ランダムに選択）',1,15]]:[])]){const n=el('input');n.type='number';n.min=min;n.max=max;n.value=e.options[key]??(key==='itemLimit'?(e.gameId==='STORY'?4:6):'');n.required=true;n.name=key;inputs[key]=n;form.append(field(label,n));}
+ for(const [key,label,min,max] of [['seconds',rating?'回答時間（秒）':'回答・相談時間（秒）',30,600],...(!rating?[['guessSeconds','予想時間（秒）',30,600]]:[]),['roundLimit',rating?'ラウンド数（合計）':'ラウンド数',rating?e.roundIndex+1:1,rating?12:15],...(['WHO','STORY'].includes(e.gameId)?[['itemLimit','公開する匿名回答数（ランダムに選択）',1,15]]:[])]){const n=el('input');n.type='number';n.min=min;n.max=max;n.value=e.options[key]??(key==='itemLimit'?(e.gameId==='STORY'?4:6):'');n.required=true;n.name=key;inputs[key]=n;form.append(field(label,n));}
  const difficulty=labeledSelect('難易度',['すべて','気軽','ひと工夫','じっくり'].map(d=>[d,d]),e.options.difficulty);form.append(difficulty);
  const categories=rating?labeledSelect('ジャンル',['すべて',...new Set([...ratingCategories,...(e.questions||[]).map(q=>q.category).filter(Boolean)])].map(value=>[value,value]),e.options.category||'すべて'):null;
  if(categories)form.append(categories);

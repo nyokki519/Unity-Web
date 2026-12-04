@@ -51,7 +51,12 @@ export function executeEvent(room,id,msg,now){
   }
   case 'event_next':if(e.phase!=='TALK')fail('BAD_PHASE');e.roundIndex++;if(e.roundIndex>=e.options.roundLimit||(e.gameId==='RATING'&&!questionsFor(e,e.gameId).some(q=>!e.used.includes(q.id))))end(room,now);else rules(e);break;
   case 'event_end':end(room,now);break;
-  case 'event_config':if(e.phase!=='RULES')fail('BAD_PHASE');e.options=optionsFor(e.gameId,{...msg.options,practice:room.settings.eventOptions?.practice===true});break;
+  case 'event_config':{
+   if(e.phase!=='RULES')fail('BAD_PHASE');
+   const options=optionsFor(e.gameId,{...msg.options,practice:room.settings.eventOptions?.practice===true});
+   if(e.gameId==='RATING'&&options.roundLimit<=e.roundIndex)fail('BAD_SETTINGS');
+   e.options=options;break;
+  }
   case 'event_switch':
    if(room.settings.eventOptions?.practice)fail('BAD_PHASE');
    if(msg.gameId==='RATING'&&Object.values(room.players).filter(player=>!player.left).length>10)fail('ROOM_FULL');
