@@ -373,7 +373,7 @@ export function ratingScreen({state,send,draft={}}){
   if(historical)artworkPair(root,q,draft,{answer:e.participating!==false&&!e.ownAnswer?.skip?pick:null,selected});
   else {
    const choices=el('div','rating-choice-grid');
-   for(const choice of options(q))choices.append(imageCard(choice,selected===choice.key,locked,pick,{blind:true}));
+   for(const choice of options(q))choices.append(imageCard(choice,selected===choice.key,locked||e.participating===false,pick,{blind:true}));
    root.append(choices);
   }
   if(e.participating===false)root.append(el('p','rating-nudge','この問題は鑑賞できます。回答には次のラウンドから参加できます。'));

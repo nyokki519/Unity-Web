@@ -16,6 +16,14 @@ test('RATING answer screen offers two accessible image choices and sends only A/
 }));
 
 
+test('spectators can view a restored legacy question without being offered a vote',()=>withDocument(()=>{
+ const nodes=flatten(ratingScreen({state:state('ANSWER',{participating:false}),send:()=>{}}));
+ const cards=nodes.filter(n=>n.className.startsWith('rating-choice '));
+ assert.equal(cards.length,2);
+ assert.ok(cards.every(card=>card.disabled));
+ assert.ok(nodes.some(n=>n.textContent.includes('次のラウンドから参加')));
+}));
+
 test('original practice questions are explicitly identified as non-evidence illustrations',()=>withDocument(()=>{
  const practice={...q,practiceNotice:'練習問題：オリジナル図版の観察です。実在の作品・プロ・骨董品を判定する資料ではありません。'};
  const nodes=flatten(ratingScreen({state:state('ANSWER',{question:practice}),send:()=>{}}));
