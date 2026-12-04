@@ -25,10 +25,17 @@ function clearCpuPending(){pendingCpu=null;clearTimeout(cpuTimer);if(state?.phas
 function eventPending(value,message=''){
  document.body.classList.toggle('event-pending',value);
  const status=document.querySelector('#event-send-status');if(status)status.textContent=message;
+ const focused=document.activeElement;
  for(const b of document.querySelectorAll('.event-screen button')){
   if(b.matches('.rating-work-open,.rating-image-retry,.rating-gallery button'))continue;
-  if(value){if(b.dataset.pendingDisabled===undefined)b.dataset.pendingDisabled=String(b.disabled);b.disabled=true;}
-  else if(b.dataset.pendingDisabled!==undefined){b.disabled=b.dataset.pendingDisabled==='true';delete b.dataset.pendingDisabled;}
+  if(value){
+   if(focused===b&&b.matches(':focus-visible')&&b.closest('.rating-screen'))b.dataset.ratingPendingFocus='';
+   if(b.dataset.pendingDisabled===undefined)b.dataset.pendingDisabled=String(b.disabled);
+   b.disabled=true;
+  }else{
+   delete b.dataset.ratingPendingFocus;
+   if(b.dataset.pendingDisabled!==undefined){b.disabled=b.dataset.pendingDisabled==='true';delete b.dataset.pendingDisabled;}
+  }
  }
 }
 function clearPending(message=''){pendingEvent=null;pendingEventAction=null;clearTimeout(pendingTimer);eventPending(false,message);}
@@ -39,7 +46,29 @@ function send(action,data={}){
  if(requestId){if(cpuAction){pendingCpu=requestId;cpuBusy();cpuTimer=setTimeout(()=>{clearCpuPending();toast('受理を確認できません。再接続して人数を確認してください。');transport.connect(session);},8000);}if(action==='answer'||eventAction)saveDrafts();if(eventAction){pendingEvent=requestId;pendingEventAction=action;eventPending(true,'送信中…サーバーの受理を確認しています。');pendingTimer=setTimeout(()=>{if(pendingEventAction==='event_answer')activeTierBoard?.retrySubmission();clearPending('受理を確認できません。再接続して現在の状態を確認してください。');transport.connect(session);},8000);}return requestId;}
  toast('未送信です。再接続後に操作してください。');return false;
 }
-function replace(node){$('#main').replaceChildren(node);window.scrollTo({top:0,behavior:'instant'});}
+function ratingFocusTarget(previous,next){
+ if(!next.matches('.rating-screen'))return null;
+ const screen=previous.querySelector('.rating-screen');
+ if(!screen||screen.querySelector('.rating-gallery[open]'))return null;
+ const active=document.activeElement;
+ const removedFocus=active===document.body?screen.querySelector('[data-rating-pending-focus]'):null;
+ const focused=removedFocus||(screen.contains(active)&&active.matches(':focus-visible')?active:null);
+ if(!focused)return null;
+ const work=focused.dataset.ratingWork;
+ if(work&&screen.dataset.ratingRound===next.dataset.ratingRound){
+  const opener=next.querySelector(`[data-rating-work="${work}"]`);
+  if(opener)return opener;
+ }
+ const target=next.querySelector('.rating-locked')||next.querySelector('.rating-game h1,.rating-game h2');
+ if(target)target.tabIndex=-1;
+ return target;
+}
+function replace(node){
+ const main=$('#main'),target=ratingFocusTarget(main,node);
+ main.replaceChildren(node);
+ window.scrollTo({top:0,behavior:'instant'});
+ target?.focus();
+}
 async function connect(s){closeBonus();const generation=bonusGeneration;remember(s);try{catalog=await loadCatalog();}catch{if(generation===bonusGeneration)toast('ゲーム設定を読み込めません。通信を確認して、ルームへ戻ってください。');return;}if(generation!==bonusGeneration)return;clearCpuPending();session=s;remember(s);history.replaceState(null,'',`/?room=${s.code}`);key='';state=null;replace(title('JOINING THE ROOM','会話の輪につなぎます。','参加情報を確認しています。'));transport.connect(s);}
 async function create(name,settings){const generation=bonusGeneration;try{const created=await api('/api/rooms',{name,settings});remember(created);if(generation===bonusGeneration)await connect(created);}catch(e){if(generation===bonusGeneration)toast(e.message);}}
 async function join(code,name){const generation=bonusGeneration;try{const joined=stored(code)||await api(`/api/rooms/${code}/join`,{name});remember(joined);if(generation===bonusGeneration)await connect(joined);}catch(e){if(generation===bonusGeneration)toast(e.message);}}

@@ -7,6 +7,7 @@ export function eventScreen(props){
  const ruleText=e.gameId==='TIER'?'全員のTier表を公開して、違いを話します。正解はありません。':e.gameId==='BOUNDARY'&&e.question?.scale?`${e.question.scale.min}〜${e.question.scale.max}${e.question.scale.unit}で回答し、締切後に匿名分布を見ます。名前と数値は紐づけて公開しません。自分の数値を話すかは自由。`:e.rule;
  const privacyText=e.gameId==='TIER'?'回答は公開まで本人にだけ表示されます。':'話したくないことはパスできます。ルームは未使用24時間、終了後1時間で削除対象。';
  const rating=e.gameId==='RATING',practice=rating&&e.options.practice===true;
+ if(rating)screen.dataset.ratingRound=e.roundId;
  const top=el('div','game-top');
  if(practice)top.append(el('p','eyebrow','ひとりで鑑賞練習'));
  else top.append(el('p','eyebrow',`ROOM ${state.code} / ${rating?'一流格付けチェック':'イベントゲーム'}`),button('招待',()=>invitation(state),'quiet-button'));

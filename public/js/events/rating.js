@@ -403,7 +403,7 @@ export function ratingScreen({state,send,draft={}}){
   if(historical)artworkPair(root,q,draft);
  }else if(e.phase==='REVEAL'){
  const elapsed=revealElapsed(state,e),beat=revealBeat(elapsed);root.className+=' is-revealing';root.dataset.revealBeat=beat.key;
-  const stage=el('div','rating-theater');stage.dataset.beat=beat.key;stage.setAttribute('aria-live','polite');const suspense=el('p','rating-suspense',beat.line);stage.append(el('p','rating-kicker','THE REVEAL'),suspense);
+  const stage=el('div','rating-theater');stage.dataset.beat=beat.key;const suspense=el('p','rating-suspense',beat.line);suspense.setAttribute('aria-live','polite');stage.append(el('h2','rating-kicker','正解発表'),suspense);
   const doors=el('div','rating-doors');for(const key of ['A','B']){const door=el('div',`rating-door rating-door-${key.toLowerCase()} is-waiting`);door.setAttribute('aria-label',`${key}の部屋、発表待ち`);door.append(el('span','rating-door-letter',`${key} ROOM`),el('span','rating-door-mark','✧'),el('span','rating-door-caption','鑑定の間'));doors.append(door);}stage.append(doors);stage.append(el('p','rating-suspense-sub','二つの部屋は、まだどちらも閉じています。'));root.append(stage);
   if(historical)artworkPair(root,q,draft);
  }else if(e.phase==='FINAL'){
