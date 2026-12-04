@@ -251,7 +251,7 @@ function officialRecords(question, sources) {
   link.rel = 'noopener noreferrer';
   link.setAttribute('aria-label', `作品${choice.key}、${institution}の公式記録（新しいタブ）`);
   item.append(link);
-  const source = sources?.[choice.key];
+  const source = sources?.[choice.key]||question.choices?.[choice.key]?.provenance;
   const credit = [work.accession, source?.license].filter(Boolean).join(' · ');
   if (credit) item.append(el('p', 'rating-record-credit', credit));
   const catalogueTitle = work.displayTitle && work.displayTitle !== work.title ? work.title : '';
@@ -265,6 +265,35 @@ function officialRecords(question, sources) {
   list.append(item);
  }
  section.append(list);
+ return section;
+}
+
+function explanationCard(text,heading='鑑賞の手がかり'){
+ const card=el('article','rating-explanation');
+ card.append(el('h3','',heading),el('p','',text));
+ return card;
+}
+
+function exhibitionReview(exhibits){
+ const section=el('section','rating-exhibition-review');
+ section.append(el('h3','rating-section-title','鑑賞した作品'));
+ for(const [index,exhibit] of exhibits.entries()){
+  const item=el('details','rating-exhibit-review');
+  const summary=el('summary','');
+  const titles=[...new Set(options(exhibit).map(choice=>choice.work?.displayTitle||choice.work?.title||choice.label))];
+  summary.append(el('span','rating-exhibit-index',`第${index+1}問`),el('span','rating-exhibit-titles',titles.join(' ／ ')));
+  item.append(summary);
+  item.addEventListener('toggle',()=>{
+   if(!item.open||item.querySelector('.rating-exhibit-body'))return;
+   const body=el('div','rating-exhibit-body');
+   body.append(el('p','rating-exhibit-prompt',exhibit.prompt),el('p','rating-exhibit-answer',`正解は ${exhibit.correct}。`));
+   artworkPair(body,exhibit,{},{correct:exhibit.correct});
+   if(exhibit.explanation)body.append(explanationCard(exhibit.explanation));
+   body.append(officialRecords(exhibit));
+   item.append(body);
+  });
+  section.append(item);
+ }
  return section;
 }
 
@@ -319,7 +348,7 @@ export function ratingRoundLimit(event) {
 
 export function ratingScreen({state,send,draft={}}){
  styles();const e=state.event,q=e.question||{},host=state.selfId===state.hostId;
- const historical=q.kind==='historical-art',practice=e.options?.practice===true;
+ const historical=q.kind==='historical-art'||e.phase==='FINAL'&&e.exhibits?.length,practice=e.options?.practice===true;
  const root=el('section','rating-game');root.dataset.phase=e.phase;if(historical)root.dataset.exhibition='historical';root.setAttribute('aria-label','一流格付けチェック');
  if(e.phase!=='RULES'&&(e.categoryLabel||q.category))root.append(el('p','rating-eyebrow',e.categoryLabel||q.category));
  if(e.phase==='RULES'){
@@ -375,16 +404,19 @@ export function ratingScreen({state,send,draft={}}){
   const stage=el('div','rating-theater');stage.dataset.beat=beat.key;stage.setAttribute('aria-live','polite');const suspense=el('p','rating-suspense',beat.line);stage.append(el('p','rating-kicker','THE REVEAL'),suspense);
   const doors=el('div','rating-doors');for(const key of ['A','B']){const door=el('div',`rating-door rating-door-${key.toLowerCase()} is-waiting`);door.setAttribute('aria-label',`${key}の部屋、発表待ち`);door.append(el('span','rating-door-letter',`${key} ROOM`),el('span','rating-door-mark','✧'),el('span','rating-door-caption','鑑定の間'));doors.append(door);}stage.append(doors);stage.append(el('p','rating-suspense-sub','二つの部屋は、まだどちらも閉じています。'));root.append(stage);
   if(historical)artworkPair(root,q,draft);
- }else if(e.phase==='FINAL'&&!e.result){
-  root.append(el('h2','rating-section-title',practice?'鑑賞練習を終了しました。':'鑑定を終了しました。'));
-  if(e.previousStandings?.length)root.append(el('h3','rating-section-title','本日の格付け'),standingsList(e.previousStandings,state.selfId));
- }else if(['TALK','FINAL'].includes(e.phase)){
+ }else if(e.phase==='FINAL'){
+  root.append(el('h2','rating-section-title','最終格付け'));
+  const standings=e.result?.standings||e.previousStandings;
+  if(standings?.length)root.append(standingsList(standings,state.selfId));
+  else root.append(el('p','rating-muted','公開済みの回答はありません。'));
+  if(e.exhibits?.length)root.append(exhibitionReview(e.exhibits));
+ }else if(e.phase==='TALK'){
   const notice=questionNotice(q);if(notice)root.append(el('p','rating-note',notice));
   const result=e.result||{},correct=result.correctChoice,dist=result.distribution||{};
   if(correct){
-   root.append(el('h2','rating-section-title',e.phase==='FINAL'?'最終格付け':'鑑定結果'),resultDoors(correct),el('p','rating-answer-reveal',`正解は ${correct}。`));
+   root.append(el('h2','rating-section-title','鑑定結果'),resultDoors(correct),el('p','rating-answer-reveal',`正解は ${correct}。`));
    const personal=e.ownAnswer?.value?.choice;
-   if(e.phase==='TALK'&&personal){
+   if(personal){
     const feedback=personal===correct?'あなたも正解です。':`あなたは ${personal} を選びました。`;
     root.append(el('p','rating-your-result',feedback));
    }
@@ -398,11 +430,7 @@ export function ratingScreen({state,send,draft={}}){
     }
     root.append(choices);
    }
-   if(result.explanation){
-    const explanation=el('article','rating-explanation');
-    explanation.append(el('h3','',historical?'鑑賞の手がかり':'鑑定メモ'),el('p','',result.explanation));
-    root.append(explanation);
-   }
+   if(result.explanation)root.append(explanationCard(result.explanation,historical?'鑑賞の手がかり':'鑑定メモ'));
    if(historical&&options(q).some(choice=>choice.work?.recordUrl))root.append(officialRecords(q,result.sources));
    else if(result.sources){
     const credits=el('details','rating-sources');
@@ -423,11 +451,11 @@ export function ratingScreen({state,send,draft={}}){
     }
     root.append(credits);
    }
-   if(q.talkPrompt&&historical&&e.phase==='TALK')root.append(el('p','rating-discussion',q.talkPrompt));
+   if(q.talkPrompt&&historical)root.append(el('p','rating-discussion',q.talkPrompt));
   }
-  if(e.phase==='TALK'&&host)root.append(button(((e.roundIndex||0)+1>=(e.options?.roundLimit||1)||e.remainingQuestions===0)?'最終結果へ':'次の鑑定へ',()=>send('event_next'),'rating-reveal-trigger'));
+  if(host)root.append(button(((e.roundIndex||0)+1>=(e.options?.roundLimit||1)||e.remainingQuestions===0)?'最終結果へ':'次の鑑定へ',()=>send('event_next'),'rating-reveal-trigger'));
   const distribution=el('div','rating-distribution');for(const key of ['A','B']){const side=el('div',`rating-distribution-side rating-room-${key.toLowerCase()}`);side.append(el('b','',`${key}を選択`),el('span','',`${dist[key]??0}人`));distribution.append(side);}if(!practice)root.append(distribution);
-  if(result.standings?.length){root.append(el('h3','rating-section-title',e.phase==='FINAL'?'本日の格付け':'現在のランク'),standingsList(result.standings,state.selfId));}
+  if(result.standings?.length)root.append(el('h3','rating-section-title','現在のランク'),standingsList(result.standings,state.selfId));
  }else root.append(el('p','rating-muted','鑑定の準備中です。'));
  return root;
 }

@@ -85,6 +85,15 @@ test('forced final displays previous points and keeps the unannounced result clo
  assert.ok(!nodes.some(n=>n.className.includes('rating-theater')));
 }));
 
+test('historical final is a scoreboard with closed reviews of earlier published artworks',()=>withDocument(()=>{
+ const view=state('FINAL',{exhibits:[{...historical,correct:'B'}],result:{standings:[{playerId:'p1',name:'葵',place:1,correct:1,total:1}]}});
+ const nodes=flatten(ratingScreen({state:view,send:()=>{}}));
+ assert.ok(nodes.some(n=>n.textContent==='鑑賞した作品'));
+ assert.ok(nodes.some(n=>n.textContent==='最終格付け'));
+ assert.equal(nodes.filter(n=>n.className==='rating-exhibit-review').length,1);
+ assert.ok(!nodes.some(n=>n.tagName==='IMG'||n.className.includes('rating-theater')));
+}));
+
 const historical = {
  kind:'historical-art',
  prompt:'どちらの作品が先に描かれた？',

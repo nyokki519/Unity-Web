@@ -83,6 +83,7 @@ test('RATING early finish retains published standings without scoring the open q
   f.cmd('event_close');f.cmd('event_reveal');f.advance(6500);
   const justPublished=f.engine.view(f.room,f.host.playerId).event;
   assert.equal(justPublished.completed,1);
+  assert.equal(justPublished.exhibits,undefined);
   f.cmd('event_next');
   f.cmd('event_begin',{questionId:second.id});
   f.cmd('event_answer',{value:{choice:second.correct}},f.sessions[1]);
@@ -92,6 +93,9 @@ test('RATING early finish retains published standings without scoring the open q
   assert.equal(finished.completed,1);
   assert.equal(finished.result,null);
   assert.deepEqual(finished.previousStandings,justPublished.result.standings);
+  assert.deepEqual(finished.exhibits.map(item=>item.id),[first.id]);
+  assert.equal(finished.exhibits[0].choices.B.work.recordUrl,first.choices.B.work.recordUrl);
+  assert.equal(finished.exhibits[0].correct,first.correct);
   assertHidden(finished.question);
  }finally{f.store.close();}
 });

@@ -6,7 +6,7 @@ import {eventQuestions,optionsFor,questionsFor,teamGame,guessGame,validateEventQ
 import {validateNarrative,collectGuessItems,openGuess,closeGuess,revealSolution,nextGuessItem,vote} from './guessing.js';
 import {validateIndividual,individualResult} from './individual.js';
 import {validateTierAnswer,tierResult} from './tier.js';
-import {validateRatingAnswer,ratingResult} from './rating.js';
+import {HISTORICAL_RATING,validateRatingAnswer,ratingResult,ratingQuestionView} from './rating.js';
 export function createEvent(gameId,options={},questions=eventQuestions){
  const validOptions=optionsFor(gameId,options);
  const customPool=gameId==='RATING'?[]:questions.filter(q=>q.game!=='RATING');
@@ -59,4 +59,19 @@ export function executeEvent(room,id,msg,now){
  }
  e.revision++;
 }
-export function tickEvent(room,now){const e=room.event;if(!e)return false;let changed=refreshCaptains(room);if(changed)e.revision++;if(e.gameId==='RATING'&&e.phase==='REVEAL'&&e.revealAt!==null&&now>=e.revealAt){e.result=ratingResult(e,room);e.phase='TALK';e.revealAt=null;e.history.push({gameId:e.gameId,questionId:e.question.id});e.revision++;return true;}if(['ANSWER','CONSULT','GUESS'].includes(e.phase)&&e.deadlineAt!==null&&now>=e.deadlineAt){if(e.phase==='GUESS')closeGuess(e);else{e.phase='CLOSED';e.deadlineAt=null;if(guessGame(e.gameId))e.items=collectGuessItems(e);}e.revision++;return true;}return changed;}
+export function tickEvent(room,now){
+ const e=room.event;if(!e)return false;
+ const changed=refreshCaptains(room);if(changed)e.revision++;
+ if(e.gameId==='RATING'&&e.phase==='REVEAL'&&e.revealAt!==null&&now>=e.revealAt){
+  e.result=ratingResult(e,room);e.phase='TALK';e.revealAt=null;
+  const record={gameId:e.gameId,questionId:e.question.id};
+  if(e.question.kind===HISTORICAL_RATING)record.exhibit=ratingQuestionView(e.question,true);
+  e.history.push(record);e.revision++;return true;
+ }
+ if(['ANSWER','CONSULT','GUESS'].includes(e.phase)&&e.deadlineAt!==null&&now>=e.deadlineAt){
+  if(e.phase==='GUESS')closeGuess(e);
+  else{e.phase='CLOSED';e.deadlineAt=null;if(guessGame(e.gameId))e.items=collectGuessItems(e);}
+  e.revision++;return true;
+ }
+ return changed;
+}

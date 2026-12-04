@@ -276,6 +276,14 @@ body.reduce-motion .rating-result-theater .rating-door-b.is-open{transform:rotat
 .rating-game[data-exhibition="historical"] .rating-rank-label { grid-column: 3; grid-row: 1; }
 .rating-game[data-exhibition="historical"] .rating-score { grid-column: 2 / 4; }
 .rating-game[data-exhibition="historical"] .rating-reveal-trigger { margin-block: 14px 20px; }
+.rating-exhibition-review { margin-top: 24px; }
+.rating-exhibit-review { margin: 8px 0; border: 1px solid #756044; border-radius: 9px; }
+.rating-exhibit-review > summary { padding: 12px; color: #f2e1bf; cursor: pointer; }
+.rating-exhibit-index { padding-inline: 5px 9px; color: #c8ab78; font-size: 12px; }
+.rating-exhibit-titles { font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
+.rating-exhibit-body { padding: 0 12px 12px; }
+.rating-exhibit-prompt { margin: 2px 0 12px; color: #e9dcc5; font-size: 14px; }
+.rating-exhibit-answer { margin: 0; color: var(--rg-gold-pale); font-weight: 700; }
 @media(max-width:420px) {
  .rating-screen { padding: 12px; }
  .rating-game { padding: 13px; }
