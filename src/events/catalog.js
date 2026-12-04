@@ -40,6 +40,18 @@ export function questionsFor(event,gameId){
  return questions.filter(q=>q.game===gameId&&q.enabled&&(!difficulty||difficulty==='すべて'||q.difficulty===difficulty)
   &&(gameId!=='RATING'||q.kind===HISTORICAL_RATING&&(!RATING_CATEGORIES.includes(category)||q.category===category)));
 }
+export function ratingRoundChoices(event,available){
+ const shown=new Set(event.used);
+ const counts=new Map(RATING_CATEGORIES.map(category=>[category,0]));
+ for(const question of builtinRatingQuestions){
+  if(shown.has(question.id))counts.set(question.category,counts.get(question.category)+1);
+ }
+ const fewest=Math.min(...available.map(question=>counts.get(question.category)));
+ const varied=available.filter(question=>counts.get(question.category)===fewest);
+ const difficulty=['気軽','ひと工夫','じっくり'][Math.min(event.roundIndex,2)];
+ const paced=varied.filter(question=>question.difficulty===difficulty);
+ return paced.length?paced:varied;
+}
 export function optionsFor(gameId,input={}){
  if(!games[gameId])fail('BAD_SETTINGS');const o={roundLimit:input.roundLimit??(guessGame(gameId)||gameId==='TIER'?1:3),itemLimit:input.itemLimit??(gameId==='STORY'?4:6),seconds:input.seconds??games[gameId].seconds,guessSeconds:input.guessSeconds??45,teamCount:input.teamCount??2,difficulty:input.difficulty??'すべて'};if(gameId==='RATING')o.category=input.category??'すべて';
  if(!Number.isInteger(o.itemLimit)||o.itemLimit<1||o.itemLimit>15||!Number.isInteger(o.roundLimit)||o.roundLimit<1||o.roundLimit>(gameId==='RATING'?12:15)||!Number.isInteger(o.seconds)||o.seconds<30||o.seconds>600||!Number.isInteger(o.guessSeconds)||o.guessSeconds<30||o.guessSeconds>600||!Number.isInteger(o.teamCount)||o.teamCount<2||o.teamCount>4||!['すべて','気軽','ひと工夫','じっくり'].includes(o.difficulty))fail('BAD_SETTINGS');

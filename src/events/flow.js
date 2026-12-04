@@ -2,7 +2,7 @@ import {assignTeams,prepareTeams,refreshCaptains,captainTeam} from './teams.js';
 import {validateTeamAnswer,teamResult} from './team-games.js';
 import {randomUUID,randomInt} from 'node:crypto';
 import {fail} from '../errors.js';
-import {eventQuestions,optionsFor,questionsFor,teamGame,guessGame,validateEventQuestion} from './catalog.js';
+import {eventQuestions,optionsFor,questionsFor,ratingRoundChoices,teamGame,guessGame,validateEventQuestion} from './catalog.js';
 import {validateNarrative,collectGuessItems,openGuess,closeGuess,revealSolution,nextGuessItem,vote} from './guessing.js';
 import {validateIndividual,individualResult} from './individual.js';
 import {validateTierAnswer,tierResult} from './tier.js';
@@ -35,7 +35,10 @@ export function executeEvent(room,id,msg,now){
   }
   case 'event_begin':{
    if(e.phase!=='RULES')fail('BAD_PHASE');const players=Object.values(room.players).filter(p=>p.connected&&p.ready&&!p.left);if(players.length<(e.gameId==='RATING'&&e.options.practice?1:2))fail('NEED_PLAYERS');
-   if((e.gameId==='TIER'||e.gameId==='RATING')&&players.length>10)fail('ROOM_FULL');const available=questionsFor(e,e.gameId).filter(q=>!e.used.includes(q.id));if(!available.length)fail('EMPTY_POOL');const q=msg.questionId?available.find(q=>q.id===msg.questionId):available[randomInt(available.length)];if(!q)fail('BAD_SETTINGS');
+   if((e.gameId==='TIER'||e.gameId==='RATING')&&players.length>10)fail('ROOM_FULL');
+   const available=questionsFor(e,e.gameId).filter(q=>!e.used.includes(q.id));if(!available.length)fail('EMPTY_POOL');
+   const automatic=e.gameId==='RATING'&&!msg.questionId?ratingRoundChoices(e,available):available;
+   const q=msg.questionId?available.find(q=>q.id===msg.questionId):automatic[randomInt(automatic.length)];if(!q)fail('BAD_SETTINGS');
    e.question=structuredClone(q);e.used.push(q.id);e.participants=players.map(p=>p.id);if(e.gameId==='RATING'){e.ratingStandings=Object.fromEntries(e.participants.map(playerId=>[playerId,e.ratingStandings?.[playerId]||{rankIndex:0,correct:0,total:0}]));e.categoryLabel=q.category;}if(teamGame(e.gameId))prepareTeams(room);e.phase=teamGame(e.gameId)?'CONSULT':'ANSWER';e.deadlineAt=now+e.options.seconds*1000;break;
   }
   case 'event_close':if(e.phase==='GUESS'){closeGuess(e);break;}if(!['ANSWER','CONSULT'].includes(e.phase))fail('BAD_PHASE');e.phase='CLOSED';e.deadlineAt=null;if(guessGame(e.gameId))e.items=collectGuessItems(e);break;

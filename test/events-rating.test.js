@@ -54,6 +54,23 @@ test('RATING rejects duplicate/invalid picks, does not penalize unanswered playe
  }finally{f.store.close();}
 });
 
+test('RATING automatic selection varies all three categories and starts with accessible questions',()=>{
+ const f=fixture(2,'RATING');try{
+  f.cmd('event_config',{options:{roundLimit:3}});
+  const seen=new Set();
+  for(const difficulty of ['気軽','ひと工夫','じっくり']){
+   f.cmd('event_begin');
+   const q=f.room.event.question;
+   assert.equal(q.difficulty,difficulty);
+   assert.ok(!seen.has(q.category));
+   seen.add(q.category);
+   f.cmd('event_close');f.cmd('event_reveal');f.advance(6500);f.cmd('event_next');
+  }
+  assert.equal(f.room.event.phase,'FINAL');
+  assert.equal(seen.size,3);
+ }finally{f.store.close();}
+});
+
 test('RATING keeps official work records private even on a forced end during suspense',()=>{
  const f=fixture(2,'RATING');try{
   const view=(who=f.host)=>f.engine.view(f.room,who.playerId).event;
