@@ -1,14 +1,19 @@
 import {el,button} from '../dom.js';
 
 const LABELS=['一流','二流','三流','四流','映す価値なし'];
+const institutionNames={
+ 'The Metropolitan Museum of Art':'メトロポリタン美術館',
+ 'Rijksmuseum, Amsterdam':'アムステルダム国立美術館',
+};
+const institutionName=name=>Object.hasOwn(institutionNames,name)?institutionNames[name]:name;
 export const ratingCategories=Object.freeze(['オランダ絵画','ヨーロッパ絵画','日本の版画']);
 let cssRequested=false;
 function styles(){if(cssRequested||typeof document==='undefined')return;cssRequested=true;const link=el('link');link.rel='stylesheet';link.href='/js/events/rating.css?v=rating-history-v1';document.head.append(link);}
-function options(question){return ['A','B'].map(key=>{const value=question?.choices?.[key]||{};return{key,label:String(value.label||`選択肢 ${key}`),asset:String(value.asset||''),alt:String(value.alt||value.label||`選択肢 ${key}`),work:value.work};});}
+function options(question){return ['A','B'].map(key=>{const value=question?.choices?.[key]||{};return{key,label:String(value.label||`選択肢 ${key}`),asset:String(value.asset||''),preview:value.preview,alt:String(value.alt||value.label||`選択肢 ${key}`),work:value.work};});}
 function imageCard(choice,selected,disabled,onSelect,{blind=false}={}){const card=button('',()=>onSelect(choice.key),`rating-choice${blind?' rating-choice-blind':''}`);card.type='button';card.disabled=disabled;card.setAttribute('aria-pressed',String(selected));if(selected)card.className+=' is-selected';card.append(el('span','rating-choice-letter',choice.key));if(choice.asset){const image=el('img','rating-choice-image');image.src=choice.asset;image.alt=choice.alt;image.loading='eager';image.addEventListener('load',()=>{if(image.naturalWidth>0&&image.naturalHeight>0)image.style.aspectRatio=`${image.naturalWidth} / ${image.naturalHeight}`;});image.addEventListener('error',()=>{image.hidden=true;card.className+=' rating-image-unavailable';});card.append(image);}else{const visual=el('div','rating-choice-art',choice.key==='A'?'✦':'◈');visual.setAttribute('aria-hidden','true');card.append(visual);}card.append(el('span','rating-choice-label',choice.label));return card;}
 const galleryStates = new WeakMap();
 
-function artworkImage(choice, className, onLoad) {
+function artworkImage(choice, className, onStatus, defer=false) {
  const image = el('img', className);
  const unavailable = el('span', 'rating-work-unavailable', '画像を読み込めませんでした');
  unavailable.hidden = true;
@@ -16,11 +21,21 @@ function artworkImage(choice, className, onLoad) {
  image.addEventListener('load', () => {
   image.hidden = false;
   unavailable.hidden = true;
-  onLoad?.();
+  onStatus?.('ready');
  });
- image.addEventListener('error', () => { image.hidden = true; unavailable.hidden = false; });
- image.src = choice.asset;
- return {image, unavailable};
+ image.addEventListener('error', () => {
+  image.hidden = true;
+  unavailable.hidden = false;
+  onStatus?.('failed');
+ });
+ const load = () => { if(!image.getAttribute('src'))image.src=choice.asset; };
+ if(defer)image.hidden=true;
+ else image.src=choice.asset;
+ return {image, unavailable, load, retry() {
+  unavailable.hidden = true;
+  image.removeAttribute('src');
+  image.src = choice.asset;
+ }};
 }
 
 function workDetails(work, fallback) {
@@ -28,7 +43,7 @@ function workDetails(work, fallback) {
  details.append(el('h3', 'rating-work-title', work?.displayTitle || work?.title || fallback));
  if (work) {
   const facts = el('ul', 'rating-work-facts');
-  for (const value of [work.displayCreator || work.creator, work.date, work.institution]) {
+  for (const value of [work.displayCreator || work.creator, work.date, institutionName(work.institution)]) {
    if (value) facts.append(el('li', '', value));
   }
   details.append(facts);
@@ -37,7 +52,7 @@ function workDetails(work, fallback) {
 }
 
 function artworkViewer(choices, draft) {
- const settings = galleryStates.get(draft) || {index:0, opener:0, enlarged:false, open:false};
+ const settings = galleryStates.get(draft) || {index:0, opener:0, enlarged:false, open:false, pan:[null,null]};
  galleryStates.set(draft, settings);
  const dialog = el('dialog', 'rating-gallery');
  dialog.setAttribute('aria-label', '作品を見比べる');
@@ -52,13 +67,28 @@ function artworkViewer(choices, draft) {
  const frame = el('div', 'rating-gallery-frame');
  frame.setAttribute('role', 'group');
  frame.setAttribute('aria-label', '拡大した作品をスクロールして見る');
- const works = choices.map((choice,index) => artworkImage(choice, 'rating-gallery-image', () => {
-  if (dialog.open && settings.index === index) refresh();
- }));
+ const detailStatus=['loading','loading'];
+ const works = choices.map((choice,index) => artworkImage(choice, 'rating-gallery-image', status => {
+  detailStatus[index]=status;
+  if (dialog.open && settings.index === index)refresh();
+ }, true));
+ const previews = choices.map(choice => {
+  if(!choice.preview)return null;
+  const img=el('img','rating-gallery-preview');
+  img.alt='';
+  return img;
+ });
  const caption = el('p', 'rating-gallery-caption');
  caption.setAttribute('aria-live', 'polite');
 
  const refresh = () => {
+  works[settings.index].load();
+  const status=detailStatus[settings.index];
+  const preview=previews[settings.index];
+  if(preview&&status!=='ready'&&!preview.getAttribute('src'))preview.src=choices[settings.index].preview;
+  reload.hidden=status!=='failed';
+  zoom.disabled=status!=='ready';
+  frame.setAttribute('aria-busy',String(status==='loading'));
   const {naturalWidth, naturalHeight} = works[settings.index].image;
   const ratio = naturalWidth && naturalHeight ? naturalWidth / naturalHeight : 1;
   frame.style.setProperty('--rating-image-ratio', String(ratio));
@@ -68,30 +98,46 @@ function artworkViewer(choices, draft) {
   for (const [index, tab] of tabs.entries()) {
    tab.setAttribute('aria-pressed', String(index === settings.index));
    works[index].image.parentElement.hidden = index !== settings.index;
+   if(previews[index])previews[index].hidden=detailStatus[index]==='ready';
   }
   const choice = choices[settings.index];
   caption.textContent = choice.work ? `${choice.key}　${choice.work.displayTitle || choice.work.title}` : `作品${choice.key}`;
   if (settings.enlarged) {
-   frame.scrollLeft = (frame.scrollWidth - frame.clientWidth) / 2;
-   frame.scrollTop = (frame.scrollHeight - frame.clientHeight) / 2;
+   const [x,y] = settings.pan[settings.index] || [.5,.5];
+   frame.scrollLeft = (frame.scrollWidth - frame.clientWidth) * x;
+   frame.scrollTop = (frame.scrollHeight - frame.clientHeight) * y;
   }
  };
+ frame.addEventListener('scroll', () => {
+  if (!settings.enlarged || !dialog.isConnected || !dialog.open) return;
+  const x = frame.scrollWidth - frame.clientWidth;
+  const y = frame.scrollHeight - frame.clientHeight;
+  settings.pan[settings.index] = [x>0?frame.scrollLeft/x:.5,y>0?frame.scrollTop/y:.5];
+ });
  const tabs = choices.map((choice, index) => button(choice.key, () => {
   settings.index = index;
   refresh();
  }, 'rating-gallery-control'));
  const zoom = button('細部を拡大', () => {
   settings.enlarged = !settings.enlarged;
+  if (!settings.enlarged) settings.pan[settings.index] = null;
+  refresh();
+ }, 'rating-gallery-control');
+ const reload = button('拡大画像を再読み込み', () => {
+  detailStatus[settings.index]='loading';
+  works[settings.index].retry();
   refresh();
  }, 'rating-gallery-control');
  group.append(...tabs);
  controls.append(group, zoom);
- for (const {image, unavailable} of works) {
+ reload.hidden=true;
+ for (const [index,{image, unavailable}] of works.entries()) {
   const view = el('div', 'rating-gallery-view');
+  if(previews[index])view.append(previews[index]);
   view.append(image, unavailable);
   frame.append(view);
  }
- dialog.append(header, controls, frame, caption);
+ dialog.append(header, controls, frame, caption, reload);
 
  const open = () => {
   settings.open = true;
@@ -118,30 +164,64 @@ function artworkPair(root, question, draft, {answer, selected, correct} = {}) {
  if (!choices.every(choice => choice.asset)) return;
  const viewer = artworkViewer(choices, draft);
  const pair = el('div', 'rating-work-pair');
+ const images = [];
+ const votes = [];
+ const status = ['loading','loading'];
+ const message = el('p', 'rating-image-status');
+ message.setAttribute('role', 'status');
+ const retry = button('画像を再読み込み', () => {
+  for (const [index,image] of images.entries()) {
+   if (status[index]!=='failed') continue;
+   status[index]='loading';
+   image.retry();
+  }
+  updateImageStatus();
+ }, 'rating-image-retry quiet-button');
+ const updateImageStatus = () => {
+  const failed=status.includes('failed');
+  const ready=status.every(value=>value==='ready');
+  message.textContent=failed?'作品画像を読み込めませんでした。':answer&&!ready?'作品画像を読み込んでいます。':'';
+  retry.hidden=!failed;
+  for(const vote of votes){
+   const disabled=Boolean(selected)||!ready;
+   if(vote.dataset.pendingDisabled!==undefined)vote.dataset.pendingDisabled=String(disabled);
+   else vote.disabled=disabled;
+  }
+ };
  for (const [index, choice] of choices.entries()) {
   const work = el('figure', 'rating-work');
+  const right=correct===choice.key;
+  if(right)work.className+=' is-correct';
   const inspect = button('', () => viewer.open(index), 'rating-work-open');
   inspect.dataset.ratingWork = choice.key;
   inspect.setAttribute('aria-label', `作品${choice.key}を拡大`);
   inspect.setAttribute('aria-haspopup', 'dialog');
-  const label = el('span', 'rating-work-letter', choice.key);
+  const label = el('span', 'rating-work-letter', right?`${choice.key} 正解`:choice.key);
   const icon = el('span', 'rating-work-expand');
   icon.setAttribute('aria-hidden', 'true');
-  const {image, unavailable} = artworkImage(choice, 'rating-work-image');
+  const asset=artworkImage({...choice,asset:choice.preview||choice.asset}, 'rating-work-image', value => {
+   status[index]=value;
+   updateImageStatus();
+  });
+  images.push(asset);
+  const {image, unavailable}=asset;
   inspect.append(image, unavailable, label, icon);
   work.append(inspect);
   if (answer) {
    const picked = selected === choice.key;
-   const choose = button(picked ? `${choice.key}を選択済み` : `${choice.key}を選ぶ`, () => answer(choice.key), 'rating-work-vote');
+   const choose = button(picked ? `${choice.key}を選択済み` : `${choice.key}を選ぶ`, () => {
+    if (!selected&&status.every(value=>value==='ready'))answer(choice.key);
+   }, 'rating-work-vote');
    choose.setAttribute('aria-pressed', String(picked));
-   choose.disabled = Boolean(selected);
+   votes.push(choose);
    work.append(choose);
   } else if (correct) {
    work.append(workDetails(choice.work, choice.label));
   }
   pair.append(work);
  }
- root.append(pair, viewer.dialog);
+ updateImageStatus();
+ root.append(pair, message, retry, viewer.dialog);
 }
 
 function officialRecords(question, sources) {
@@ -152,11 +232,12 @@ function officialRecords(question, sources) {
   const work = choice.work;
   if (!work?.recordUrl) continue;
   const item = el('li', 'rating-record');
-  const link = el('a', '', `${choice.key}　${work.institution}`);
+  const institution=institutionName(work.institution);
+  const link = el('a', '', `${choice.key}　${institution}`);
   link.href = work.recordUrl;
   link.target = '_blank';
   link.rel = 'noopener noreferrer';
-  link.setAttribute('aria-label', `作品${choice.key}、${work.institution}の公式記録（新しいタブ）`);
+  link.setAttribute('aria-label', `作品${choice.key}、${institution}の公式記録（新しいタブ）`);
   item.append(link);
   const source = sources?.[choice.key];
   const credit = [work.accession, source?.license].filter(Boolean).join(' · ');
@@ -188,7 +269,7 @@ function revealElapsed(state,event,serverNow=Number(state.serverTime)){
 }
 function revealBeat(elapsed){if(elapsed<1800)return{key:'approach',line:'足音が近づく…'};if(elapsed<3900)return{key:'hold',line:'扉の前で、気配が止まる。'};if(elapsed<5700)return{key:'touch',line:'ノブに手がかかった…'};return{key:'silence',line:'最後の一瞬まで、まだ分からない。'};}
 export function updateRatingReveal(state,offset=0,root=document){
- const event=state?.event;if(event?.gameId!=='RATING'||event.phase!=='REVEAL')return;
+ const event=state?.event;if(event?.gameId!=='RATING'||event.phase!=='REVEAL'||event.options?.practice)return;
  const stage=root.querySelector?.('.rating-theater');if(!stage)return;
  const beat=revealBeat(revealElapsed(state,event,Date.now()+offset));
  if(stage.dataset.beat===beat.key)return;
@@ -259,8 +340,18 @@ export function ratingScreen({state,send,draft={}}){
  }else if(e.phase==='CLOSED'){
   const names=e.waitingRooms||{};const distribution=e.distribution||{};
   root.append(el('h2','rating-section-title',practice?'答えを確かめる':'扉の前で、結果を待つ。'));
-  const rooms=el('div','rating-waiting-grid');rooms.append(waitingRoom('Aの部屋',names.A||[],distribution.A,'A'),waitingRoom('Bの部屋',names.B||[],distribution.B,'B'));root.append(rooms);
+  if(practice){
+   const choice=e.ownAnswer?.value?.choice;
+   if(choice)root.append(el('p','rating-private-pick',`あなたの選択は ${choice}。`));
+  }else{
+   const rooms=el('div','rating-waiting-grid');rooms.append(waitingRoom('Aの部屋',names.A||[],distribution.A,'A'),waitingRoom('Bの部屋',names.B||[],distribution.B,'B'));root.append(rooms);
+  }
   if(!host)root.append(el('p','rating-muted','司会が発表を始めるまで、部屋でお待ちください。'));
+  if(historical)artworkPair(root,q,draft);
+ }else if(e.phase==='REVEAL'&&practice){
+  const pending=el('h2','rating-section-title','正解を確認しています。');
+  pending.setAttribute('role','status');
+  root.append(pending);
   if(historical)artworkPair(root,q,draft);
  }else if(e.phase==='REVEAL'){
  const elapsed=revealElapsed(state,e),beat=revealBeat(elapsed);root.className+=' is-revealing';root.dataset.revealBeat=beat.key;

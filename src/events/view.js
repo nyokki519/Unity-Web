@@ -1,5 +1,6 @@
 import {teamGameView} from './team-games.js';
-import {games,teamGame} from './catalog.js';
+import {games,questionsFor,teamGame} from './catalog.js';
+import {RATING_CATEGORIES,ratingQuestionView} from './rating.js';
 import {guessView} from './guessing.js';
 
 export function eventView(room,id,now){
@@ -7,9 +8,15 @@ export function eventView(room,id,now){
  const grouped=teamGame(e.gameId),team=e.teams.find(t=>t.memberIds.includes(id)),answerKey=grouped?team?.id:id;
  let own=e.passes?.[id]||e.answers[answerKey]||null;
  if(grouped&&own?.value!==undefined&&e.submittedBy?.[answerKey]!==id&&(!e.result||!['TALK','FINAL'].includes(e.phase)))own={teamSubmitted:true};
- const publicTruth=['TALK','FINAL'].includes(e.phase),revealRooms=['CLOSED','REVEAL','TALK','FINAL'].includes(e.phase),question=e.question&&e.gameId==='RATING'?(()=>{const{correct,explanation,source,...publicQuestion}=e.question;publicQuestion.choices=Object.fromEntries(Object.entries(publicQuestion.choices).map(([key,choice])=>{const{provenance,...safe}=choice;return[key,publicTruth?{...safe,provenance}:{...safe,label:`選択肢 ${key}`,alt:`選択肢 ${key}の画像。細部を観察してください。`}];}));if(source?.kind==='original-created')publicQuestion.practiceNotice='練習問題：オリジナル図版の観察です。実在の作品・プロ・骨董品を判定する資料ではありません。';return publicTruth?{...publicQuestion,correct,explanation}:publicQuestion;})():e.question;
+ const rating=e.gameId==='RATING';
+ const publicTruth=['TALK','FINAL'].includes(e.phase)&&(!rating||!!e.result);
+ const revealRooms=['CLOSED','REVEAL','TALK','FINAL'].includes(e.phase);
+ const question=e.question&&rating?ratingQuestionView(e.question,publicTruth):e.question;
+ const options=rating&&!RATING_CATEGORIES.includes(e.options.category)?{...e.options,category:'すべて'}:e.options;
+ const available=rating?questionsFor(e,e.gameId).filter(q=>!e.used.includes(q.id)):null;
  let waitingRooms=null,distribution=null;if(e.gameId==='RATING'&&revealRooms){distribution={A:0,B:0};waitingRooms={A:[],B:[]};for(const playerId of e.participants){const choice=e.answers[playerId]?.value?.choice;if(choice){distribution[choice]++;waitingRooms[choice].push(room.players[playerId]?.name||'参加者');}}}
- return{gameId:e.gameId,name:games[e.gameId].name,rule:games[e.gameId].rule,phase:e.phase,revision:e.revision,roundId:e.roundId,roundIndex:e.roundIndex,options:e.options,question,deadlineAt:e.deadlineAt,revealStartedAt:e.gameId==='RATING'&&e.phase==='REVEAL'?e.revealStartedAt:null,revealAt:e.gameId==='RATING'&&e.phase==='REVEAL'?e.revealAt:null,serverTime:now,participating:e.participants.includes(id),...teamGameView(room,id),ownAnswer:own,answeredCount:Object.keys(e.answers).length+(grouped?0:Object.keys(e.passes||{}).length),participantCount:grouped?e.teams.length:e.participants.length,result:(e.phase==='TALK'||e.phase==='FINAL')?e.result:null,waitingRooms,distribution,categoryLabel:e.gameId==='RATING'?(e.categoryLabel||e.question?.category):null,guess:guessView(room,id),
+ return{gameId:e.gameId,name:games[e.gameId].name,rule:games[e.gameId].rule,phase:e.phase,revision:e.revision,roundId:e.roundId,roundIndex:e.roundIndex,options,question,deadlineAt:e.deadlineAt,revealStartedAt:e.gameId==='RATING'&&e.phase==='REVEAL'?e.revealStartedAt:null,revealAt:e.gameId==='RATING'&&e.phase==='REVEAL'?e.revealAt:null,serverTime:now,participating:e.participants.includes(id),...teamGameView(room,id),ownAnswer:own,answeredCount:Object.keys(e.answers).length+(grouped?0:Object.keys(e.passes||{}).length),participantCount:grouped?e.teams.length:e.participants.length,result:publicTruth?e.result:null,waitingRooms,distribution,categoryLabel:e.gameId==='RATING'?(e.categoryLabel||e.question?.category):null,guess:guessView(room,id),
   teamModeration:room.hostId===id&&e.phase==='CLOSED'&&grouped?e.teams.map(t=>({id:t.id,name:t.name,answer:e.answers[t.id]||{missing:true}})):[],
-  moderation:room.hostId===id&&e.phase==='CLOSED'?e.items?.filter(i=>!i.hidden).map(i=>({id:i.id,title:i.title,text:i.text}))||[]:[],used:e.used,completed:e.history.length,questions:room.hostId===id&&e.phase==='RULES'?(e.gameId==='RATING'?e.questions.filter(q=>q.game==='RATING').map(({correct,explanation,source,...publicQuestion})=>{if(publicQuestion.choices)publicQuestion.choices=Object.fromEntries(Object.entries(publicQuestion.choices).map(([key,choice])=>{const{provenance,...safe}=choice;return[key,safe];}));return publicQuestion;}):e.questions):null};
+  moderation:room.hostId===id&&e.phase==='CLOSED'?e.items?.filter(i=>!i.hidden).map(i=>({id:i.id,title:i.title,text:i.text}))||[]:[],used:e.used,completed:e.history.length,remainingQuestions:available?.length??null,
+  questions:room.hostId===id&&e.phase==='RULES'?(rating?available.map(q=>ratingQuestionView(q,false,{picker:true})):e.questions.filter(q=>q.game!=='RATING')):null};
 }

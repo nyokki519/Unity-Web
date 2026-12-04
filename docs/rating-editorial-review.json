@@ -1,97 +1,282 @@
 {
-  "title": "一流格付けチェック 問題セット編集監査",
-  "reviewed": "data/rating-questions.json",
-  "date": "2026-11-10",
-  "totalQuestions": 14,
-  "activeQuestions": 12,
-  "originalPracticeQuestions": 12,
-  "disabledOriginalQuestions": 2,
-  "verifiedProvenanceComparisonQuestions": 2,
-  "visuallyVerifiableExpertQualityQuestions": 0,
-  "finding": "一次情報と画像利用条件を確認した出題が2問ある。うち1問は画像来歴が検証済みの実写/生成比較、1問はMetの一次コレクション記録で作者が検証された絵画比較。両問とも、見た目だけで出自や作者を必ず判定できるという意味ではない。既存のSVG問題は自作の練習素材で、実在の専門家・真贋・落札価格・料理人の技能を立証しない。",
-  "byCategory": [
+  "title": "一流格付けチェック 歴史美術編の編集監査",
+  "date": "2026-12-03",
+  "questions": "data/rating-questions.json",
+  "workManifest": "data/rating-verified-assets.json",
+  "activeQuestions": 18,
+  "byCategory": {
+    "オランダ絵画": 9,
+    "ヨーロッパ絵画": 6,
+    "日本の版画": 3
+  },
+  "byDifficulty": {
+    "ひと工夫": 6,
+    "じっくり": 7,
+    "気軽": 5
+  },
+  "answerBalance": {
+    "B": 9,
+    "A": 9
+  },
+  "acceptance": [
+    "実在の二作品に所蔵館公式ページがあり、設問の正解が所蔵館の記録または解説に対応する。",
+    "年代、場所、人物、題材、画家の関係のうち少なくとも一つに、二作品の組み合わせを説明できる共通点がある。",
+    "画像は両方とも作品の全体を表示でき、拡大で衣装、細部、小道具まで確認できる。",
+    "制作年の概数や再帰属の経緯は所蔵館の表記に従う。",
+    "正解発表後に二作品の情報、鑑賞の手がかり、所蔵館記録を提示する。"
+  ],
+  "rejected": [
     {
-      "category": "センス格付け",
-      "count": 2,
-      "active": 2,
-      "status": "practice_only",
-      "issue": "カフェ告知の可読性・情報設計を比べるオリジナル図版。受賞歴や制作者の実績を裏付けない。",
-      "safeUse": "オリジナル練習問題として表示。実在のプロ/受賞作の格付けとは呼ばない。"
+      "type": "旧SVGとAIの比較",
+      "reason": "歴史美術の所蔵記録を比較する企画に合わない。新しい部屋と次の出題から除外した。"
     },
     {
-      "category": "AI画像格付け",
-      "count": 3,
-      "active": 1,
-      "status": "one_verified_provenance_pair_plus_disabled_practice",
-      "issue": "rating-ai-photo-01はCommons CC0実写写真と本プロジェクト生成画像。比較対象の出自は記録されているが、画像だけでAI生成を一般に見分けられる証明ではない。旧SVG2問は出自比較にならないため無効。",
-      "safeUse": "出自の記録を読み解く問題として使用し、見た目のみのAI判定精度を主張しない。"
+      "type": "台所の配置を問う風俗画",
+      "reason": "作者の帰属を作品記録から学べるレイステルとハルスの組を優先した。"
     },
     {
-      "category": "芸術格付け",
-      "count": 3,
-      "active": 3,
-      "status": "one_verified_catalog_authorship_pair_plus_two_practice",
-      "issue": "rating-art-catalog-01はMetの一次記録でJohannes VermeerとPieter de Hoochの作品作者を照合できる。作者記録比較であり、価格・格・技量の優劣を示さない。他2問は自作SVG。",
-      "safeUse": "作者の所蔵記録を問う問題として限定。落札額/美術的価値判定とは表示しない。"
+      "type": "同じ宮殿庭園を二方向から描いた作品",
+      "reason": "二枚の図だけで南と東を判断できる手がかりを短い設問の中に作りにくい。"
     },
     {
-      "category": "プロの仕事",
-      "count": 2,
-      "active": 2,
-      "status": "practice_only",
-      "issue": "架空のタイポグラフィ図版。制作者プロフィール・受賞・依頼実績なし。",
-      "safeUse": "文字組みの観察練習に限定。プロ作品対初心者の判定ではない。"
-    },
-    {
-      "category": "骨董品鑑定",
-      "count": 2,
-      "active": 2,
-      "status": "practice_only",
-      "issue": "架空の工芸品SVG。年代・作者・来歴・鑑定記録の一次資料なし。",
-      "safeUse": "形状観察練習に限定し、真贋や年代鑑定を主張しない。"
-    },
-    {
-      "category": "盛り付け格付け",
-      "count": 2,
-      "active": 2,
-      "status": "practice_only",
-      "issue": "自作の盛り付け図版。実在シェフ/店舗/大会実績を裏付けない。",
-      "safeUse": "構図観察に限定。シェフの技能や経歴の評価と表示しない。"
+      "type": "器と獲物のあるシャルダンとウードリーの静物画",
+      "reason": "獲物の扱いが異なり、同じ主題を近い構図で比べられるセザンヌとゴーギャンの組を優先した。"
     }
   ],
-  "newEvidenceQuestion": {
-    "id": "rating-art-catalog-01",
-    "institution": "The Metropolitan Museum of Art",
-    "primaryRecords": [
-      "https://collectionapi.metmuseum.org/public/collection/v1/objects/436676",
-      "https://collectionapi.metmuseum.org/public/collection/v1/objects/437881"
-    ],
-    "images": [
-      "/rating/verified/rating-art-de-hooch.jpg",
-      "/rating/verified/rating-art-vermeer.jpg"
-    ],
-    "rights": "Met Open Access policy states images of works it believes public domain are available under CC0; both API records state isPublicDomain=true.",
-    "editorialScope": "作品記録上の作者を問う。作者の評価・値段・視覚的判別可能性を問わない。"
-  },
-  "allQuestionReview": {
-    "originalPracticeIds": [
-      "rating-sense-01",
-      "rating-sense-02",
-      "rating-ai-image-01",
-      "rating-ai-image-02",
-      "rating-art-01",
-      "rating-art-02",
-      "rating-craft-01",
-      "rating-craft-02",
-      "rating-antique-01",
-      "rating-antique-02",
-      "rating-plating-01",
-      "rating-plating-02"
-    ],
-    "verifiedIds": [
-      "rating-ai-photo-01",
-      "rating-art-catalog-01"
-    ]
-  },
-  "recommendation": "現行SVG12問は回答画面にオリジナル練習問題と明記し、実在作品/専門家/骨董品を当てる問題として誤認させない。客観的な商用格付け問題を増やすには、各分野で作者・実績・所蔵/鑑定・写真権利の一次根拠がそろう問題を個別に追加する。"
+  "questionsReviewed": [
+    {
+      "id": "rating-art-catalog-01",
+      "editorialId": "vermeer-benchmark",
+      "category": "オランダ絵画",
+      "prompt": "二つの17世紀オランダ絵画。メトロポリタン美術館の作品記録で作者がJohannes Vermeerと記されているのはどちら？",
+      "correct": "B",
+      "pairing": "ほぼ同時代に描かれたオランダの室内画。両方に水差しを持つ女性が登場する。",
+      "objectRecords": [
+        "https://www.metmuseum.org/art/collection/search/436676",
+        "https://www.metmuseum.org/art/collection/search/437881"
+      ],
+      "observation": "二人の画家は、水差しを持つ人物の周りにどんなものを置いたでしょう。絵の中にいる人と物に目を向けて、二作品をもう一度見比べてみましょう。"
+    },
+    {
+      "id": "rating-art-catalog-02",
+      "editorialId": "dutch-delft-church",
+      "category": "オランダ絵画",
+      "prompt": "どちらもデルフトの旧教会を描いた17世紀の絵画。メトロポリタン美術館が、説教壇や内陣の入口の赤れんがを実物により近く描いたと解説するのはどちら？",
+      "correct": "A",
+      "pairing": "同じ実在の教会を描いた別作品で、所蔵館の英語タイトル、年代、縦長の画面、白い円柱と石造アーチが共通する。",
+      "objectRecords": [
+        "https://www.metmuseum.org/art/collection/search/437915",
+        "https://www.metmuseum.org/art/collection/search/438490"
+      ],
+      "observation": "手前の太い柱の脇に注目。説教壇は、会衆に向かって話すための高い台です。"
+    },
+    {
+      "id": "rating-art-catalog-03",
+      "editorialId": "dutch-leyster-monogram",
+      "category": "オランダ絵画",
+      "prompt": "酒器を手にした二人。アムステルダム国立美術館の記録で、かつてフランス・ハルスの作とされ、星を添えた署名からユディト・レイステルの作と分かったのはどちら？",
+      "correct": "B",
+      "pairing": "どちらもハールレムで活動した画家による、帽子をかぶり酒器を手にした男性の半身像。両作の年代は重なり、英題も酷似する。Rijksmuseumの公式記録はBの過去の帰属と右上のモノグラムを明記。A/Bの酒器と表情の違いは縮小画像でも確認できる。",
+      "objectRecords": [
+        "https://www.rijksmuseum.nl/en/collection/object/The-Merry-Drinker--884b50ad9157e0b12a90e4a5e8acf336",
+        "https://www.rijksmuseum.nl/en/collection/object/The-Jolly-Drinker--6857f6c4108e6c76957270776cddd621"
+      ],
+      "observation": "ふたの付いた酒器に注目。レイステルの星を添えた署名は、その上にあります。"
+    },
+    {
+      "id": "rating-art-catalog-04",
+      "editorialId": "dutch-clouds-road",
+      "category": "オランダ絵画",
+      "prompt": "わだちのある道を描いた17世紀オランダの風景画。メトロポリタン美術館の作品記録で、ヤーコプ・ファン・ロイスダールの作とされているのはどちら？",
+      "correct": "A",
+      "pairing": "制作年は両作品とも1670年頃。いずれも曇り空とわだちのある道で奥行きをつくる同時代の風景画。",
+      "objectRecords": [
+        "https://www.metmuseum.org/art/collection/search/437549",
+        "https://www.metmuseum.org/art/collection/search/436653"
+      ],
+      "observation": "道に沿って目を進め、奥行きを木立と地平線がどう区切るか見比べてみましょう。"
+    },
+    {
+      "id": "rating-art-catalog-05",
+      "editorialId": "dutch-domestic-red",
+      "category": "オランダ絵画",
+      "prompt": "二つの室内画は、いずれもニコラース・マースの作です。メトロポリタン美術館の作品記録で《The Lacemaker（レースを作る女性）》と題されているのはどちら？",
+      "correct": "B",
+      "pairing": "同じ画家の一年ほどしか離れていない作品で、Metは両作を近くで展示し、どちらにも赤の連続性があることを解説している。",
+      "objectRecords": [
+        "https://www.metmuseum.org/art/collection/search/436934",
+        "https://www.metmuseum.org/art/collection/search/436932"
+      ],
+      "observation": "二人の女性は手元で何をしているでしょう。使っている道具や、画家が繰り返し置いた赤も見比べてみましょう。"
+    },
+    {
+      "id": "rating-art-catalog-06",
+      "editorialId": "dutch-table-bowl",
+      "category": "オランダ絵画",
+      "prompt": "中国の磁器が描かれた二つのオランダ静物画。青と白の万暦鉢からレモンの皮を垂らした、ウィレム・カルフの作はどちら？",
+      "correct": "A",
+      "pairing": "制作年代が近い豪華な卓上静物。両作にメトロポリタン美術館が中国製と明記する磁器の器があり、暗い背景にガラス、果物、布を配する。",
+      "objectRecords": [
+        "https://www.metmuseum.org/art/collection/search/436805",
+        "https://www.metmuseum.org/art/collection/search/435663"
+      ],
+      "observation": "鉢のふちと、果物の皮がつくる線を見てみましょう。"
+    },
+    {
+      "id": "rating-art-catalog-07",
+      "editorialId": "dutch-steen-self-portrait",
+      "category": "オランダ絵画",
+      "prompt": "どちらもヤン・ステーンが自分を登場させた宴席。メトロポリタン美術館が、画家の妻とされる女性に酒を注ぐ召し使いと、画家が指を絡めていると解説するのはどちら？",
+      "correct": "A",
+      "pairing": "同じ画家による賑やかな男女の集団と飲酒を描いた風俗画。画家が両方に登場するが、物語上の配置が異なり、Metが両方の具体的な配役を解説。",
+      "objectRecords": [
+        "https://www.metmuseum.org/art/collection/search/437747",
+        "https://www.metmuseum.org/art/collection/search/437749"
+      ],
+      "observation": "注がれる酒を追うと、周りの手の動きも見えてきます。"
+    },
+    {
+      "id": "rating-art-catalog-08",
+      "editorialId": "dutch-rembrandt-paint",
+      "category": "オランダ絵画",
+      "prompt": "帽子をかぶった二人の男性。メトロポリタン美術館の作品記録で、レンブラントの自画像とされているのはどちら？",
+      "correct": "B",
+      "pairing": "帽子、髪やひげ、照らされた顔、褐色系の背景を共有。師弟関係に加え、Metはフリンクの絵肌をレンブラントより滑らかと説明し、レンブラント作では絵具を盛った箇所を具体的に挙げている。顔の細部は解像度の高い画像で検査する前提。",
+      "objectRecords": [
+        "https://www.metmuseum.org/art/collection/search/436309",
+        "https://www.metmuseum.org/art/collection/search/437397"
+      ],
+      "observation": "帽子の色よりも、眉の間や目の下に光がどう当たっているかに注目してください。"
+    },
+    {
+      "id": "rating-art-catalog-09",
+      "editorialId": "dutch-vanitas-de-gheyn",
+      "category": "オランダ絵画",
+      "prompt": "頭蓋骨を描いた17世紀の静物画。メトロポリタン美術館によると、はかなさの象徴として大きな泡を描き添えたジャック・デ・ヘイン2世の作はどちら？",
+      "correct": "B",
+      "pairing": "同じヴァニタスの主題で、ともに頭蓋骨と透明な丸い形がある。公式記録の作者地域表記は前者がNetherlandishで、同作はネーデルラント出身の画家の17世紀初頭の作品。横長と縦長の違いがあるため同じ表示枠で等しく全体を見せる。",
+      "objectRecords": [
+        "https://www.metmuseum.org/art/collection/search/435904",
+        "https://www.metmuseum.org/art/collection/search/436485"
+      ],
+      "observation": "頭蓋骨のすぐ上と横で、丸いものがどう置かれているか見てみましょう。"
+    },
+    {
+      "id": "rating-art-catalog-10",
+      "editorialId": "louveciennes",
+      "category": "ヨーロッパ絵画",
+      "prompt": "どちらもパリ西郊、ルーヴシエンヌ周辺の道。メトロポリタン美術館の作品記録で、アルフレッド・シスレーの作とされているのはどちら？",
+      "correct": "B",
+      "pairing": "1870年代のパリ西郊ルーヴシエンヌ周辺を描いた横長の油彩。同じ地域の道、木々、数人の通行人を描く。",
+      "objectRecords": [
+        "https://www.metmuseum.org/art/collection/search/437436",
+        "https://www.metmuseum.org/art/collection/search/437685"
+      ],
+      "observation": "道が画面のどこへ伸びるか。木々と人物がつくる奥行きを見てみよう。"
+    },
+    {
+      "id": "rating-art-catalog-11",
+      "editorialId": "barbizon-sunset",
+      "category": "ヨーロッパ絵画",
+      "prompt": "19世紀フランスの農村を描いた二つの夕景。メトロポリタン美術館の作品記録で、バルビゾン派のテオドール・ルソーの作とされているのはどちら？",
+      "correct": "A",
+      "pairing": "バルビゾン派に連なる二人が19世紀のフランス農村の夕暮れを描いた、横長の板に油彩の風景画。",
+      "objectRecords": [
+        "https://www.metmuseum.org/art/collection/search/437520",
+        "https://www.metmuseum.org/art/collection/search/459096"
+      ],
+      "observation": "空に残る明るさを、木々や地面の暗さと見比べてみよう。"
+    },
+    {
+      "id": "rating-art-catalog-12",
+      "editorialId": "german-portrait",
+      "category": "ヨーロッパ絵画",
+      "prompt": "どちらも1530年代に描かれた男性の肖像。メトロポリタン美術館の作品記録で、ハンス・ホルバイン（子）の作とされているのはどちら？",
+      "correct": "B",
+      "pairing": "1530年代にドイツ出身の画家が制作した、青緑系の背景と暗色の服を組み合わせた縦長の男性油彩肖像。",
+      "objectRecords": [
+        "https://www.metmuseum.org/art/collection/search/436033",
+        "https://www.metmuseum.org/art/collection/search/436659"
+      ],
+      "observation": "身元を伝える手元の持ち物や、服の仕立てに注目してみよう。"
+    },
+    {
+      "id": "rating-art-catalog-13",
+      "editorialId": "fruit-and-ceramics",
+      "category": "ヨーロッパ絵画",
+      "prompt": "果物、器、白い布を配した二つの静物画。メトロポリタン美術館の作品記録で、ポール・セザンヌの作とされているのはどちら？",
+      "correct": "A",
+      "pairing": "19世紀後半にフランス出身の画家が描いた横長の油彩静物画。陶器、果物、白布、模様のある背景という構成を共有する。",
+      "objectRecords": [
+        "https://www.metmuseum.org/art/collection/search/435884",
+        "https://www.metmuseum.org/art/collection/search/437999"
+      ],
+      "observation": "白い布の重なりと、器や果物の置き方を見比べてみよう。"
+    },
+    {
+      "id": "rating-art-catalog-14",
+      "editorialId": "venetian-madonna",
+      "category": "ヨーロッパ絵画",
+      "prompt": "木の板に油彩で描かれた二つのヴェネツィアの聖母子像。メトロポリタン美術館の作品記録で、ティツィアーノの作とされているのはどちら？",
+      "correct": "B",
+      "pairing": "15世紀末から16世紀初頭のヴェネツィア絵画。板に油彩で、聖母子を手前に大きく置き、背景に風景を覗かせる。",
+      "objectRecords": [
+        "https://www.metmuseum.org/art/collection/search/435641",
+        "https://www.metmuseum.org/art/collection/search/437824"
+      ],
+      "observation": "聖母の視線と幼子の姿勢、背景の風景が開ける位置を見比べてみよう。"
+    },
+    {
+      "id": "rating-art-catalog-15",
+      "editorialId": "spanish-saints",
+      "category": "ヨーロッパ絵画",
+      "prompt": "スペイン出身の画家が17世紀に描いた二人の聖人。メトロポリタン美術館の作品記録で、聖ペテロを描いたホセ・デ・リベーラの作はどちら？",
+      "correct": "A",
+      "pairing": "17世紀前半、スペイン出身の画家が暗い自然背景に一人の聖人を大きく描いた縦長の油彩。",
+      "objectRecords": [
+        "https://www.metmuseum.org/art/collection/search/441971",
+        "https://www.metmuseum.org/art/collection/search/437970"
+      ],
+      "observation": "手の仕草と聖人が身にまとった衣装に注目してみよう。"
+    },
+    {
+      "id": "rating-art-catalog-16",
+      "editorialId": "hodogaya",
+      "category": "日本の版画",
+      "prompt": "同じ東海道の宿場・保土ヶ谷を描いた二つの版画。松並木の向こうに富士をのぞかせた、葛飾北斎の作はどちら？",
+      "correct": "A",
+      "pairing": "いずれも江戸後期の横長の多色木版画で、同じ東海道の宿場・保土ヶ谷を描く。",
+      "objectRecords": [
+        "https://www.metmuseum.org/art/collection/search/55458",
+        "https://www.metmuseum.org/art/collection/search/37199"
+      ],
+      "observation": "道に沿う松並木と、橋を行き交う人々の描き方を見比べてみよう。"
+    },
+    {
+      "id": "rating-art-catalog-17",
+      "editorialId": "sawamura",
+      "category": "日本の版画",
+      "prompt": "どちらも同じ歌舞伎役者、三代目沢村宗十郎。メトロポリタン美術館の作品記録で、東洲斎写楽の作とされているのはどちら？",
+      "correct": "A",
+      "pairing": "1790年代半ばの縦長の多色木版画で、二枚とも歌舞伎役者・三代目沢村宗十郎の立ち姿を描く。",
+      "objectRecords": [
+        "https://www.metmuseum.org/art/collection/search/37348",
+        "https://www.metmuseum.org/art/collection/search/55644"
+      ],
+      "observation": "同じ役者を、姿勢や衣装の違いから見比べてみよう。"
+    },
+    {
+      "id": "rating-art-catalog-18",
+      "editorialId": "takigawa",
+      "category": "日本の版画",
+      "prompt": "どちらも吉原の花魁「扇屋の滝川」を描いた版画。メトロポリタン美術館の作品記録で、鳥文斎栄之の作とされているのはどちら？",
+      "correct": "B",
+      "pairing": "制作年がほぼ重なる江戸の縦長の多色木版画で、二人の絵師が同じ吉原の花魁を描く。",
+      "objectRecords": [
+        "https://www.metmuseum.org/art/collection/search/56053",
+        "https://www.metmuseum.org/art/collection/search/53657"
+      ],
+      "observation": "着物の模様や、手の動きに目を向けてみましょう。"
+    }
+  ]
 }

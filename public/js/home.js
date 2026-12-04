@@ -1,9 +1,18 @@
 import {el,button,title,eyebrow,field,input,labeledSelect,modeNames,modeDescription,logo} from './dom.js';
-export function home({create,join,resume,session,bonus}){
+export function home({create,join,resume,session,bonus,ratingPractice}){
  const screen=el('div','home screen');const intro=el('div','home-copy');
  intro.append(eyebrow('UNITY / A LITTLE CLOSER, EVERY ROUND'),el('p','display-name','UNITY MIX.'),el('h1','','遊ぶほど、\nその人が見えてくる。'),el('p','home-description','同じ問いに、違う答え。\nその理由を聞く時間が、いちばん面白い。'));
  const actions=el('div','actions');actions.append(button('ルームをつくる ↗',create),button('ルームに参加する',join,'button secondary'));intro.append(actions,el('p','small muted','2〜24人 · 登録不要 · それぞれのスマートフォンで'));
  if(session)intro.append(button(`ROOM ${session.code} に戻る →`,resume,'resume-link quiet-button'));
+ if(ratingPractice){
+  const practice=el('section','home-bonus');
+  const start=button('格付けチェックをひとりで練習',async()=>{
+   start.disabled=true;
+   try{await ratingPractice();}finally{start.disabled=false;}
+  },'button secondary');
+  practice.append(el('h2','','格付けチェック｜歴史美術編'),el('p','small muted','実在する二作品を見比べ、正解発表で美術館の記録を確かめます。'),start);
+  intro.append(practice);
+ }
  const quick=el('nav','solo-shortcuts');quick.setAttribute('aria-label','ひとりで遊ぶ・CPU対戦');quick.append(el('p','field-label','ひとりで遊ぶ・CPU対戦'));
  const links=el('div','solo-shortcut-links');for(const [label,href]of [['レトロパチンコ','/?bonus=jackpot'],['チンチロ','/chinchiro/index.html'],['シューティング','/shooting/index.html'],['バカラ','/baccarat/index.html'],['麻雀','/mahjong/index.html'],['ラテアート','/latte-art/index.html']]){const link=el('a','button secondary',label);link.href=href;links.append(link);}quick.append(links);intro.append(quick);
  const visual=el('div','home-visual');visual.append(eyebrow('01 / A QUESTION TO START WITH'));
@@ -26,7 +35,7 @@ export function setup({catalog,submit,back,initial={}}){
  const auto=el('label','check-field');const check=input('autoReveal');check.type='checkbox';check.checked=initial.autoReveal!==false;auto.append(check,el('span','','全員回答したら、自動で公開する'));advanced.append(auto,el('p','small muted','チェックを外すと、ホストの操作で公開します。回答前の人がいる間は公開できません。'));
  advanced.append(el('p','small muted','お題は重複せずに出題します。指定した数よりお題が少ない組合せでは、使えるお題の数に調整します。'));
  const summary=el('p','setup-summary');summary.setAttribute('role','status');form.append(advanced,summary);
- function updateSummary(){const data=new FormData(form),event=data.get('eventGame'),tier=event==='TIER';advanced.hidden=!!event;guidance.textContent=event?(tier?'2〜10人で遊べます。テーマ・項目はルーム内で司会が編集できます。':'6〜15人のイベント向け。時間・お題・チーム分けは作成後に司会が調整できます。'):'2人から遊べます。初めてなら設定はそのままでOK。';summary.textContent=event?`${catalog.eventGames[event].name} · ${['WHO','STORY','TIER'].includes(event)?1:3}ラウンド`:`${modeNames[data.get('mode')]} · ${{LIGHT:'気軽な話',BALANCED:'価値観の話',DEEP:'じっくり話す'}[data.get('depth')]} · ${data.get('rounds')}問`;}
+ function updateSummary(){const data=new FormData(form),event=data.get('eventGame'),tier=event==='TIER';advanced.hidden=!!event;guidance.textContent=event?(event==='RATING'?'2〜10人で、歴史美術の作品を見比べます。問題や制限時間は司会が選べます。':tier?'2〜10人で遊べます。テーマ・項目はルーム内で司会が編集できます。':'6〜15人のイベント向け。時間・お題・チーム分けは作成後に司会が調整できます。'):'2人から遊べます。初めてなら設定はそのままでOK。';summary.textContent=event?`${catalog.eventGames[event].name} · ${['WHO','STORY','TIER'].includes(event)?1:3}ラウンド`:`${modeNames[data.get('mode')]} · ${{LIGHT:'気軽な話',BALANCED:'価値観の話',DEEP:'じっくり話す'}[data.get('depth')]} · ${data.get('rounds')}問`;}
  form.addEventListener('change',updateSummary);updateSummary();
  const submitButton=el('button','button wide','ルームをつくる ↗');submitButton.type='submit';form.append(submitButton);form.addEventListener('submit',async e=>{e.preventDefault();const data=new FormData(form),selectedEvent=data.get('eventGame');submitButton.disabled=true;try{await submit(data.get('name'),{eventGame:selectedEvent||undefined,eventOptions:{roundLimit:['WHO','STORY','TIER'].includes(selectedEvent)?1:3},mode:data.get('mode'),depth:data.get('depth'),category:data.get('category'),rounds:Number(data.get('rounds')),autoReveal:check.checked});}finally{submitButton.disabled=false;}});screen.append(form);return screen;
 }

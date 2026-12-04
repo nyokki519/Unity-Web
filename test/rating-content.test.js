@@ -1,27 +1,66 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync,existsSync} from 'node:fs';
-import {games} from '../src/events/catalog.js';
+import {readFileSync} from 'node:fs';
+import {HISTORICAL_RATING,RATING_CATEGORIES,validateRatingQuestion} from '../src/events/rating.js';
+import {questionsFor} from '../src/events/catalog.js';
+
 const questions=JSON.parse(readFileSync(new URL('../data/rating-questions.json',import.meta.url),'utf8'));
-const categories=['センス格付け','AI画像格付け','芸術格付け','プロの仕事','骨董品鑑定','盛り付け格付け'];
-test('RATING pool keeps six categories and marks the verified photo-vs-generated question separately',()=>{
- assert.equal(questions.length,14);
- for(const category of categories){const rows=questions.filter(q=>q.category===category);assert.ok(rows.length>=1,category);}
- const verified=questions.filter(q=>q.enabled!==false&&q.source.kind==='verified-comparison');assert.equal(verified.length,2);assert.deepEqual(verified.map(q=>q.id).sort(),['rating-ai-photo-01','rating-art-catalog-01']);
- for(const q of questions){
-  assert.equal(q.game,'RATING');assert.ok(q.prompt.length>8);assert.ok(q.explanation.length>8);
-  assert.ok(['A','B'].includes(q.correct));assert.deepEqual(Object.keys(q.choices).sort(),['A','B']);
-  for(const choice of Object.values(q.choices)){assert.ok(choice.label);assert.ok(choice.alt);assert.match(choice.asset,/^\/rating\/(?:verified\/)?[a-z0-9-]+\.(?:svg|jpg|png|webp)$/);assert.ok(existsSync(new URL(`../public${choice.asset}`,import.meta.url)));}
-  assert.ok(['original-created','verified-comparison'].includes(q.source.kind));assert.ok(q.source.assetLicense);assert.ok(q.source.editorialNote);
+const gallery=JSON.parse(readFileSync(new URL('../data/rating-verified-assets.json',import.meta.url),'utf8'));
+const original=questions.find(question=>question.id==='rating-art-catalog-01');
+
+test('the Vermeer benchmark retains its wording, two accession records and correct side',()=>{
+ assert.equal(original.prompt,'二つの17世紀オランダ絵画。メトロポリタン美術館の作品記録で作者がJohannes Vermeerと記されているのはどちら？');
+ assert.equal(original.correct,'B');
+ assert.equal(original.choices.A.work.creator,'Pieter de Hooch');
+ assert.equal(original.choices.B.work.creator,'Johannes Vermeer');
+ assert.deepEqual(Object.values(original.choices).map(row=>row.work.recordUrl),[
+  'https://www.metmuseum.org/art/collection/search/436676',
+  'https://www.metmuseum.org/art/collection/search/437881',
+ ]);
+});
+
+test('one historically curated source inventory serves both matches and practice',()=>{
+ const base={difficulty:'すべて',category:'すべて'};
+ for(const practice of [false,true]){
+  const supplied=[{game:'RATING',source:{kind:'original-created'},enabled:true,id:'stale-custom'}];
+  const pool=questionsFor({options:{...base,practice},questions:supplied},'RATING');
+  assert.deepEqual(pool.map(row=>row.id),questions.map(row=>row.id));
+  assert.ok(pool.every(row=>row.kind===HISTORICAL_RATING));
  }
- const photo=verified.find(q=>q.id==='rating-ai-photo-01'),art=verified.find(q=>q.id==='rating-art-catalog-01');assert.equal(photo.correct,'A');assert.equal(photo.choices.A.provenance.license,'CC0');assert.equal(photo.choices.B.provenance.kind,'generated');assert.equal(art.correct,'B');assert.equal(art.choices.B.provenance.creator,'Johannes Vermeer');assert.equal(art.choices.A.provenance.creator,'Pieter de Hooch');assert.match(art.source.editorialNote,/isPublicDomain=true/);assert.equal(art.choices.A.provenance.license,'CC0 (The Met Open Access)');
 });
-test('RATING instructions use a question-neutral choice criterion',()=>{
- assert.match(games.RATING.rule,/お題に合うと思う方/);
- const ui=readFileSync(new URL('../public/js/events/rating.js',import.meta.url),'utf8');assert.match(ui,/AとBを見比べ、お題に合うと思う方を選択/);assert.doesNotMatch(ui,/一流だと思う方を選択/);
+
+test('all released works have linked licensed records and matching caption metadata',()=>{
+ assert.equal(questions.length*2,gallery.assets.length);
+ for(const row of questions){
+  const checked=validateRatingQuestion(row);
+  assert.ok(checked.enabled);
+  assert.equal(checked.kind,HISTORICAL_RATING);
+  assert.equal(checked.source.kind,'verified-comparison');
+  assert.ok(RATING_CATEGORIES.includes(checked.category));
+  for(const [side,choice] of Object.entries(checked.choices)){
+   const asset=gallery.assets.find(asset=>asset.questionId===row.id&&asset.choice===side);
+   assert.ok(asset,`No inventory entry for ${row.id} ${side}`);
+   assert.equal(choice.asset,asset.localAsset);
+   assert.equal(choice.work.recordUrl,asset.filePageUrl);
+   assert.equal(choice.work.creator,asset.creator);
+   assert.equal(choice.work.title,asset.title);
+   assert.equal(choice.work.date,asset.objectDate);
+   assert.equal(choice.work.accession,asset.accession);
+  }
+ }
 });
-test('RATING assets manifest discloses original provenance and unresolved photo-vs-AI limitation',()=>{
- const manifest=JSON.parse(readFileSync(new URL('../docs/rating-assets.json',import.meta.url),'utf8'));
- assert.equal(manifest.questions.length,12);assert.match(manifest.provenance,/No third-party images/);assert.deepEqual(manifest.verifiedComparisonQuestionIds,['rating-ai-photo-01','rating-art-catalog-01']);assert.equal(manifest.separateVerifiedAssetsManifest,'data/rating-verified-assets.json');
- assert.ok(manifest.questions.some(q=>q.editorialNote.includes('AI生成写真')));
+
+test('malformed catalogues cannot turn generated or misattributed images into historical work',()=>{
+ for(const edit of [
+  row=>row.choices.A.work.recordUrl='https://example.com/',
+  row=>row.choices.A.work.creator='Unknown',
+  row=>row.choices.A.provenance={kind:'generated',tool:'test',createdAt:'2026-12-03',promptNote:'test'},
+  row=>row.choices.A.asset='/rating/verified/vermeer.webp',
+  row=>row.choices.B.work=structuredClone(row.choices.A.work),
+  row=>row.choices.A.work=null,
+ ]){
+  const candidate=structuredClone(original);
+  edit(candidate);
+  assert.throws(()=>validateRatingQuestion(candidate),error=>error.code==='BAD_SETTINGS');
+ }
 });

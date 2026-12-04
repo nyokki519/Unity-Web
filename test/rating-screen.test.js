@@ -95,7 +95,20 @@ test('historical artwork zoom is independent of voting and both works remain ava
   assert.ok(viewer,phase);
   assert.deepEqual(nodes.filter(n=>n.tagName==='BUTTON'&&n.className==='rating-work-open').map(n=>n.attributes['aria-label']),['作品Aを拡大','作品Bを拡大']);
   assert.ok(!nodes.some(n=>n.tagName==='A'));
-  if(phase==='ANSWER')nodes.find(n=>n.tagName==='BUTTON'&&n.textContent==='Bを選ぶ').listeners.click();
+  if(phase==='ANSWER'){
+   const vote=nodes.find(n=>n.tagName==='BUTTON'&&n.textContent==='Bを選ぶ');
+   const images=nodes.filter(n=>n.className==='rating-work-image');
+   assert.equal(vote.disabled,true);
+   images[0].listeners.load();
+   images[1].listeners.error();
+   assert.equal(vote.disabled,true);
+   vote.listeners.click();
+   assert.equal(actions.length,0);
+   assert.equal(nodes.find(n=>n.className.includes('rating-image-retry')).hidden,false);
+   images[1].listeners.load();
+   assert.equal(vote.disabled,false);
+   vote.listeners.click();
+  }
  }
  assert.deepEqual(actions,[['event_answer',{value:{choice:'B'}}]]);
 }));

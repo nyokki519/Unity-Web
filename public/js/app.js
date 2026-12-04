@@ -1,5 +1,5 @@
 import {updateCpuNotice} from './cpu.js';
-import {eventScreen,updateEventScreen} from './events/screen.js?v=tier-board-v11';
+import {eventScreen,updateEventScreen} from './events/screen.js?v=rating-history-v1';
 import {acknowledgementMessage} from './events/status.js';
 import {$,el,button,modal,toast,title} from './dom.js';
 import {Realtime,api} from './realtime.js';
@@ -26,6 +26,7 @@ function eventPending(value,message=''){
  document.body.classList.toggle('event-pending',value);
  const status=document.querySelector('#event-send-status');if(status)status.textContent=message;
  for(const b of document.querySelectorAll('.event-screen button')){
+  if(b.matches('.rating-work-open,.rating-image-retry,.rating-gallery button'))continue;
   if(value){if(b.dataset.pendingDisabled===undefined)b.dataset.pendingDisabled=String(b.disabled);b.disabled=true;}
   else if(b.dataset.pendingDisabled!==undefined){b.disabled=b.dataset.pendingDisabled==='true';delete b.dataset.pendingDisabled;}
  }
@@ -42,7 +43,7 @@ function replace(node){$('#main').replaceChildren(node);window.scrollTo({top:0,b
 async function connect(s){closeBonus();const generation=bonusGeneration;remember(s);try{catalog=await loadCatalog();}catch{if(generation===bonusGeneration)toast('ゲーム設定を読み込めません。通信を確認して、ルームへ戻ってください。');return;}if(generation!==bonusGeneration)return;clearCpuPending();session=s;remember(s);history.replaceState(null,'',`/?room=${s.code}`);key='';state=null;replace(title('JOINING THE ROOM','会話の輪につなぎます。','参加情報を確認しています。'));transport.connect(s);}
 async function create(name,settings){const generation=bonusGeneration;try{const created=await api('/api/rooms',{name,settings});remember(created);if(generation===bonusGeneration)await connect(created);}catch(e){if(generation===bonusGeneration)toast(e.message);}}
 async function join(code,name){const generation=bonusGeneration;try{const joined=stored(code)||await api(`/api/rooms/${code}/join`,{name});remember(joined);if(generation===bonusGeneration)await connect(joined);}catch(e){if(generation===bonusGeneration)toast(e.message);}}
-function showHome(){closeBonus();clearCpuPending();transport.stop();state=null;session=null;key='';connection='home';history.replaceState(null,'','/');const last=localStorage.getItem('unity-mix:last'),saved=last?stored(last):null;replace(home({create:()=>showSetup(),join:()=>showJoin(),session:saved,resume:()=>connect(saved),bonus:showBonus}));updateConnection();}
+function showHome(){closeBonus();clearCpuPending();transport.stop();state=null;session=null;key='';connection='home';history.replaceState(null,'','/');const last=localStorage.getItem('unity-mix:last'),saved=last?stored(last):null;replace(home({create:()=>showSetup(),join:()=>showJoin(),session:saved,resume:()=>connect(saved),bonus:showBonus,ratingPractice:()=>create('あなた',{eventGame:'RATING',eventOptions:{practice:true,roundLimit:3,seconds:600}})}));updateConnection();}
 async function showSetup(){closeBonus();const generation=bonusGeneration;try{catalog=await loadCatalog();if(generation!==bonusGeneration)return;replace(setup({catalog,submit:create,back:showHome}));}catch{if(generation===bonusGeneration)toast('ルーム設定を読み込めません。通信を確認してください。');}}
 function showJoin(code=''){closeBonus();replace(joinScreen({code,submit:join,back:showHome}));}
 function leave(){confirmAction('このルームから退出しますか？','ゲーム中の未回答はパスになります。ホストが退出した場合は、接続中の参加者が引き継ぎます。',()=>{transport.send('leave');transport.stop();clearDrafts();clearSession();showHome();});}
@@ -61,4 +62,4 @@ $('#help-button').addEventListener('click',()=>{if(bonusDestroy){modal('琥珀�
 $('#privacy-button').addEventListener('click',()=>modal('回答とプライバシー',el('p','','公開前の回答は本人だけに表示されます。回答人数と、回答済みかどうかはルーム内で共有します。'),el('p','','二択・PREDICT・Quick Mixの入力は、公開時に名前と一緒に共有します。LINEの位置は匿名。RANKとAUCTIONの個人回答は本人だけ、ルームには平均を表示します。'),el('p','','YOUR MIXは本人だけに送ります。共有画像には名前や個々の回答を含めません。ルーム情報は未使用24時間、終了後1時間で削除対象になります。端末に残す参加情報は復帰用IDです。回答の下書きはこのタブのセッション内だけに保存します。'),el('p','','イベントゲームの匿名予想は正解公開時に現在の一件だけ回答者名を公開します。カフェの下書きは同チームに共有。共通点とカフェの確定案は締切後にチーム名と公開します。司会が非表示にした内容は以降の配信から除きます。'),el('p','small muted','アカウント不要・解析トラッキングなし。参加コードを知っている人は同じルームに参加できます。話したくない質問は、いつでもパスしてください。')));
 const standaloneBonus=new URL(location.href).searchParams.get('bonus')==='jackpot';if(standaloneBonus)await showBonus();
 try{catalog=await loadCatalog();if(catalog.hosting?.ephemeral){const note=el('aside','storage-note small muted','一時ルームの公開版です。サーバーの再起動時は、新しいルームを作ってください。');document.body.insertBefore(note,$('#main'));}const code=new URL(location.href).searchParams.get('room');if(standaloneBonus){}else if(code&&/^\d{4}$/.test(code)){const saved=stored(code);saved?connect(saved):showJoin(code);}else showHome();}catch{if(!standaloneBonus){replace(title('CONNECTING','サーバーにつながりませんでした。','通信を確認して、ページを再読み込みしてください。'));$('#main').append(button('再読み込み',()=>location.reload()),button('喫茶Unityで遊ぶ',showBonus,'button secondary'));}}
-if('serviceWorker'in navigator)navigator.serviceWorker.register('/sw.js?v=65',{updateViaCache:'none'}).then(registration=>registration.update()).catch(()=>{});
+if('serviceWorker'in navigator)navigator.serviceWorker.register('/sw.js?v=66',{updateViaCache:'none'}).then(registration=>registration.update()).catch(()=>{});

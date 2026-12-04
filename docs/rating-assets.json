@@ -1,134 +1,33 @@
 {
-  "title": "Unity MIX / 一流格付けチェック — Original study assets",
-  "version": 1,
-  "provenance": "All SVG assets in /public/rating/ were authored for this project with original vector shapes and text. No third-party images, trademarks, photos, or generative AI outputs are included.",
-  "rights": "Unity Web retains rights; redistribution only as part of Unity MIX. No external licence is claimed.",
-  "questions": [
+  "title": "一流格付けチェック 歴史美術編の画像利用",
+  "version": 2,
+  "sourceManifest": "data/rating-verified-assets.json",
+  "requiredFields": [
+    "objectId",
+    "filePageUrl",
+    "directUrl",
+    "license",
+    "licenseUrl",
+    "localAsset",
+    "sha256",
+    "sourceRecord",
+    "preview"
+  ],
+  "institutions": [
     {
-      "id": "rating-sense-01",
-      "assets": [
-        "/rating/r01-a.svg",
-        "/rating/r01-b.svg"
-      ],
-      "correct": "A",
-      "reason": "余白を使い、見出し・日時・行動の順に視線が流れる案。 正解は制作者が指定した観察ポイントに基づきます。",
-      "editorialNote": "画像は本プロジェクト用のオリジナルSVG観察図版。実在の専門家の仕事・作品・骨董品・料理を示す資料ではない。"
+      "name": "The Metropolitan Museum of Art",
+      "count": 34,
+      "rights": "作品ページの Public Domain 表示を確認。The Met Open Access による CC0。",
+      "policy": "https://www.metmuseum.org/policies/image-resources"
     },
     {
-      "id": "rating-sense-02",
-      "assets": [
-        "/rating/r02-a.svg",
-        "/rating/r02-b.svg"
-      ],
-      "correct": "B",
-      "reason": "同じ形のロゴでも、背景との明るさの差があると輪郭を捉えやすくなります。ここではロゴと地色のコントラストを観察基準にしています。",
-      "editorialNote": "Unity MIX用のオリジナルSVG練習図版。実在の専門家・作品・文化財・料理人の経歴や真贋を示さず、解説に記した視覚要素だけを比較する。"
-    },
-    {
-      "id": "rating-ai-image-01",
-      "assets": [
-        "/rating/r03-a.svg",
-        "/rating/r03-b.svg"
-      ],
-      "correct": "A",
-      "reason": "アクセサリーの接続部に不自然な融合がある案。 正解は制作者が指定した観察ポイントに基づきます。",
-      "editorialNote": "画像は本プロジェクト用のオリジナルSVG観察図版。実写写真・AI生成写真・実在作家/職人/シェフ/骨董品を示す資料ではない。AI画像ジャンルは本物の実写素材を権利確認した後に差し替える必要がある。 出典を確認できる写真との比較問題ではないため、検証問題プールから除外。"
-    },
-    {
-      "id": "rating-ai-image-02",
-      "assets": [
-        "/rating/r04-a.svg",
-        "/rating/r04-b.svg"
-      ],
-      "correct": "B",
-      "reason": "本番のAI/実写問題は出典を確認した画像へ差し替える前提の観察課題。現素材はオリジナルの合成イラストで、実写真ではない。 正解は制作者が指定した観察ポイントに基づきます。",
-      "editorialNote": "画像は本プロジェクト用のオリジナルSVG観察図版。実写写真・AI生成写真・実在作家/職人/シェフ/骨董品を示す資料ではない。AI画像ジャンルは本物の実写素材を権利確認した後に差し替える必要がある。 出典を確認できる写真との比較問題ではないため、検証問題プールから除外。"
-    },
-    {
-      "id": "rating-art-01",
-      "assets": [
-        "/rating/r05-a.svg",
-        "/rating/r05-b.svg"
-      ],
-      "correct": "A",
-      "reason": "光源が一貫し、主題へ視線を誘導する案。 正解は制作者が指定した観察ポイントに基づきます。",
-      "editorialNote": "画像は本プロジェクト用のオリジナルSVG観察図版。実在の専門家の仕事・作品・骨董品・料理を示す資料ではない。"
-    },
-    {
-      "id": "rating-art-02",
-      "assets": [
-        "/rating/r06-a.svg",
-        "/rating/r06-b.svg"
-      ],
-      "correct": "A",
-      "reason": "この練習図版では、大きな円と小さなアクセントの間に余白が残り、視線の重さが一方へ寄りすぎない構図を基準にしています。",
-      "editorialNote": "Unity MIX用のオリジナルSVG練習図版。実在の専門家・作品・文化財・料理人の経歴や真贋を示さず、解説に記した視覚要素だけを比較する。"
-    },
-    {
-      "id": "rating-craft-01",
-      "assets": [
-        "/rating/r07-a.svg",
-        "/rating/r07-b.svg"
-      ],
-      "correct": "A",
-      "reason": "文字の基準線と余白が揃った案。 正解は制作者が指定した観察ポイントに基づきます。",
-      "editorialNote": "画像は本プロジェクト用のオリジナルSVG観察図版。実在の専門家の仕事・作品・骨董品・料理を示す資料ではない。"
-    },
-    {
-      "id": "rating-craft-02",
-      "assets": [
-        "/rating/r08-a.svg",
-        "/rating/r08-b.svg"
-      ],
-      "correct": "B",
-      "reason": "丸・十字・三角の線幅、位置、間隔が揃った図版を基準にしています。これは制作実績の鑑定ではなく、図版内の一貫性を探す練習です。",
-      "editorialNote": "Unity MIX用のオリジナルSVG練習図版。実在の専門家・作品・文化財・料理人の経歴や真贋を示さず、解説に記した視覚要素だけを比較する。"
-    },
-    {
-      "id": "rating-antique-01",
-      "assets": [
-        "/rating/r09-a.svg",
-        "/rating/r09-b.svg"
-      ],
-      "correct": "A",
-      "reason": "縁・高台・釉薬の摩耗が使用痕として連続する案。 正解は制作者が指定した観察ポイントに基づきます。",
-      "editorialNote": "画像は本プロジェクト用のオリジナルSVG観察図版。実在の専門家の仕事・作品・骨董品・料理を示す資料ではない。"
-    },
-    {
-      "id": "rating-antique-02",
-      "assets": [
-        "/rating/r10-a.svg",
-        "/rating/r10-b.svg"
-      ],
-      "correct": "A",
-      "reason": "架空の器を使った観察練習です。文様が皿の円周に沿い、縁から一定の間隔を保つ構成を基準にしています。真贋・年代・価値を示すものではありません。",
-      "editorialNote": "Unity MIX用のオリジナルSVG練習図版。実在の専門家・作品・文化財・料理人の経歴や真贋を示さず、解説に記した視覚要素だけを比較する。"
-    },
-    {
-      "id": "rating-plating-01",
-      "assets": [
-        "/rating/r11-a.svg",
-        "/rating/r11-b.svg"
-      ],
-      "correct": "A",
-      "reason": "主役の高さ、ソース、余白のバランスが明快な案。 正解は制作者が指定した観察ポイントに基づきます。",
-      "editorialNote": "画像は本プロジェクト用のオリジナルSVG観察図版。実在の専門家の仕事・作品・骨董品・料理を示す資料ではない。"
-    },
-    {
-      "id": "rating-plating-02",
-      "assets": [
-        "/rating/r12-a.svg",
-        "/rating/r12-b.svg"
-      ],
-      "correct": "B",
-      "reason": "この図版では、主食材の輪郭と付け合わせが重ならず、皿の中で別々に認識できる配置を基準にしています。実在シェフの作品評価ではありません。",
-      "editorialNote": "Unity MIX用のオリジナルSVG練習図版。実在の専門家・作品・文化財・料理人の経歴や真贋を示さず、解説に記した視覚要素だけを比較する。"
+      "name": "Rijksmuseum, Amsterdam",
+      "count": 2,
+      "rights": "作品ページの Public domain 表示と PDM 1.0 のリンクを確認。館が配布可能として掲載した公式画像を利用。",
+      "policy": "https://data.rijksmuseum.nl/policy/information-and-data-policy/",
+      "rightsUrl": "https://creativecommons.org/publicdomain/mark/1.0/deed.en"
     }
   ],
-  "separateVerifiedAssetsManifest": "data/rating-verified-assets.json",
-  "verifiedComparisonQuestionIds": [
-    "rating-ai-photo-01",
-    "rating-art-catalog-01"
-  ],
-  "verifiedEditorialNotice": "Verified means source provenance and the stated comparison fact were checked; it does not mean authorship/value/AI-origin can be reliably judged by visual appearance alone."
+  "treatment": "所蔵館の作品画像をsRGBに変換。比較画面は長辺640px、拡大表示は長辺1680px以下のWebPを使う。両方とも所蔵館が公開した作品画面の全体を保つ。",
+  "compatibility": "旧画像ファイルは進行中の保存済みラウンド用。新しい出題は現在の史実検証済みカタログから取り、旧画像は事前キャッシュに含めない。"
 }

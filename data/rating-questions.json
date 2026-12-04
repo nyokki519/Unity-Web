@@ -1,411 +1,1172 @@
 [
   {
-    "id": "rating-sense-01",
-    "game": "RATING",
-    "category": "センス格付け",
-    "prompt": "二つのカフェ告知。初見で、情報を迷わず読めるのはどちら？",
-    "talkPrompt": "どの部分を見てそう判断した？正解の理由と、自分が注目したポイントを比べてみよう。",
-    "choices": {
-      "A": {
-        "label": "余白と階層のあるカフェ告知",
-        "asset": "/rating/r01-a.svg",
-        "alt": "センス格付けの比較用オリジナル図版 A"
-      },
-      "B": {
-        "label": "情報を詰め込んだ告知",
-        "asset": "/rating/r01-b.svg",
-        "alt": "センス格付けの比較用オリジナル図版 B"
-      }
-    },
-    "correct": "A",
-    "explanation": "余白を使い、見出し・日時・行動の順に視線が流れる案。 正解は制作者が指定した観察ポイントに基づきます。",
-    "source": {
-      "kind": "original-created",
-      "creator": "Unity Web",
-      "assetLicense": "Unity Web original artwork; redistribution only as part of Unity MIX; third-party assets none",
-      "editorialNote": "画像は本プロジェクト用のオリジナルSVG観察図版。実在の専門家の仕事・作品・骨董品・料理を示す資料ではない。"
-    }
-  },
-  {
-    "id": "rating-sense-02",
-    "game": "RATING",
-    "category": "センス格付け",
-    "prompt": "二つのテイクアウトカップ。遠目でもロゴの形が背景に埋もれにくいのはどちら？",
-    "talkPrompt": "色の好みではなく、カップとロゴの明るさの差に注目。手元から少し離して見たときの印象も比べよう。",
-    "choices": {
-      "A": {
-        "label": "背景になじむ配色",
-        "asset": "/rating/r02-a.svg",
-        "alt": "深緑のカップに、やや近い明るさの丸いロゴ"
-      },
-      "B": {
-        "label": "輪郭が見分けやすい配色",
-        "asset": "/rating/r02-b.svg",
-        "alt": "深緑のカップに、明るい金色の丸いロゴ"
-      }
-    },
-    "correct": "B",
-    "explanation": "同じ形のロゴでも、背景との明るさの差があると輪郭を捉えやすくなります。ここではロゴと地色のコントラストを観察基準にしています。",
-    "source": {
-      "kind": "original-created",
-      "creator": "Unity Web",
-      "assetLicense": "Unity Web original artwork; redistribution only as part of Unity MIX; third-party assets none",
-      "editorialNote": "Unity MIX用のオリジナルSVG練習図版。実在の専門家・作品・文化財・料理人の経歴や真贋を示さず、解説に記した視覚要素だけを比較する。"
-    }
-  },
-  {
-    "id": "rating-ai-image-01",
-    "game": "RATING",
-    "category": "AI画像格付け",
-    "prompt": "二つの窓辺の情景。細部のつながりに破綻が少ないのはどちら？",
-    "talkPrompt": "どの部分を見てそう判断した？正解の理由と、自分が注目したポイントを比べてみよう。",
-    "choices": {
-      "A": {
-        "label": "手指とアクセサリーの整合性",
-        "asset": "/rating/r03-a.svg",
-        "alt": "AI画像格付けの比較用オリジナル図版 A"
-      },
-      "B": {
-        "label": "窓辺のカップ写真風イラスト",
-        "asset": "/rating/r03-b.svg",
-        "alt": "AI画像格付けの比較用オリジナル図版 B"
-      }
-    },
-    "correct": "A",
-    "explanation": "アクセサリーの接続部に不自然な融合がある案。 正解は制作者が指定した観察ポイントに基づきます。",
-    "source": {
-      "kind": "original-created",
-      "creator": "Unity Web",
-      "assetLicense": "Unity Web original artwork; redistribution only as part of Unity MIX; third-party assets none",
-      "editorialNote": "画像は本プロジェクト用のオリジナルSVG観察図版。実写写真・AI生成写真・実在作家/職人/シェフ/骨董品を示す資料ではない。AI画像ジャンルは本物の実写素材を権利確認した後に差し替える必要がある。 出典を確認できる写真との比較問題ではないため、検証問題プールから除外。"
-    },
-    "enabled": false
-  },
-  {
-    "id": "rating-ai-image-02",
-    "game": "RATING",
-    "category": "AI画像格付け",
-    "prompt": "二つの窓辺の情景。細部のつながりに破綻が少ないのはどちら？",
-    "talkPrompt": "どの部分を見てそう判断した？正解の理由と、自分が注目したポイントを比べてみよう。",
-    "choices": {
-      "A": {
-        "label": "窓辺のカップ写真風イラスト",
-        "asset": "/rating/r04-a.svg",
-        "alt": "AI画像格付けの比較用オリジナル図版 A"
-      },
-      "B": {
-        "label": "手指とアクセサリーの整合性",
-        "asset": "/rating/r04-b.svg",
-        "alt": "AI画像格付けの比較用オリジナル図版 B"
-      }
-    },
-    "correct": "B",
-    "explanation": "本番のAI/実写問題は出典を確認した画像へ差し替える前提の観察課題。現素材はオリジナルの合成イラストで、実写真ではない。 正解は制作者が指定した観察ポイントに基づきます。",
-    "source": {
-      "kind": "original-created",
-      "creator": "Unity Web",
-      "assetLicense": "Unity Web original artwork; redistribution only as part of Unity MIX; third-party assets none",
-      "editorialNote": "画像は本プロジェクト用のオリジナルSVG観察図版。実写写真・AI生成写真・実在作家/職人/シェフ/骨董品を示す資料ではない。AI画像ジャンルは本物の実写素材を権利確認した後に差し替える必要がある。 出典を確認できる写真との比較問題ではないため、検証問題プールから除外。"
-    },
-    "enabled": false
-  },
-  {
-    "id": "rating-art-01",
-    "game": "RATING",
-    "category": "芸術格付け",
-    "prompt": "二つの静物構図。光と視線の設計がより一貫しているのはどちら？",
-    "talkPrompt": "どの部分を見てそう判断した？正解の理由と、自分が注目したポイントを比べてみよう。",
-    "choices": {
-      "A": {
-        "label": "光と構図を丁寧に設計した静物画",
-        "asset": "/rating/r05-a.svg",
-        "alt": "芸術格付けの比較用オリジナル図版 A"
-      },
-      "B": {
-        "label": "装飾を重ねた静物画",
-        "asset": "/rating/r05-b.svg",
-        "alt": "芸術格付けの比較用オリジナル図版 B"
-      }
-    },
-    "correct": "A",
-    "explanation": "光源が一貫し、主題へ視線を誘導する案。 正解は制作者が指定した観察ポイントに基づきます。",
-    "source": {
-      "kind": "original-created",
-      "creator": "Unity Web",
-      "assetLicense": "Unity Web original artwork; redistribution only as part of Unity MIX; third-party assets none",
-      "editorialNote": "画像は本プロジェクト用のオリジナルSVG観察図版。実在の専門家の仕事・作品・骨董品・料理を示す資料ではない。"
-    }
-  },
-  {
-    "id": "rating-art-02",
-    "game": "RATING",
-    "category": "芸術格付け",
-    "prompt": "二つの抽象画。大きな形と余白の重さが釣り合って見えるのはどちら？",
-    "talkPrompt": "色の好みではなく、左右の形の大きさと余白の受け止め方を比べよう。どこに視線が止まったかも話してみて。",
-    "choices": {
-      "A": {
-        "label": "主役と余白を受け止める配置",
-        "asset": "/rating/r06-a.svg",
-        "alt": "濃紺地に大中の円とゆるやかな曲線を配置した抽象構図"
-      },
-      "B": {
-        "label": "大きな形へ重心が寄る配置",
-        "asset": "/rating/r06-b.svg",
-        "alt": "濃紺地に大きな円と細い曲線を寄せた抽象構図"
-      }
-    },
-    "correct": "A",
-    "explanation": "この練習図版では、大きな円と小さなアクセントの間に余白が残り、視線の重さが一方へ寄りすぎない構図を基準にしています。",
-    "source": {
-      "kind": "original-created",
-      "creator": "Unity Web",
-      "assetLicense": "Unity Web original artwork; redistribution only as part of Unity MIX; third-party assets none",
-      "editorialNote": "Unity MIX用のオリジナルSVG練習図版。実在の専門家・作品・文化財・料理人の経歴や真贋を示さず、解説に記した視覚要素だけを比較する。"
-    }
-  },
-  {
-    "id": "rating-craft-01",
-    "game": "RATING",
-    "category": "プロの仕事",
-    "prompt": "二つのイベントポスター。整列と文字組みがより丁寧なのはどちら？",
-    "talkPrompt": "どの部分を見てそう判断した？正解の理由と、自分が注目したポイントを比べてみよう。",
-    "choices": {
-      "A": {
-        "label": "丁寧な文字組みのイベントポスター",
-        "asset": "/rating/r07-a.svg",
-        "alt": "プロの仕事の比較用オリジナル図版 A"
-      },
-      "B": {
-        "label": "文字間と整列が不揃いなポスター",
-        "asset": "/rating/r07-b.svg",
-        "alt": "プロの仕事の比較用オリジナル図版 B"
-      }
-    },
-    "correct": "A",
-    "explanation": "文字の基準線と余白が揃った案。 正解は制作者が指定した観察ポイントに基づきます。",
-    "source": {
-      "kind": "original-created",
-      "creator": "Unity Web",
-      "assetLicense": "Unity Web original artwork; redistribution only as part of Unity MIX; third-party assets none",
-      "editorialNote": "画像は本プロジェクト用のオリジナルSVG観察図版。実在の専門家の仕事・作品・骨董品・料理を示す資料ではない。"
-    }
-  },
-  {
-    "id": "rating-craft-02",
-    "game": "RATING",
-    "category": "プロの仕事",
-    "prompt": "三つの案内アイコン。線の太さや間隔が同じセットとして揃っているのはどちら？",
-    "talkPrompt": "一つのアイコンの好みより、丸・十字・三角の線幅と並びの一貫性に注目して比べよう。",
-    "choices": {
-      "A": {
-        "label": "右側だけ線が細い案内アイコン群",
-        "asset": "/rating/r08-a.svg",
-        "alt": "右側の案内記号だけ線が細い図版"
-      },
-      "B": {
-        "label": "線幅が揃った案内アイコン群",
-        "asset": "/rating/r08-b.svg",
-        "alt": "三つの案内記号が同じ線幅と位置に並んだ図版"
-      }
-    },
-    "correct": "B",
-    "explanation": "丸・十字・三角の線幅、位置、間隔が揃った図版を基準にしています。これは制作実績の鑑定ではなく、図版内の一貫性を探す練習です。",
-    "source": {
-      "kind": "original-created",
-      "creator": "Unity Web",
-      "assetLicense": "Unity Web original artwork; redistribution only as part of Unity MIX; third-party assets none",
-      "editorialNote": "Unity MIX用のオリジナルSVG練習図版。実在の専門家・作品・文化財・料理人の経歴や真贋を示さず、解説に記した視覚要素だけを比較する。"
-    }
-  },
-  {
-    "id": "rating-antique-01",
-    "game": "RATING",
-    "category": "骨董品鑑定",
-    "prompt": "二つの架空の器。使い込まれた質感に説得力があるのはどちら？",
-    "talkPrompt": "どの部分を見てそう判断した？正解の理由と、自分が注目したポイントを比べてみよう。",
-    "choices": {
-      "A": {
-        "label": "縁の摩耗が自然につながる器",
-        "asset": "/rating/r09-a.svg",
-        "alt": "骨董品鑑定の比較用オリジナル図版 A"
-      },
-      "B": {
-        "label": "模様だけ古く見せた器",
-        "asset": "/rating/r09-b.svg",
-        "alt": "骨董品鑑定の比較用オリジナル図版 B"
-      }
-    },
-    "correct": "A",
-    "explanation": "縁・高台・釉薬の摩耗が使用痕として連続する案。 正解は制作者が指定した観察ポイントに基づきます。",
-    "source": {
-      "kind": "original-created",
-      "creator": "Unity Web",
-      "assetLicense": "Unity Web original artwork; redistribution only as part of Unity MIX; third-party assets none",
-      "editorialNote": "画像は本プロジェクト用のオリジナルSVG観察図版。実在の専門家の仕事・作品・骨董品・料理を示す資料ではない。"
-    }
-  },
-  {
-    "id": "rating-antique-02",
-    "game": "RATING",
-    "category": "骨董品鑑定",
-    "prompt": "二つの架空の染付皿。器の縁に沿って文様が収まり、余白が保たれているのはどちら？",
-    "talkPrompt": "年代や本物らしさではなく、皿の円い縁と文様の距離が自然に保たれているかを見よう。",
-    "choices": {
-      "A": {
-        "label": "縁から間隔を保つ文様",
-        "asset": "/rating/r10-a.svg",
-        "alt": "青い縁取りの白い皿に、縁から距離を置いた染付風の模様"
-      },
-      "B": {
-        "label": "縁に近づきすぎた文様",
-        "asset": "/rating/r10-b.svg",
-        "alt": "青い縁取りの白い皿に、縁へ近づいた模様"
-      }
-    },
-    "correct": "A",
-    "explanation": "架空の器を使った観察練習です。文様が皿の円周に沿い、縁から一定の間隔を保つ構成を基準にしています。真贋・年代・価値を示すものではありません。",
-    "source": {
-      "kind": "original-created",
-      "creator": "Unity Web",
-      "assetLicense": "Unity Web original artwork; redistribution only as part of Unity MIX; third-party assets none",
-      "editorialNote": "Unity MIX用のオリジナルSVG練習図版。実在の専門家・作品・文化財・料理人の経歴や真贋を示さず、解説に記した視覚要素だけを比較する。"
-    }
-  },
-  {
-    "id": "rating-plating-01",
-    "game": "RATING",
-    "category": "盛り付け格付け",
-    "prompt": "二つの一皿。主役が引き立ち、余白が活きているのはどちら？",
-    "talkPrompt": "どの部分を見てそう判断した？正解の理由と、自分が注目したポイントを比べてみよう。",
-    "choices": {
-      "A": {
-        "label": "高さと余白を活かした一皿",
-        "asset": "/rating/r11-a.svg",
-        "alt": "盛り付け格付けの比較用オリジナル図版 A"
-      },
-      "B": {
-        "label": "食材を均等に並べた一皿",
-        "asset": "/rating/r11-b.svg",
-        "alt": "盛り付け格付けの比較用オリジナル図版 B"
-      }
-    },
-    "correct": "A",
-    "explanation": "主役の高さ、ソース、余白のバランスが明快な案。 正解は制作者が指定した観察ポイントに基づきます。",
-    "source": {
-      "kind": "original-created",
-      "creator": "Unity Web",
-      "assetLicense": "Unity Web original artwork; redistribution only as part of Unity MIX; third-party assets none",
-      "editorialNote": "画像は本プロジェクト用のオリジナルSVG観察図版。実在の専門家の仕事・作品・骨董品・料理を示す資料ではない。"
-    }
-  },
-  {
-    "id": "rating-plating-02",
-    "game": "RATING",
-    "category": "盛り付け格付け",
-    "prompt": "同じ前菜を盛り付けた二皿。二つの食材が見分けやすく、互いを隠していないのはどちら？",
-    "talkPrompt": "色の好みではなく、主食材と付け合わせが皿の中で重なりすぎていないかを比べよう。",
-    "choices": {
-      "A": {
-        "label": "食材が近づき輪郭が重なる配置",
-        "asset": "/rating/r12-a.svg",
-        "alt": "白い皿に赤茶のソースが食材に重なる前菜"
-      },
-      "B": {
-        "label": "食材の輪郭が分かれる配置",
-        "asset": "/rating/r12-b.svg",
-        "alt": "白い皿に赤茶と緑の食材を分けて盛った前菜"
-      }
-    },
-    "correct": "B",
-    "explanation": "この図版では、主食材の輪郭と付け合わせが重ならず、皿の中で別々に認識できる配置を基準にしています。実在シェフの作品評価ではありません。",
-    "source": {
-      "kind": "original-created",
-      "creator": "Unity Web",
-      "assetLicense": "Unity Web original artwork; redistribution only as part of Unity MIX; third-party assets none",
-      "editorialNote": "Unity MIX用のオリジナルSVG練習図版。実在の専門家・作品・文化財・料理人の経歴や真贋を示さず、解説に記した視覚要素だけを比較する。"
-    }
-  },
-  {
-    "id": "rating-ai-photo-01",
-    "game": "RATING",
-    "category": "AI画像格付け",
-    "prompt": "どちらが出典を確認できる実写のカフェラテ写真？",
-    "talkPrompt": "泡の形や光だけで決めず、写真と生成画像の違いをどう見たか話そう。",
-    "difficulty": "気軽",
-    "enabled": true,
-    "choices": {
-      "A": {
-        "label": "Wikimedia Commons掲載の実写写真",
-        "asset": "/rating/verified/real-coffee.jpg",
-        "alt": "黒いテーブルの上に置かれたデカフェラテ。泡にハート模様がある。",
-        "provenance": {
-          "kind": "licensed",
-          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Decaf_latte_-_Trading_Post_Coffee_Roasters_2025-03-09.jpg",
-          "creator": "Andy Li",
-          "license": "CC0",
-          "attribution": "Decaf latte - Trading Post Coffee Roasters 2025-03-09.jpg — Andy Li; CC0; via Wikimedia Commons"
-        }
-      },
-      "B": {
-        "label": "本ゲーム用に生成した画像",
-        "asset": "/rating/verified/ai-latte-generated.webp",
-        "alt": "木のテーブルに置かれたラテアート入りのカフェラテ。",
-        "provenance": {
-          "kind": "generated",
-          "tool": "OpenAI image generation",
-          "createdAt": "2026-11-09",
-          "promptNote": "木のテーブルに置いたラテアートのあるカフェラテ。特定作家やブランドを模倣しない。"
-        }
-      }
-    },
-    "correct": "A",
-    "explanation": "Aは撮影者Andy LiがWikimedia Commonsへ掲載し、CC0と表示された写真です。Bはこの問題用に画像生成ツールで新規作成した画像です。出自が記録された素材同士を比較する問題で、見た目だけで生成物を確実に判定できるという意味ではありません。",
-    "source": {
-      "kind": "verified-comparison",
-      "assetLicense": "A: CC0 (Wikimedia Commons); B: 本プロジェクト用に生成した画像（生成物の権利・利用条件は提供ツールの条件に従う）",
-      "editorialNote": "Aの出典・作者・ライセンスはCommonsファイルページで確認。Bの生成記録は本プロジェクト管理台帳。"
-    }
-  },
-  {
     "id": "rating-art-catalog-01",
     "game": "RATING",
-    "category": "芸術格付け",
+    "kind": "historical-art",
+    "category": "オランダ絵画",
     "prompt": "二つの17世紀オランダ絵画。メトロポリタン美術館の作品記録で作者がJohannes Vermeerと記されているのはどちら？",
-    "talkPrompt": "作者名を知っていた？それとも色・光・構図から想像した？作者の記録と自分の見方の違いを話してみよう。",
-    "difficulty": "ひと工夫",
-    "enabled": true,
+    "talkPrompt": "二人の画家は、水差しを持つ人物の周りにどんなものを置いたでしょう。絵の中にいる人と物に目を向けて、二作品をもう一度見比べてみましょう。",
     "choices": {
       "A": {
-        "label": "17世紀オランダの室内画",
-        "asset": "/rating/verified/rating-art-de-hooch.jpg",
-        "alt": "室内で女性が水差しを持ち、男性がベッドのそばにいる絵画",
+        "label": "Woman with a Water Pitcher, and a Man by a Bed",
+        "asset": "/rating/verified/417480d3d7a9be40d5b7.webp",
+        "preview": "/rating/verified/d848265c742adbb6aa64.webp",
+        "alt": "女性が水差しを手に持ち、寝台のそばに男性がいる室内画",
+        "work": {
+          "title": "Woman with a Water Pitcher, and a Man by a Bed",
+          "creator": "Pieter de Hooch",
+          "date": "ca. 1667–70",
+          "institution": "The Metropolitan Museum of Art",
+          "accession": "32.100.15",
+          "recordUrl": "https://www.metmuseum.org/art/collection/search/436676",
+          "displayTitle": "水差しを持つ女性と寝台のそばの男性",
+          "displayCreator": "ピーテル・デ・ホーホ"
+        },
         "provenance": {
           "kind": "licensed",
           "sourceUrl": "https://www.metmuseum.org/art/collection/search/436676",
           "creator": "Pieter de Hooch",
           "license": "CC0 (The Met Open Access)",
-          "attribution": "Woman with a Water Pitcher, and a Man by a Bed — Pieter de Hooch, ca. 1667–70; The Metropolitan Museum of Art Open Access, CC0; accession 32.100.15"
+          "attribution": "Woman with a Water Pitcher, and a Man by a Bed — Pieter de Hooch, ca. 1667–70; The Metropolitan Museum of Art, 32.100.15; CC0 (The Met Open Access)"
         }
       },
       "B": {
-        "label": "17世紀オランダの室内画",
-        "asset": "/rating/verified/rating-art-vermeer.jpg",
-        "alt": "窓辺の若い女性が水差しに手を伸ばす絵画",
+        "label": "Young Woman with a Water Pitcher",
+        "asset": "/rating/verified/ac6dd54551551328f971.webp",
+        "preview": "/rating/verified/7ddf649deedad05d4d60.webp",
+        "alt": "窓辺の女性が片手を窓に、もう片方の手を水差しに添える室内画",
+        "work": {
+          "title": "Young Woman with a Water Pitcher",
+          "creator": "Johannes Vermeer",
+          "date": "ca. 1662",
+          "institution": "The Metropolitan Museum of Art",
+          "accession": "89.15.21",
+          "recordUrl": "https://www.metmuseum.org/art/collection/search/437881",
+          "displayTitle": "水差しを持つ若い女性",
+          "displayCreator": "ヨハネス・フェルメール"
+        },
         "provenance": {
           "kind": "licensed",
           "sourceUrl": "https://www.metmuseum.org/art/collection/search/437881",
           "creator": "Johannes Vermeer",
           "license": "CC0 (The Met Open Access)",
-          "attribution": "Young Woman with a Water Pitcher — Johannes Vermeer, ca. 1662; The Metropolitan Museum of Art Open Access, CC0; accession 89.15.21"
+          "attribution": "Young Woman with a Water Pitcher — Johannes Vermeer, ca. 1662; The Metropolitan Museum of Art, 89.15.21; CC0 (The Met Open Access)"
         }
       }
     },
     "correct": "B",
-    "explanation": "Bの作品記録は作者をJohannes Vermeer（ca. 1662）と記載しています。AはPieter de Hooch（ca. 1667–70）。どちらもMetのコレクションに所蔵され、同館のOpen Access対象画像です。見た目だけで作者を断定できるという問題ではなく、出典を確認できる絵画を比べる問題です。",
+    "explanation": "どちらにも、水差しを持つ女性が描かれています。フェルメールは窓辺の一人の女性を描き、デ・ホーホはベッドのそばにもう一人の人物を置きました。同じ身近な道具が、静かな一人の場面と、人物同士のやり取りを想像させる場面につながっています。デ・ホーホの絵は1841年以前に切り詰められ、もとは右の寝台にもう一人の女性が描かれていました。",
+    "difficulty": "ひと工夫",
+    "enabled": true,
     "source": {
       "kind": "verified-comparison",
-      "assetLicense": "A・BともThe Metropolitan Museum of Art Open Access対象のパブリックドメイン作品画像（CC0）。",
-      "editorialNote": "一次資料: Met Collection APIのobject records（436676 / 437881）。作者名・制作年代・isPublicDomain=trueを2026-11-10確認。Met公式Open Access方針は画像をCC0で無償・無制限利用可能と説明。作品作者の比較のみを問う。"
+      "assetLicense": "CC0 (The Met Open Access)",
+      "editorialNote": "所蔵館の公式作品記録（436676 / 437881）。ほぼ同時代に描かれたオランダの室内画。両方に水差しを持つ女性が登場する。"
+    }
+  },
+  {
+    "id": "rating-art-catalog-02",
+    "game": "RATING",
+    "kind": "historical-art",
+    "category": "オランダ絵画",
+    "prompt": "どちらもデルフトの旧教会を描いた17世紀の絵画。メトロポリタン美術館が、説教壇や内陣の入口の赤れんがを実物により近く描いたと解説するのはどちら？",
+    "talkPrompt": "手前の太い柱の脇に注目。説教壇は、会衆に向かって話すための高い台です。",
+    "choices": {
+      "A": {
+        "label": "Interior of the Oude Kerk, Delft",
+        "asset": "/rating/verified/1bec54226565ba33ce11.webp",
+        "preview": "/rating/verified/f6d75f8764e84a1560ad.webp",
+        "alt": "青緑がかった柱と高いアーチが並ぶデルフト旧教会の室内",
+        "work": {
+          "title": "Interior of the Oude Kerk, Delft",
+          "creator": "Hendrick van Vliet",
+          "date": "1660",
+          "institution": "The Metropolitan Museum of Art",
+          "accession": "1976.23.2",
+          "recordUrl": "https://www.metmuseum.org/art/collection/search/437915",
+          "displayTitle": "デルフト旧教会の内部",
+          "displayCreator": "ヘンドリック・ファン・フリート"
+        },
+        "provenance": {
+          "kind": "licensed",
+          "sourceUrl": "https://www.metmuseum.org/art/collection/search/437915",
+          "creator": "Hendrick van Vliet",
+          "license": "CC0 (The Met Open Access)",
+          "attribution": "Interior of the Oude Kerk, Delft — Hendrick van Vliet, 1660; The Metropolitan Museum of Art, 1976.23.2; CC0 (The Met Open Access)"
+        }
+      },
+      "B": {
+        "label": "Interior of the Oude Kerk, Delft",
+        "asset": "/rating/verified/cf5950bccc61d1e0cbda.webp",
+        "preview": "/rating/verified/bc8d2438d716c3e33011.webp",
+        "alt": "白い柱に紋章が飾られ、手前に二人が座るデルフト旧教会の室内",
+        "work": {
+          "title": "Interior of the Oude Kerk, Delft",
+          "creator": "Emanuel de Witte",
+          "date": "probably 1650",
+          "institution": "The Metropolitan Museum of Art",
+          "accession": "2001.403",
+          "recordUrl": "https://www.metmuseum.org/art/collection/search/438490",
+          "displayTitle": "デルフト旧教会の内部",
+          "displayCreator": "エマヌエル・デ・ウィッテ"
+        },
+        "provenance": {
+          "kind": "licensed",
+          "sourceUrl": "https://www.metmuseum.org/art/collection/search/438490",
+          "creator": "Emanuel de Witte",
+          "license": "CC0 (The Met Open Access)",
+          "attribution": "Interior of the Oude Kerk, Delft — Emanuel de Witte, probably 1650; The Metropolitan Museum of Art, 2001.403; CC0 (The Met Open Access)"
+        }
+      }
+    },
+    "correct": "A",
+    "explanation": "Aのヘンドリック・ファン・フリートは、柱の右奥に説教壇を置き、内陣へ続くアーチの赤れんがも描きました。Bのエマヌエル・デ・ウィッテは実際にあった大きな説教壇を省き、白い柱の列を見せています。",
+    "difficulty": "じっくり",
+    "enabled": true,
+    "source": {
+      "kind": "verified-comparison",
+      "assetLicense": "CC0 (The Met Open Access)",
+      "editorialNote": "所蔵館の公式作品記録（437915 / 438490）。同じ実在の教会を描いた別作品で、所蔵館の英語タイトル、年代、縦長の画面、白い円柱と石造アーチが共通する。"
+    }
+  },
+  {
+    "id": "rating-art-catalog-03",
+    "game": "RATING",
+    "kind": "historical-art",
+    "category": "オランダ絵画",
+    "prompt": "酒器を手にした二人。アムステルダム国立美術館の記録で、かつてフランス・ハルスの作とされ、星を添えた署名からユディト・レイステルの作と分かったのはどちら？",
+    "talkPrompt": "ふたの付いた酒器に注目。レイステルの星を添えた署名は、その上にあります。",
+    "choices": {
+      "A": {
+        "label": "The Merry Drinker",
+        "asset": "/rating/verified/7868045f7c8720dde6b2.webp",
+        "preview": "/rating/verified/4751b153088be80017b0.webp",
+        "alt": "大きな黒い帽子をかぶり、片手を広げる笑顔の男性",
+        "work": {
+          "title": "The Merry Drinker",
+          "creator": "Frans Hals",
+          "date": "c. 1628 – c. 1630",
+          "institution": "Rijksmuseum, Amsterdam",
+          "accession": "SK-A-135",
+          "recordUrl": "https://www.rijksmuseum.nl/en/collection/object/The-Merry-Drinker--884b50ad9157e0b12a90e4a5e8acf336",
+          "displayTitle": "陽気な酒飲み",
+          "displayCreator": "フランス・ハルス"
+        },
+        "provenance": {
+          "kind": "licensed",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/object/The-Merry-Drinker--884b50ad9157e0b12a90e4a5e8acf336",
+          "creator": "Frans Hals",
+          "license": "Public Domain Mark 1.0 (Rijksmuseum)",
+          "attribution": "The Merry Drinker — Frans Hals, c. 1628 – c. 1630; Rijksmuseum, Amsterdam, SK-A-135; Public Domain Mark 1.0 (Rijksmuseum)"
+        }
+      },
+      "B": {
+        "label": "The Jolly Drinker",
+        "asset": "/rating/verified/bb69155e793acce6458b.webp",
+        "preview": "/rating/verified/1a0930bbd2a0a75b6c0d.webp",
+        "alt": "赤い羽根を付けた帽子をかぶり、笑顔でこちらを向く男性",
+        "work": {
+          "title": "The Jolly Drinker",
+          "creator": "Judith Leyster",
+          "date": "1629",
+          "institution": "Rijksmuseum, Amsterdam",
+          "accession": "SK-A-1685",
+          "recordUrl": "https://www.rijksmuseum.nl/en/collection/object/The-Jolly-Drinker--6857f6c4108e6c76957270776cddd621",
+          "displayTitle": "陽気な酒飲み",
+          "displayCreator": "ユディト・レイステル"
+        },
+        "provenance": {
+          "kind": "licensed",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/object/The-Jolly-Drinker--6857f6c4108e6c76957270776cddd621",
+          "creator": "Judith Leyster",
+          "license": "Public Domain Mark 1.0 (Rijksmuseum)",
+          "attribution": "The Jolly Drinker — Judith Leyster, 1629; Rijksmuseum, Amsterdam, SK-A-1685; Public Domain Mark 1.0 (Rijksmuseum)"
+        }
+      }
+    },
+    "correct": "B",
+    "explanation": "Bが、ユディト・レイステルの1629年作《陽気な酒飲み》。酒器の上に、JLの文字を組み合わせて星を添えた署名があります。Aもほぼ同じ時期に描かれた作品で、フランス・ハルスは飲み手がグラスを上げる直前の身ぶりを描いています。",
+    "difficulty": "じっくり",
+    "enabled": true,
+    "source": {
+      "kind": "verified-comparison",
+      "assetLicense": "Public Domain Mark 1.0 (Rijksmuseum)",
+      "editorialNote": "所蔵館の公式作品記録（200109347 / 20014007）。どちらもハールレムで活動した画家による、帽子をかぶり酒器を手にした男性の半身像。両作の年代は重なり、英題も酷似する。Rijksmuseumの公式記録はBの過去の帰属と右上のモノグラムを明記。A/Bの酒器と表情の違いは縮小画像でも確認できる。"
+    }
+  },
+  {
+    "id": "rating-art-catalog-04",
+    "game": "RATING",
+    "kind": "historical-art",
+    "category": "オランダ絵画",
+    "prompt": "わだちのある道を描いた17世紀オランダの風景画。メトロポリタン美術館の作品記録で、ヤーコプ・ファン・ロイスダールの作とされているのはどちら？",
+    "talkPrompt": "道に沿って目を進め、奥行きを木立と地平線がどう区切るか見比べてみましょう。",
+    "choices": {
+      "A": {
+        "label": "Wheat Fields",
+        "asset": "/rating/verified/73b7f3538d1ee4087571.webp",
+        "preview": "/rating/verified/d3a96faf949cd3772898.webp",
+        "alt": "大きな雲の下、土道を歩く人々を描いた風景",
+        "work": {
+          "title": "Wheat Fields",
+          "creator": "Jacob van Ruisdael",
+          "date": "ca. 1670",
+          "institution": "The Metropolitan Museum of Art",
+          "accession": "14.40.623",
+          "recordUrl": "https://www.metmuseum.org/art/collection/search/437549",
+          "displayTitle": "麦畑",
+          "displayCreator": "ヤーコプ・ファン・ロイスダール"
+        },
+        "provenance": {
+          "kind": "licensed",
+          "sourceUrl": "https://www.metmuseum.org/art/collection/search/437549",
+          "creator": "Jacob van Ruisdael",
+          "license": "CC0 (The Met Open Access)",
+          "attribution": "Wheat Fields — Jacob van Ruisdael, ca. 1670; The Metropolitan Museum of Art, 14.40.623; CC0 (The Met Open Access)"
+        }
+      },
+      "B": {
+        "label": "Woodland Road",
+        "asset": "/rating/verified/e5facb009b2e0180a7bd.webp",
+        "preview": "/rating/verified/877ef7ef2c0c32ed7a59.webp",
+        "alt": "厚い雲の下、わだちのある土道に小さな人影が見える風景",
+        "work": {
+          "title": "Woodland Road",
+          "creator": "Meyndert Hobbema",
+          "date": "ca. 1670",
+          "institution": "The Metropolitan Museum of Art",
+          "accession": "50.145.22",
+          "recordUrl": "https://www.metmuseum.org/art/collection/search/436653",
+          "displayTitle": "森の小道",
+          "displayCreator": "メインデルト・ホッベマ"
+        },
+        "provenance": {
+          "kind": "licensed",
+          "sourceUrl": "https://www.metmuseum.org/art/collection/search/436653",
+          "creator": "Meyndert Hobbema",
+          "license": "CC0 (The Met Open Access)",
+          "attribution": "Woodland Road — Meyndert Hobbema, ca. 1670; The Metropolitan Museum of Art, 50.145.22; CC0 (The Met Open Access)"
+        }
+      }
+    },
+    "correct": "A",
+    "explanation": "Aのヤーコプ・ファン・ロイスダールは、畑を抜ける道と、左端にのぞく海と船で遠近をつけています。Bのメインデルト・ホッベマは、道の左に湿地、右に農家の庭を置き、まとまった木立で奥を区切っています。",
+    "difficulty": "ひと工夫",
+    "enabled": true,
+    "source": {
+      "kind": "verified-comparison",
+      "assetLicense": "CC0 (The Met Open Access)",
+      "editorialNote": "所蔵館の公式作品記録（437549 / 436653）。制作年は両作品とも1670年頃。いずれも曇り空とわだちのある道で奥行きをつくる同時代の風景画。"
+    }
+  },
+  {
+    "id": "rating-art-catalog-05",
+    "game": "RATING",
+    "kind": "historical-art",
+    "category": "オランダ絵画",
+    "prompt": "二つの室内画は、いずれもニコラース・マースの作です。メトロポリタン美術館の作品記録で《The Lacemaker（レースを作る女性）》と題されているのはどちら？",
+    "talkPrompt": "二人の女性は手元で何をしているでしょう。使っている道具や、画家が繰り返し置いた赤も見比べてみましょう。",
+    "choices": {
+      "A": {
+        "label": "Young Woman Peeling Apples",
+        "asset": "/rating/verified/582d59776f90843d52fd.webp",
+        "preview": "/rating/verified/b53941fd94c1cfd42811.webp",
+        "alt": "椅子に腰掛け、膝の上で手を動かす赤い上着の女性",
+        "work": {
+          "title": "Young Woman Peeling Apples",
+          "creator": "Nicolaes Maes",
+          "date": "ca. 1655",
+          "institution": "The Metropolitan Museum of Art",
+          "accession": "14.40.612",
+          "recordUrl": "https://www.metmuseum.org/art/collection/search/436934",
+          "displayTitle": "リンゴの皮をむく若い女",
+          "displayCreator": "ニコラース・マース"
+        },
+        "provenance": {
+          "kind": "licensed",
+          "sourceUrl": "https://www.metmuseum.org/art/collection/search/436934",
+          "creator": "Nicolaes Maes",
+          "license": "CC0 (The Met Open Access)",
+          "attribution": "Young Woman Peeling Apples — Nicolaes Maes, ca. 1655; The Metropolitan Museum of Art, 14.40.612; CC0 (The Met Open Access)"
+        }
+      },
+      "B": {
+        "label": "The Lacemaker",
+        "asset": "/rating/verified/1d15d519fe542eaffbf8.webp",
+        "preview": "/rating/verified/ab7e33cda20fe9bffbb0.webp",
+        "alt": "室内で腰掛け、手もとの細かな仕事に目を向ける赤い上着の女性",
+        "work": {
+          "title": "The Lacemaker",
+          "creator": "Nicolaes Maes",
+          "date": "ca. 1656",
+          "institution": "The Metropolitan Museum of Art",
+          "accession": "32.100.5",
+          "recordUrl": "https://www.metmuseum.org/art/collection/search/436932",
+          "displayTitle": "レースを作る女性",
+          "displayCreator": "ニコラース・マース"
+        },
+        "provenance": {
+          "kind": "licensed",
+          "sourceUrl": "https://www.metmuseum.org/art/collection/search/436932",
+          "creator": "Nicolaes Maes",
+          "license": "CC0 (The Met Open Access)",
+          "attribution": "The Lacemaker — Nicolaes Maes, ca. 1656; The Metropolitan Museum of Art, 32.100.5; CC0 (The Met Open Access)"
+        }
+      }
+    },
+    "correct": "B",
+    "explanation": "Bの《レースを作る女性》では、女性の上着、子どもの帽子、テーブルクロスが赤でつながっています。Aの《リンゴの皮をむく若い女》では、同じ画家ニコラース・マースが、女性の服と手もとのリンゴ、卓の敷物に赤を重ねています。",
+    "difficulty": "気軽",
+    "enabled": true,
+    "source": {
+      "kind": "verified-comparison",
+      "assetLicense": "CC0 (The Met Open Access)",
+      "editorialNote": "所蔵館の公式作品記録（436934 / 436932）。同じ画家の一年ほどしか離れていない作品で、Metは両作を近くで展示し、どちらにも赤の連続性があることを解説している。"
+    }
+  },
+  {
+    "id": "rating-art-catalog-06",
+    "game": "RATING",
+    "kind": "historical-art",
+    "category": "オランダ絵画",
+    "prompt": "中国の磁器が描かれた二つのオランダ静物画。青と白の万暦鉢からレモンの皮を垂らした、ウィレム・カルフの作はどちら？",
+    "talkPrompt": "鉢のふちと、果物の皮がつくる線を見てみましょう。",
+    "choices": {
+      "A": {
+        "label": "Still Life with Fruit, Glassware, and a Wanli Bowl",
+        "asset": "/rating/verified/6e5bf6330b70f2a65171.webp",
+        "preview": "/rating/verified/7bea905825ad9b672082.webp",
+        "alt": "暗い背景の前にグラスと果物を置いた卓上静物",
+        "work": {
+          "title": "Still Life with Fruit, Glassware, and a Wanli Bowl",
+          "creator": "Willem Kalf",
+          "date": "1659",
+          "institution": "The Metropolitan Museum of Art",
+          "accession": "53.111",
+          "recordUrl": "https://www.metmuseum.org/art/collection/search/436805",
+          "displayTitle": "果物とガラス器、万暦鉢のある静物",
+          "displayCreator": "ウィレム・カルフ"
+        },
+        "provenance": {
+          "kind": "licensed",
+          "sourceUrl": "https://www.metmuseum.org/art/collection/search/436805",
+          "creator": "Willem Kalf",
+          "license": "CC0 (The Met Open Access)",
+          "attribution": "Still Life with Fruit, Glassware, and a Wanli Bowl — Willem Kalf, 1659; The Metropolitan Museum of Art, 53.111; CC0 (The Met Open Access)"
+        }
+      },
+      "B": {
+        "label": "Still Life with Lobster and Fruit",
+        "asset": "/rating/verified/76781f4f36013a66f0bf.webp",
+        "preview": "/rating/verified/7fd24e2c78b5351b354f.webp",
+        "alt": "暗い背景の前に果物や赤いロブスターを置いた卓上静物",
+        "work": {
+          "title": "Still Life with Lobster and Fruit",
+          "creator": "Abraham van Beyeren",
+          "date": "probably early 1650s",
+          "institution": "The Metropolitan Museum of Art",
+          "accession": "1971.254",
+          "recordUrl": "https://www.metmuseum.org/art/collection/search/435663",
+          "displayTitle": "ロブスターと果物のある静物",
+          "displayCreator": "アブラハム・ファン・ベイエレン"
+        },
+        "provenance": {
+          "kind": "licensed",
+          "sourceUrl": "https://www.metmuseum.org/art/collection/search/435663",
+          "creator": "Abraham van Beyeren",
+          "license": "CC0 (The Met Open Access)",
+          "attribution": "Still Life with Lobster and Fruit — Abraham van Beyeren, probably early 1650s; The Metropolitan Museum of Art, 1971.254; CC0 (The Met Open Access)"
+        }
+      }
+    },
+    "correct": "A",
+    "explanation": "Aのウィレム・カルフは、パンに寄りかかった中国製の鉢からレモンの皮を垂らしました。Bのアブラハム・ファン・ベイエレンは、白と青の鉢を食卓の右側に置き、果物やロブスターの色を金属器やガラスの輝きと組み合わせています。",
+    "difficulty": "気軽",
+    "enabled": true,
+    "source": {
+      "kind": "verified-comparison",
+      "assetLicense": "CC0 (The Met Open Access)",
+      "editorialNote": "所蔵館の公式作品記録（436805 / 435663）。制作年代が近い豪華な卓上静物。両作にメトロポリタン美術館が中国製と明記する磁器の器があり、暗い背景にガラス、果物、布を配する。"
+    }
+  },
+  {
+    "id": "rating-art-catalog-07",
+    "game": "RATING",
+    "kind": "historical-art",
+    "category": "オランダ絵画",
+    "prompt": "どちらもヤン・ステーンが自分を登場させた宴席。メトロポリタン美術館が、画家の妻とされる女性に酒を注ぐ召し使いと、画家が指を絡めていると解説するのはどちら？",
+    "talkPrompt": "注がれる酒を追うと、周りの手の動きも見えてきます。",
+    "choices": {
+      "A": {
+        "label": "The Dissolute Household",
+        "asset": "/rating/verified/0c5f4df3bbe6da6e2bf3.webp",
+        "preview": "/rating/verified/99f07b2cd3552824c6db.webp",
+        "alt": "卓の周りに人々が集まり、手前に弦楽器が倒れている宴席",
+        "work": {
+          "title": "The Dissolute Household",
+          "creator": "Jan Steen",
+          "date": "ca. 1663–64",
+          "institution": "The Metropolitan Museum of Art",
+          "accession": "1982.60.31",
+          "recordUrl": "https://www.metmuseum.org/art/collection/search/437747",
+          "displayTitle": "放蕩な家庭",
+          "displayCreator": "ヤン・ステーン"
+        },
+        "provenance": {
+          "kind": "licensed",
+          "sourceUrl": "https://www.metmuseum.org/art/collection/search/437747",
+          "creator": "Jan Steen",
+          "license": "CC0 (The Met Open Access)",
+          "attribution": "The Dissolute Household — Jan Steen, ca. 1663–64; The Metropolitan Museum of Art, 1982.60.31; CC0 (The Met Open Access)"
+        }
+      },
+      "B": {
+        "label": "Merry Company on a Terrace",
+        "asset": "/rating/verified/728de64fe28de980a6d8.webp",
+        "preview": "/rating/verified/5026d5477ab74c98d500.webp",
+        "alt": "人々が庭の近くに集まり、手前では犬が動き回る宴席",
+        "work": {
+          "title": "Merry Company on a Terrace",
+          "creator": "Jan Steen",
+          "date": "ca. 1670",
+          "institution": "The Metropolitan Museum of Art",
+          "accession": "58.89",
+          "recordUrl": "https://www.metmuseum.org/art/collection/search/437749",
+          "displayTitle": "テラスの陽気な一団",
+          "displayCreator": "ヤン・ステーン"
+        },
+        "provenance": {
+          "kind": "licensed",
+          "sourceUrl": "https://www.metmuseum.org/art/collection/search/437749",
+          "creator": "Jan Steen",
+          "license": "CC0 (The Met Open Access)",
+          "attribution": "Merry Company on a Terrace — Jan Steen, ca. 1670; The Metropolitan Museum of Art, 58.89; CC0 (The Met Open Access)"
+        }
+      }
+    },
+    "correct": "A",
+    "explanation": "Aの《放蕩な家庭》では、卓の近くにいる画家が、妻とされる女性に酒を注ぐ召し使いと指を絡めています。Bの《テラスの陽気な一団》では、画家は左端で顔を赤くし、中央の妻が空のグラスを手にこちらを見ています。",
+    "difficulty": "じっくり",
+    "enabled": true,
+    "source": {
+      "kind": "verified-comparison",
+      "assetLicense": "CC0 (The Met Open Access)",
+      "editorialNote": "所蔵館の公式作品記録（437747 / 437749）。同じ画家による賑やかな男女の集団と飲酒を描いた風俗画。画家が両方に登場するが、物語上の配置が異なり、Metが両方の具体的な配役を解説。"
+    }
+  },
+  {
+    "id": "rating-art-catalog-08",
+    "game": "RATING",
+    "kind": "historical-art",
+    "category": "オランダ絵画",
+    "prompt": "帽子をかぶった二人の男性。メトロポリタン美術館の作品記録で、レンブラントの自画像とされているのはどちら？",
+    "talkPrompt": "帽子の色よりも、眉の間や目の下に光がどう当たっているかに注目してください。",
+    "choices": {
+      "A": {
+        "label": "Bearded Man with a Velvet Cap",
+        "asset": "/rating/verified/ed63f7fed7cf2ebe485d.webp",
+        "preview": "/rating/verified/2bf75cc5da61a5784440.webp",
+        "alt": "暗い背景の前にいる、赤い帽子をかぶったひげの男性",
+        "work": {
+          "title": "Bearded Man with a Velvet Cap",
+          "creator": "Govert Flinck",
+          "date": "1645",
+          "institution": "The Metropolitan Museum of Art",
+          "accession": "25.110.27",
+          "recordUrl": "https://www.metmuseum.org/art/collection/search/436309",
+          "displayTitle": "ビロード帽のひげの男",
+          "displayCreator": "ホーファールト・フリンク"
+        },
+        "provenance": {
+          "kind": "licensed",
+          "sourceUrl": "https://www.metmuseum.org/art/collection/search/436309",
+          "creator": "Govert Flinck",
+          "license": "CC0 (The Met Open Access)",
+          "attribution": "Bearded Man with a Velvet Cap — Govert Flinck, 1645; The Metropolitan Museum of Art, 25.110.27; CC0 (The Met Open Access)"
+        }
+      },
+      "B": {
+        "label": "Self-Portrait",
+        "asset": "/rating/verified/278fad423ff6adf78f68.webp",
+        "preview": "/rating/verified/b48df332af5d4d6b0f3f.webp",
+        "alt": "褐色の背景の前にいる、黒い帽子をかぶった褐色の服の男性",
+        "work": {
+          "title": "Self-Portrait",
+          "creator": "Rembrandt",
+          "date": "1660",
+          "institution": "The Metropolitan Museum of Art",
+          "accession": "14.40.618",
+          "recordUrl": "https://www.metmuseum.org/art/collection/search/437397",
+          "displayTitle": "自画像",
+          "displayCreator": "レンブラント"
+        },
+        "provenance": {
+          "kind": "licensed",
+          "sourceUrl": "https://www.metmuseum.org/art/collection/search/437397",
+          "creator": "Rembrandt",
+          "license": "CC0 (The Met Open Access)",
+          "attribution": "Self-Portrait — Rembrandt, 1660; The Metropolitan Museum of Art, 14.40.618; CC0 (The Met Open Access)"
+        }
+      }
+    },
+    "correct": "B",
+    "explanation": "Bはレンブラントの1660年の自画像。絵具の盛り上がりが、眉のあたりの深いしわや、目の下のふくらみを作っています。Aはレンブラントに学んだホーファールト・フリンクの作品で、ひげや顔の起伏を観察しつつ、絵具の表面をより滑らかに仕上げています。",
+    "difficulty": "ひと工夫",
+    "enabled": true,
+    "source": {
+      "kind": "verified-comparison",
+      "assetLicense": "CC0 (The Met Open Access)",
+      "editorialNote": "所蔵館の公式作品記録（436309 / 437397）。帽子、髪やひげ、照らされた顔、褐色系の背景を共有。師弟関係に加え、Metはフリンクの絵肌をレンブラントより滑らかと説明し、レンブラント作では絵具を盛った箇所を具体的に挙げている。顔の細部は解像度の高い画像で検査する前提。"
+    }
+  },
+  {
+    "id": "rating-art-catalog-09",
+    "game": "RATING",
+    "kind": "historical-art",
+    "category": "オランダ絵画",
+    "prompt": "頭蓋骨を描いた17世紀の静物画。メトロポリタン美術館によると、はかなさの象徴として大きな泡を描き添えたジャック・デ・ヘイン2世の作はどちら？",
+    "talkPrompt": "頭蓋骨のすぐ上と横で、丸いものがどう置かれているか見てみましょう。",
+    "choices": {
+      "A": {
+        "label": "Still Life with a Skull and a Writing Quill",
+        "asset": "/rating/verified/aaf0d6485916eff4f15c.webp",
+        "preview": "/rating/verified/1515c5c60200305dc90a.webp",
+        "alt": "横長の画面で、頭蓋骨の周りに本や羽根ペンを置いた静物画",
+        "work": {
+          "title": "Still Life with a Skull and a Writing Quill",
+          "creator": "Pieter Claesz",
+          "date": "1628",
+          "institution": "The Metropolitan Museum of Art",
+          "accession": "49.107",
+          "recordUrl": "https://www.metmuseum.org/art/collection/search/435904",
+          "displayTitle": "頭蓋骨と羽根ペンのある静物",
+          "displayCreator": "ピーテル・クラース"
+        },
+        "provenance": {
+          "kind": "licensed",
+          "sourceUrl": "https://www.metmuseum.org/art/collection/search/435904",
+          "creator": "Pieter Claesz",
+          "license": "CC0 (The Met Open Access)",
+          "attribution": "Still Life with a Skull and a Writing Quill — Pieter Claesz, 1628; The Metropolitan Museum of Art, 49.107; CC0 (The Met Open Access)"
+        }
+      },
+      "B": {
+        "label": "Vanitas Still Life",
+        "asset": "/rating/verified/7d3fff40e5234b3cec70.webp",
+        "preview": "/rating/verified/d9181f2b2cbf68cc1394.webp",
+        "alt": "縦長の画面で、頭蓋骨の両側に花と壺を配した静物画",
+        "work": {
+          "title": "Vanitas Still Life",
+          "creator": "Jacques de Gheyn II",
+          "date": "1603",
+          "institution": "The Metropolitan Museum of Art",
+          "accession": "1974.1",
+          "recordUrl": "https://www.metmuseum.org/art/collection/search/436485",
+          "displayTitle": "ヴァニタスの静物",
+          "displayCreator": "ジャック・デ・ヘイン2世"
+        },
+        "provenance": {
+          "kind": "licensed",
+          "sourceUrl": "https://www.metmuseum.org/art/collection/search/436485",
+          "creator": "Jacques de Gheyn II",
+          "license": "CC0 (The Met Open Access)",
+          "attribution": "Vanitas Still Life — Jacques de Gheyn II, 1603; The Metropolitan Museum of Art, 1974.1; CC0 (The Met Open Access)"
+        }
+      }
+    },
+    "correct": "B",
+    "explanation": "Bのジャック・デ・ヘイン2世は、頭蓋骨の上に大きな泡を浮かべ、切り花と煙の上がる壺を添えました。Aのピーテル・クラースは、横倒しのグラスと消えかけのランプを頭蓋骨のそばに置き、同じ主題を身近な道具で表しています。",
+    "difficulty": "気軽",
+    "enabled": true,
+    "source": {
+      "kind": "verified-comparison",
+      "assetLicense": "CC0 (The Met Open Access)",
+      "editorialNote": "所蔵館の公式作品記録（435904 / 436485）。同じヴァニタスの主題で、ともに頭蓋骨と透明な丸い形がある。公式記録の作者地域表記は前者がNetherlandishで、同作はネーデルラント出身の画家の17世紀初頭の作品。横長と縦長の違いがあるため同じ表示枠で等しく全体を見せる。"
+    }
+  },
+  {
+    "id": "rating-art-catalog-10",
+    "game": "RATING",
+    "kind": "historical-art",
+    "category": "ヨーロッパ絵画",
+    "prompt": "どちらもパリ西郊、ルーヴシエンヌ周辺の道。メトロポリタン美術館の作品記録で、アルフレッド・シスレーの作とされているのはどちら？",
+    "talkPrompt": "道が画面のどこへ伸びるか。木々と人物がつくる奥行きを見てみよう。",
+    "choices": {
+      "A": {
+        "label": "A Road in Louveciennes",
+        "asset": "/rating/verified/12e837a6e285f4ae8769.webp",
+        "preview": "/rating/verified/31bdd0b64c23b2bfbf50.webp",
+        "alt": "樹木に挟まれた明るい道を、数人が歩く風景画",
+        "work": {
+          "title": "A Road in Louveciennes",
+          "creator": "Auguste Renoir",
+          "date": "ca. 1870",
+          "institution": "The Metropolitan Museum of Art",
+          "accession": "1974.356.32",
+          "recordUrl": "https://www.metmuseum.org/art/collection/search/437436",
+          "displayTitle": "ルーヴシエンヌの道",
+          "displayCreator": "オーギュスト・ルノワール"
+        },
+        "provenance": {
+          "kind": "licensed",
+          "sourceUrl": "https://www.metmuseum.org/art/collection/search/437436",
+          "creator": "Auguste Renoir",
+          "license": "CC0 (The Met Open Access)",
+          "attribution": "A Road in Louveciennes — Auguste Renoir, ca. 1870; The Metropolitan Museum of Art, 1974.356.32; CC0 (The Met Open Access)"
+        }
+      },
+      "B": {
+        "label": "The Road from Versailles to Louveciennes",
+        "asset": "/rating/verified/6ce7617deea5e6f07df8.webp",
+        "preview": "/rating/verified/e441211a99cb76aa7f25.webp",
+        "alt": "大きな木が左に立ち、裸木の脇の道を人物が歩く風景画",
+        "work": {
+          "title": "The Road from Versailles to Louveciennes",
+          "creator": "Alfred Sisley",
+          "date": "probably 1879",
+          "institution": "The Metropolitan Museum of Art",
+          "accession": "64.154.2",
+          "recordUrl": "https://www.metmuseum.org/art/collection/search/437685",
+          "displayTitle": "ヴェルサイユからルーヴシエンヌへの道",
+          "displayCreator": "アルフレッド・シスレー"
+        },
+        "provenance": {
+          "kind": "licensed",
+          "sourceUrl": "https://www.metmuseum.org/art/collection/search/437685",
+          "creator": "Alfred Sisley",
+          "license": "CC0 (The Met Open Access)",
+          "attribution": "The Road from Versailles to Louveciennes — Alfred Sisley, probably 1879; The Metropolitan Museum of Art, 64.154.2; CC0 (The Met Open Access)"
+        }
+      }
+    },
+    "correct": "B",
+    "explanation": "アルフレッド・シスレー。荷車を押す人とシルクハットの紳士が同じ道にいます。美術館は、パリ近郊で昔ながらの農村生活と都市の暮らしが交わる場面と解説しています。オーギュスト・ルノワール。美術館によると、ルノワールは現地で描いたとみられ、近くに住んだピサロも同じ道を別の位置から描きました。",
+    "difficulty": "ひと工夫",
+    "enabled": true,
+    "source": {
+      "kind": "verified-comparison",
+      "assetLicense": "CC0 (The Met Open Access)",
+      "editorialNote": "所蔵館の公式作品記録（437436 / 437685）。1870年代のパリ西郊ルーヴシエンヌ周辺を描いた横長の油彩。同じ地域の道、木々、数人の通行人を描く。"
+    }
+  },
+  {
+    "id": "rating-art-catalog-11",
+    "game": "RATING",
+    "kind": "historical-art",
+    "category": "ヨーロッパ絵画",
+    "prompt": "19世紀フランスの農村を描いた二つの夕景。メトロポリタン美術館の作品記録で、バルビゾン派のテオドール・ルソーの作とされているのはどちら？",
+    "talkPrompt": "空に残る明るさを、木々や地面の暗さと見比べてみよう。",
+    "choices": {
+      "A": {
+        "label": "Sunset near Arbonne",
+        "asset": "/rating/verified/1f9b1e7e443ba0ba2c97.webp",
+        "preview": "/rating/verified/76f04d69c15578f2488c.webp",
+        "alt": "橙色の空に曲がった樹木が浮かび、岩が手前に散らばる風景画",
+        "work": {
+          "title": "Sunset near Arbonne",
+          "creator": "Théodore Rousseau",
+          "date": "ca. 1860–65",
+          "institution": "The Metropolitan Museum of Art",
+          "accession": "25.110.4",
+          "recordUrl": "https://www.metmuseum.org/art/collection/search/437520",
+          "displayTitle": "アルボンヌ近郊の夕暮れ",
+          "displayCreator": "テオドール・ルソー"
+        },
+        "provenance": {
+          "kind": "licensed",
+          "sourceUrl": "https://www.metmuseum.org/art/collection/search/437520",
+          "creator": "Théodore Rousseau",
+          "license": "CC0 (The Met Open Access)",
+          "attribution": "Sunset near Arbonne — Théodore Rousseau, ca. 1860–65; The Metropolitan Museum of Art, 25.110.4; CC0 (The Met Open Access)"
+        }
+      },
+      "B": {
+        "label": "Landscape with Ducks",
+        "asset": "/rating/verified/b60df55abd2b84df80dc.webp",
+        "preview": "/rating/verified/5ee0cc35490e467d710c.webp",
+        "alt": "夕暮れの空を映す水辺に、濃い色の木立がある風景画",
+        "work": {
+          "title": "Landscape with Ducks",
+          "creator": "Charles-François Daubigny",
+          "date": "1872",
+          "institution": "The Metropolitan Museum of Art",
+          "accession": "1975.1.165",
+          "recordUrl": "https://www.metmuseum.org/art/collection/search/459096",
+          "displayTitle": "鴨のいる風景",
+          "displayCreator": "シャルル＝フランソワ・ドービニー"
+        },
+        "provenance": {
+          "kind": "licensed",
+          "sourceUrl": "https://www.metmuseum.org/art/collection/search/459096",
+          "creator": "Charles-François Daubigny",
+          "license": "CC0 (The Met Open Access)",
+          "attribution": "Landscape with Ducks — Charles-François Daubigny, 1872; The Metropolitan Museum of Art, 1975.1.165; CC0 (The Met Open Access)"
+        }
+      }
+    },
+    "correct": "A",
+    "explanation": "テオドール・ルソー。バルビゾンに近いフォンテーヌブローの森の縁を描きました。所々で板地が透け、その茶色も絵の中間色になっています。シャルル＝フランソワ・ドービニー。川で洗濯する人々の服が中央に小さな色の点として描かれ、左には鴨が泳いでいます。",
+    "difficulty": "じっくり",
+    "enabled": true,
+    "source": {
+      "kind": "verified-comparison",
+      "assetLicense": "CC0 (The Met Open Access)",
+      "editorialNote": "所蔵館の公式作品記録（437520 / 459096）。バルビゾン派に連なる二人が19世紀のフランス農村の夕暮れを描いた、横長の板に油彩の風景画。"
+    }
+  },
+  {
+    "id": "rating-art-catalog-12",
+    "game": "RATING",
+    "kind": "historical-art",
+    "category": "ヨーロッパ絵画",
+    "prompt": "どちらも1530年代に描かれた男性の肖像。メトロポリタン美術館の作品記録で、ハンス・ホルバイン（子）の作とされているのはどちら？",
+    "talkPrompt": "身元を伝える手元の持ち物や、服の仕立てに注目してみよう。",
+    "choices": {
+      "A": {
+        "label": "Lukas Spielhausen",
+        "asset": "/rating/verified/6d5ce1b5f92a7a005aad.webp",
+        "preview": "/rating/verified/60e7a85f123ee864fd61.webp",
+        "alt": "青緑色の背景に、きつくまとめた髪と赤みのあるひげの男性を描いた肖像画",
+        "work": {
+          "title": "Lukas Spielhausen",
+          "creator": "Lucas Cranach the Elder",
+          "date": "1532",
+          "institution": "The Metropolitan Museum of Art",
+          "accession": "1981.57.1",
+          "recordUrl": "https://www.metmuseum.org/art/collection/search/436033",
+          "displayTitle": "ルーカス・シュピールハウゼン",
+          "displayCreator": "ルーカス・クラーナハ（父）"
+        },
+        "provenance": {
+          "kind": "licensed",
+          "sourceUrl": "https://www.metmuseum.org/art/collection/search/436033",
+          "creator": "Lucas Cranach the Elder",
+          "license": "CC0 (The Met Open Access)",
+          "attribution": "Lukas Spielhausen — Lucas Cranach the Elder, 1532; The Metropolitan Museum of Art, 1981.57.1; CC0 (The Met Open Access)"
+        }
+      },
+      "B": {
+        "label": "Derick Berck of Cologne",
+        "asset": "/rating/verified/19934be2b95993ff54b3.webp",
+        "preview": "/rating/verified/54e954941e03fa58606c.webp",
+        "alt": "青緑色の背景に、黒い帽子をかぶって手紙を手にする、ひげの男性の肖像画",
+        "work": {
+          "title": "Derick Berck of Cologne",
+          "creator": "Hans Holbein the Younger",
+          "date": "1536",
+          "institution": "The Metropolitan Museum of Art",
+          "accession": "49.7.29",
+          "recordUrl": "https://www.metmuseum.org/art/collection/search/436659",
+          "displayTitle": "ケルンのデリック・ベルク",
+          "displayCreator": "ハンス・ホルバイン（子）"
+        },
+        "provenance": {
+          "kind": "licensed",
+          "sourceUrl": "https://www.metmuseum.org/art/collection/search/436659",
+          "creator": "Hans Holbein the Younger",
+          "license": "CC0 (The Met Open Access)",
+          "attribution": "Derick Berck of Cologne — Hans Holbein the Younger, 1536; The Metropolitan Museum of Art, 49.7.29; CC0 (The Met Open Access)"
+        }
+      }
+    },
+    "correct": "B",
+    "explanation": "ハンス・ホルバイン（子）。手にした手紙の宛名から、ロンドンで活動したドイツ商人と分かります。卓上の紙には古代ローマの詩人ウェルギリウスの一節が記されています。ルーカス・クラーナハ（父）。指輪の頭文字「LS」がモデルの身元を示す手がかりです。彼はザクセンで国務に携わった法律家とみられています。",
+    "difficulty": "じっくり",
+    "enabled": true,
+    "source": {
+      "kind": "verified-comparison",
+      "assetLicense": "CC0 (The Met Open Access)",
+      "editorialNote": "所蔵館の公式作品記録（436033 / 436659）。1530年代にドイツ出身の画家が制作した、青緑系の背景と暗色の服を組み合わせた縦長の男性油彩肖像。"
+    }
+  },
+  {
+    "id": "rating-art-catalog-13",
+    "game": "RATING",
+    "kind": "historical-art",
+    "category": "ヨーロッパ絵画",
+    "prompt": "果物、器、白い布を配した二つの静物画。メトロポリタン美術館の作品記録で、ポール・セザンヌの作とされているのはどちら？",
+    "talkPrompt": "白い布の重なりと、器や果物の置き方を見比べてみよう。",
+    "choices": {
+      "A": {
+        "label": "Still Life with Jar, Cup, and Apples",
+        "asset": "/rating/verified/a1d6dee1b7f66f9eebab.webp",
+        "preview": "/rating/verified/59b383285d4581c0423b.webp",
+        "alt": "緑の壺、白いカップとリンゴが白い布にのり、模様のある壁紙が背景にある静物画",
+        "work": {
+          "title": "Still Life with Jar, Cup, and Apples",
+          "creator": "Paul Cézanne",
+          "date": "ca. 1877",
+          "institution": "The Metropolitan Museum of Art",
+          "accession": "29.100.66",
+          "recordUrl": "https://www.metmuseum.org/art/collection/search/435884",
+          "displayTitle": "壺、カップ、リンゴのある静物",
+          "displayCreator": "ポール・セザンヌ"
+        },
+        "provenance": {
+          "kind": "licensed",
+          "sourceUrl": "https://www.metmuseum.org/art/collection/search/435884",
+          "creator": "Paul Cézanne",
+          "license": "CC0 (The Met Open Access)",
+          "attribution": "Still Life with Jar, Cup, and Apples — Paul Cézanne, ca. 1877; The Metropolitan Museum of Art, 29.100.66; CC0 (The Met Open Access)"
+        }
+      },
+      "B": {
+        "label": "Still Life with Teapot and Fruit",
+        "asset": "/rating/verified/a180e7740732ac3f9fa3.webp",
+        "preview": "/rating/verified/ec3a5358706501a4d9a5.webp",
+        "alt": "青いティーポットと光沢のある果物が白い布にのり、黄色い花模様が背景にある静物画",
+        "work": {
+          "title": "Still Life with Teapot and Fruit",
+          "creator": "Paul Gauguin",
+          "date": "1896",
+          "institution": "The Metropolitan Museum of Art",
+          "accession": "1997.391.2",
+          "recordUrl": "https://www.metmuseum.org/art/collection/search/437999",
+          "displayTitle": "ティーポットと果物のある静物",
+          "displayCreator": "ポール・ゴーギャン"
+        },
+        "provenance": {
+          "kind": "licensed",
+          "sourceUrl": "https://www.metmuseum.org/art/collection/search/437999",
+          "creator": "Paul Gauguin",
+          "license": "CC0 (The Met Open Access)",
+          "attribution": "Still Life with Teapot and Fruit — Paul Gauguin, 1896; The Metropolitan Museum of Art, 1997.391.2; CC0 (The Met Open Access)"
+        }
+      }
+    },
+    "correct": "A",
+    "explanation": "ポール・セザンヌ。背景の壁紙は、セザンヌが1877年ごろパリで借りていた部屋のもので、この作品を含む六点に登場します。ポール・ゴーギャン。ゴーギャンは自身が所有していたセザンヌの別の静物画を手本にし、リンゴをマンゴーに、フランス風の花柄の壁紙をタヒチ風の布に置き換えました。",
+    "difficulty": "ひと工夫",
+    "enabled": true,
+    "source": {
+      "kind": "verified-comparison",
+      "assetLicense": "CC0 (The Met Open Access)",
+      "editorialNote": "所蔵館の公式作品記録（435884 / 437999）。19世紀後半にフランス出身の画家が描いた横長の油彩静物画。陶器、果物、白布、模様のある背景という構成を共有する。"
+    }
+  },
+  {
+    "id": "rating-art-catalog-14",
+    "game": "RATING",
+    "kind": "historical-art",
+    "category": "ヨーロッパ絵画",
+    "prompt": "木の板に油彩で描かれた二つのヴェネツィアの聖母子像。メトロポリタン美術館の作品記録で、ティツィアーノの作とされているのはどちら？",
+    "talkPrompt": "聖母の視線と幼子の姿勢、背景の風景が開ける位置を見比べてみよう。",
+    "choices": {
+      "A": {
+        "label": "Madonna and Child",
+        "asset": "/rating/verified/dbdaf4034c88e7a99fd7.webp",
+        "preview": "/rating/verified/f392690da48982702485.webp",
+        "alt": "青い衣の聖母が幼子を抱き、赤い布の左側から遠景が見える板絵",
+        "work": {
+          "title": "Madonna and Child",
+          "creator": "Giovanni Bellini",
+          "date": "late 1480s",
+          "institution": "The Metropolitan Museum of Art",
+          "accession": "08.183.1",
+          "recordUrl": "https://www.metmuseum.org/art/collection/search/435641",
+          "displayTitle": "聖母子",
+          "displayCreator": "ジョヴァンニ・ベッリーニ"
+        },
+        "provenance": {
+          "kind": "licensed",
+          "sourceUrl": "https://www.metmuseum.org/art/collection/search/435641",
+          "creator": "Giovanni Bellini",
+          "license": "CC0 (The Met Open Access)",
+          "attribution": "Madonna and Child — Giovanni Bellini, late 1480s; The Metropolitan Museum of Art, 08.183.1; CC0 (The Met Open Access)"
+        }
+      },
+      "B": {
+        "label": "Madonna and Child",
+        "asset": "/rating/verified/ea18b2a7217d582face2.webp",
+        "preview": "/rating/verified/d99216a31624a104f979.webp",
+        "alt": "赤と青の衣をまとった聖母が横たわる幼子を抱き、右奥に樹木がある板絵",
+        "work": {
+          "title": "Madonna and Child",
+          "creator": "Titian",
+          "date": "ca. 1508",
+          "institution": "The Metropolitan Museum of Art",
+          "accession": "49.7.15",
+          "recordUrl": "https://www.metmuseum.org/art/collection/search/437824",
+          "displayTitle": "聖母子",
+          "displayCreator": "ティツィアーノ・ヴェチェッリオ"
+        },
+        "provenance": {
+          "kind": "licensed",
+          "sourceUrl": "https://www.metmuseum.org/art/collection/search/437824",
+          "creator": "Titian",
+          "license": "CC0 (The Met Open Access)",
+          "attribution": "Madonna and Child — Titian, ca. 1508; The Metropolitan Museum of Art, 49.7.15; CC0 (The Met Open Access)"
+        }
+      }
+    },
+    "correct": "B",
+    "explanation": "ティツィアーノ・ヴェチェッリオ。初期の作品です。技術調査から、当初は二人を画面中央にもっと直立させて描いていたと分かりました。完成作では聖母が幼子のほうへ身をかがめています。ジョヴァンニ・ベッリーニ。手前には胸壁があり、背後の赤い布が片側に寄せられています。美術館は遠景の自然と明け方の空を、死と再生を示すものと解説しています。",
+    "difficulty": "じっくり",
+    "enabled": true,
+    "source": {
+      "kind": "verified-comparison",
+      "assetLicense": "CC0 (The Met Open Access)",
+      "editorialNote": "所蔵館の公式作品記録（435641 / 437824）。15世紀末から16世紀初頭のヴェネツィア絵画。板に油彩で、聖母子を手前に大きく置き、背景に風景を覗かせる。"
+    }
+  },
+  {
+    "id": "rating-art-catalog-15",
+    "game": "RATING",
+    "kind": "historical-art",
+    "category": "ヨーロッパ絵画",
+    "prompt": "スペイン出身の画家が17世紀に描いた二人の聖人。メトロポリタン美術館の作品記録で、聖ペテロを描いたホセ・デ・リベーラの作はどちら？",
+    "talkPrompt": "手の仕草と聖人が身にまとった衣装に注目してみよう。",
+    "choices": {
+      "A": {
+        "label": "The Tears of Saint Peter",
+        "asset": "/rating/verified/b8b646a3d6b457ff00df.webp",
+        "preview": "/rating/verified/18426dee22965cf85f90.webp",
+        "alt": "茶色の衣をまとった男性が暗がりで手を組み、仰ぎ見る絵画",
+        "work": {
+          "title": "The Tears of Saint Peter",
+          "creator": "Jusepe de Ribera",
+          "date": "ca. 1612–13",
+          "institution": "The Metropolitan Museum of Art",
+          "accession": "2012.416",
+          "recordUrl": "https://www.metmuseum.org/art/collection/search/441971",
+          "displayTitle": "聖ペテロの涙",
+          "displayCreator": "ホセ・デ・リベーラ"
+        },
+        "provenance": {
+          "kind": "licensed",
+          "sourceUrl": "https://www.metmuseum.org/art/collection/search/441971",
+          "creator": "Jusepe de Ribera",
+          "license": "CC0 (The Met Open Access)",
+          "attribution": "The Tears of Saint Peter — Jusepe de Ribera, ca. 1612–13; The Metropolitan Museum of Art, 2012.416; CC0 (The Met Open Access)"
+        }
+      },
+      "B": {
+        "label": "Saint Benedict",
+        "asset": "/rating/verified/8bbb199665cf99d53dbd.webp",
+        "preview": "/rating/verified/8dd558f830cbcc0390e3.webp",
+        "alt": "暗い修道服の男性が器を持ち、もう一方の手を挙げる絵画",
+        "work": {
+          "title": "Saint Benedict",
+          "creator": "Francisco de Zurbarán",
+          "date": "ca. 1640–45",
+          "institution": "The Metropolitan Museum of Art",
+          "accession": "1976.100.21",
+          "recordUrl": "https://www.metmuseum.org/art/collection/search/437970",
+          "displayTitle": "聖ベネディクトゥス",
+          "displayCreator": "フランシスコ・デ・スルバラン"
+        },
+        "provenance": {
+          "kind": "licensed",
+          "sourceUrl": "https://www.metmuseum.org/art/collection/search/437970",
+          "creator": "Francisco de Zurbarán",
+          "license": "CC0 (The Met Open Access)",
+          "attribution": "Saint Benedict — Francisco de Zurbarán, ca. 1640–45; The Metropolitan Museum of Art, 1976.100.21; CC0 (The Met Open Access)"
+        }
+      }
+    },
+    "correct": "A",
+    "explanation": "ホセ・デ・リベーラ。スペイン出身でイタリアに活動の場を置いたリベーラが、キリストを知らないと否認した後のペテロを描きました。赤くなった目と祈る手に注目です。フランシスコ・デ・スルバラン。修道会創始者たちの連作の一枚です。持っている器は、毒入りのワインを入れた壺が聖人の祝福で割れたという伝説にちなんでいます。",
+    "difficulty": "気軽",
+    "enabled": true,
+    "source": {
+      "kind": "verified-comparison",
+      "assetLicense": "CC0 (The Met Open Access)",
+      "editorialNote": "所蔵館の公式作品記録（441971 / 437970）。17世紀前半、スペイン出身の画家が暗い自然背景に一人の聖人を大きく描いた縦長の油彩。"
+    }
+  },
+  {
+    "id": "rating-art-catalog-16",
+    "game": "RATING",
+    "kind": "historical-art",
+    "category": "日本の版画",
+    "prompt": "同じ東海道の宿場・保土ヶ谷を描いた二つの版画。松並木の向こうに富士をのぞかせた、葛飾北斎の作はどちら？",
+    "talkPrompt": "道に沿う松並木と、橋を行き交う人々の描き方を見比べてみよう。",
+    "choices": {
+      "A": {
+        "label": "Hodogaya on the Tōkaidō (Tōkaidō Hodogaya), from the series Thirty-six Views of Mount Fuji (Fugaku sanjūrokkei)",
+        "asset": "/rating/verified/5b6788465160a5ba0e1c.webp",
+        "preview": "/rating/verified/c6ff13f35940a31e71c6.webp",
+        "alt": "松並木を旅人が通り、木々の間に富士山が見える木版画",
+        "work": {
+          "title": "Hodogaya on the Tōkaidō (Tōkaidō Hodogaya), from the series Thirty-six Views of Mount Fuji (Fugaku sanjūrokkei)",
+          "creator": "Katsushika Hokusai",
+          "date": "ca. 1830–32",
+          "institution": "The Metropolitan Museum of Art",
+          "accession": "JP1427",
+          "recordUrl": "https://www.metmuseum.org/art/collection/search/55458",
+          "displayTitle": "東海道保土ヶ谷",
+          "displayCreator": "葛飾北斎"
+        },
+        "provenance": {
+          "kind": "licensed",
+          "sourceUrl": "https://www.metmuseum.org/art/collection/search/55458",
+          "creator": "Katsushika Hokusai",
+          "license": "CC0 (The Met Open Access)",
+          "attribution": "Hodogaya on the Tōkaidō (Tōkaidō Hodogaya), from the series Thirty-six Views of Mount Fuji (Fugaku sanjūrokkei) — Katsushika Hokusai, ca. 1830–32; The Metropolitan Museum of Art, JP1427; CC0 (The Met Open Access)"
+        }
+      },
+      "B": {
+        "label": "Hodogaya",
+        "asset": "/rating/verified/a424f9c8f82d84b197f2.webp",
+        "preview": "/rating/verified/5dc82f0bc986363aa334.webp",
+        "alt": "雪景色の川に橋が架かり、手前に小舟がある木版画",
+        "work": {
+          "title": "Hodogaya",
+          "creator": "Utagawa Hiroshige",
+          "date": "ca. 1840",
+          "institution": "The Metropolitan Museum of Art",
+          "accession": "JP755",
+          "recordUrl": "https://www.metmuseum.org/art/collection/search/37199",
+          "displayTitle": "保土ヶ谷",
+          "displayCreator": "歌川広重"
+        },
+        "provenance": {
+          "kind": "licensed",
+          "sourceUrl": "https://www.metmuseum.org/art/collection/search/37199",
+          "creator": "Utagawa Hiroshige",
+          "license": "CC0 (The Met Open Access)",
+          "attribution": "Hodogaya — Utagawa Hiroshige, ca. 1840; The Metropolitan Museum of Art, JP755; CC0 (The Met Open Access)"
+        }
+      }
+    },
+    "correct": "A",
+    "explanation": "葛飾北斎。北斎の作品は「冨嶽三十六景」の一枚です。松並木が続く保土ヶ谷では、江戸を離れた実感が湧くと旅人にいわれたそうです。歌川広重。広重は雪の橋を描き、雪の白さに対して川の青を際立たせています。",
+    "difficulty": "気軽",
+    "enabled": true,
+    "source": {
+      "kind": "verified-comparison",
+      "assetLicense": "CC0 (The Met Open Access)",
+      "editorialNote": "所蔵館の公式作品記録（55458 / 37199）。いずれも江戸後期の横長の多色木版画で、同じ東海道の宿場・保土ヶ谷を描く。"
+    }
+  },
+  {
+    "id": "rating-art-catalog-17",
+    "game": "RATING",
+    "kind": "historical-art",
+    "category": "日本の版画",
+    "prompt": "どちらも同じ歌舞伎役者、三代目沢村宗十郎。メトロポリタン美術館の作品記録で、東洲斎写楽の作とされているのはどちら？",
+    "talkPrompt": "同じ役者を、姿勢や衣装の違いから見比べてみよう。",
+    "choices": {
+      "A": {
+        "label": "The Actor Sawamura Sojuro III",
+        "asset": "/rating/verified/20aa72587a09242e8c77.webp",
+        "preview": "/rating/verified/faa417366f2351455f71.webp",
+        "alt": "赤い袖の役者が脚を広げ、顔を横に向ける木版画",
+        "work": {
+          "title": "The Actor Sawamura Sojuro III",
+          "creator": "Tōshūsai Sharaku",
+          "date": "1794–95",
+          "institution": "The Metropolitan Museum of Art",
+          "accession": "JP2645",
+          "recordUrl": "https://www.metmuseum.org/art/collection/search/37348",
+          "displayTitle": "三代目沢村宗十郎",
+          "displayCreator": "東洲斎写楽"
+        },
+        "provenance": {
+          "kind": "licensed",
+          "sourceUrl": "https://www.metmuseum.org/art/collection/search/37348",
+          "creator": "Tōshūsai Sharaku",
+          "license": "CC0 (The Met Open Access)",
+          "attribution": "The Actor Sawamura Sojuro III — Tōshūsai Sharaku, 1794–95; The Metropolitan Museum of Art, JP2645; CC0 (The Met Open Access)"
+        }
+      },
+      "B": {
+        "label": "Kabuki Actor Sawamura Sōjūrō III, from the series Portraits of Kabuki Actors on Stage (Yakusha butai no sugata-e)",
+        "asset": "/rating/verified/ff04cbfedfcec756ed7d.webp",
+        "preview": "/rating/verified/438ca042653b2b8a7715.webp",
+        "alt": "暗色の花模様の着物を着た役者が立つ木版画",
+        "work": {
+          "title": "Kabuki Actor Sawamura Sōjūrō III, from the series Portraits of Kabuki Actors on Stage (Yakusha butai no sugata-e)",
+          "creator": "Utagawa Toyokuni I",
+          "date": "ca. 1794",
+          "institution": "The Metropolitan Museum of Art",
+          "accession": "JP1531",
+          "recordUrl": "https://www.metmuseum.org/art/collection/search/55644",
+          "displayTitle": "三代目沢村宗十郎",
+          "displayCreator": "初代歌川豊国"
+        },
+        "provenance": {
+          "kind": "licensed",
+          "sourceUrl": "https://www.metmuseum.org/art/collection/search/55644",
+          "creator": "Utagawa Toyokuni I",
+          "license": "CC0 (The Met Open Access)",
+          "attribution": "Kabuki Actor Sawamura Sōjūrō III, from the series Portraits of Kabuki Actors on Stage (Yakusha butai no sugata-e) — Utagawa Toyokuni I, ca. 1794; The Metropolitan Museum of Art, JP1531; CC0 (The Met Open Access)"
+        }
+      }
+    },
+    "correct": "A",
+    "explanation": "写楽は、張り出した肩衣の下に赤い袖を見せ、両脚を大きく開いて立つ姿を描きました。豊国の作品は、連作「役者舞台之姿絵」の一枚です。花模様の衣装をまとい、顔を横に向けて片手を前に構えています。",
+    "difficulty": "ひと工夫",
+    "enabled": true,
+    "source": {
+      "kind": "verified-comparison",
+      "assetLicense": "CC0 (The Met Open Access)",
+      "editorialNote": "所蔵館の公式作品記録（37348 / 55644）。1790年代半ばの縦長の多色木版画で、二枚とも歌舞伎役者・三代目沢村宗十郎の立ち姿を描く。"
+    }
+  },
+  {
+    "id": "rating-art-catalog-18",
+    "game": "RATING",
+    "kind": "historical-art",
+    "category": "日本の版画",
+    "prompt": "どちらも吉原の花魁「扇屋の滝川」を描いた版画。メトロポリタン美術館の作品記録で、鳥文斎栄之の作とされているのはどちら？",
+    "talkPrompt": "着物の模様や、手の動きに目を向けてみましょう。",
+    "choices": {
+      "A": {
+        "label": "The Courtesan Takigawa of the Ōgiya Brothel, from the series Seven Beautiful Komachi",
+        "asset": "/rating/verified/32437ce07fb720b73354.webp",
+        "preview": "/rating/verified/fcd344ccf2bc5ad44671.webp",
+        "alt": "花模様の着物の女性が掛け軸の前に座り、長い煙管を持つ木版画",
+        "work": {
+          "title": "The Courtesan Takigawa of the Ōgiya Brothel, from the series Seven Beautiful Komachi",
+          "creator": "Utagawa Toyokuni I",
+          "date": "ca. 1794",
+          "institution": "The Metropolitan Museum of Art",
+          "accession": "JP1746",
+          "recordUrl": "https://www.metmuseum.org/art/collection/search/56053",
+          "displayTitle": "扇屋滝川",
+          "displayCreator": "初代歌川豊国"
+        },
+        "provenance": {
+          "kind": "licensed",
+          "sourceUrl": "https://www.metmuseum.org/art/collection/search/56053",
+          "creator": "Utagawa Toyokuni I",
+          "license": "CC0 (The Met Open Access)",
+          "attribution": "The Courtesan Takigawa of the Ōgiya Brothel, from the series Seven Beautiful Komachi — Utagawa Toyokuni I, ca. 1794; The Metropolitan Museum of Art, JP1746; CC0 (The Met Open Access)"
+        }
+      },
+      "B": {
+        "label": "Takigawa of the Ōgiya Brothel: The First Reception Room Appointment of the New Year (Hatsu-uri zashiki no zu: Ōgiya Takigawa), from the series A Comparison of Selected Beauties of the Pleasure Quarters (Seirō bisen awase)",
+        "asset": "/rating/verified/eaa1163188fa113c29f8.webp",
+        "preview": "/rating/verified/0ea9d18e69940b338d52.webp",
+        "alt": "立った女性が髪に手をやり、色鮮やかな裾を引く木版画",
+        "work": {
+          "title": "Takigawa of the Ōgiya Brothel: The First Reception Room Appointment of the New Year (Hatsu-uri zashiki no zu: Ōgiya Takigawa), from the series A Comparison of Selected Beauties of the Pleasure Quarters (Seirō bisen awase)",
+          "creator": "Chōbunsai Eishi",
+          "date": "ca. 1794–95",
+          "institution": "The Metropolitan Museum of Art",
+          "accession": "JP1524",
+          "recordUrl": "https://www.metmuseum.org/art/collection/search/53657",
+          "displayTitle": "初売座敷之図 扇屋滝川",
+          "displayCreator": "鳥文斎栄之"
+        },
+        "provenance": {
+          "kind": "licensed",
+          "sourceUrl": "https://www.metmuseum.org/art/collection/search/53657",
+          "creator": "Chōbunsai Eishi",
+          "license": "CC0 (The Met Open Access)",
+          "attribution": "Takigawa of the Ōgiya Brothel: The First Reception Room Appointment of the New Year (Hatsu-uri zashiki no zu: Ōgiya Takigawa), from the series A Comparison of Selected Beauties of the Pleasure Quarters (Seirō bisen awase) — Chōbunsai Eishi, ca. 1794–95; The Metropolitan Museum of Art, JP1524; CC0 (The Met Open Access)"
+        }
+      }
+    },
+    "correct": "B",
+    "explanation": "鳥文斎栄之。栄之は新年最初の座敷を前に、滝川が客を迎える身支度をする場面を描きました。初代歌川豊国。豊国は花柄の着物をまとって煙管を手にする滝川と、掛け軸に描かれた老年の小野小町を向かい合わせにしています。",
+    "difficulty": "じっくり",
+    "enabled": true,
+    "source": {
+      "kind": "verified-comparison",
+      "assetLicense": "CC0 (The Met Open Access)",
+      "editorialNote": "所蔵館の公式作品記録（56053 / 53657）。制作年がほぼ重なる江戸の縦長の多色木版画で、二人の絵師が同じ吉原の花魁を描く。"
     }
   }
 ]

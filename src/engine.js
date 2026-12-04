@@ -11,6 +11,7 @@ import {optionsFor} from './events/catalog.js';
 const fail=code=>{throw new GameError(code);};
 const hash=token=>createHash('sha256').update(token).digest('hex');
 const TTL=24*3600000;
+const ratingPractice=settings=>settings.eventGame==='RATING'&&settings.eventOptions?.practice===true;
 const validName=name=>{if(typeof name!=='string') fail('BAD_NAME');const value=name.replace(/[\u0000-\u001f\u007f]/g,'').replace(/\s+/g,' ').trim();if(!value||[...value].length>20) fail('BAD_NAME');return value;};
 export function settingsFrom(input={}) {
   if(input.eventGame){const eventOptions=optionsFor(input.eventGame,input.eventOptions);return{mode:'MIX',depth:'LIGHT',category:'ALL',rounds:eventOptions.roundLimit,autoReveal:false,eventGame:input.eventGame,eventOptions};}
@@ -43,7 +44,7 @@ export class GameEngine {
     this.rooms.set(code,room);const session=this.join(code,name);room.hostId=session.playerId;this.changed(room);return session;
   }
   join(code,name) {
-    const room=this.get(code);if(Object.values(room.players).filter(p=>!p.left).length>=(room.settings.eventGame==='RATING'?10:24)) fail('ROOM_FULL');
+    const room=this.get(code);if(Object.values(room.players).filter(p=>!p.left).length>=(ratingPractice(room.settings)?1:room.settings.eventGame==='RATING'?10:24)) fail('ROOM_FULL');
     const base=validName(name);const names=Object.values(room.players).map(p=>p.name);let final=base,n=2;
     while(names.includes(final)) final=`${base} · ${n++}`;
     const token=randomBytes(32).toString('hex'),id=randomUUID();
@@ -102,12 +103,23 @@ export class GameEngine {
     } else {
       if(room.hostId!==id) fail('HOST_ONLY');
       switch(action) {
-        case 'cpu_add':case 'cpu_clear':configureCpu(room,msg);break;
-        case 'settings': if(room.phase!=='LOBBY') fail('NOT_LOBBY');room.settings=settingsFrom(msg.settings);break;
+        case 'cpu_add':case 'cpu_clear':if(ratingPractice(room.settings))fail('BAD_PHASE');configureCpu(room,msg);break;
+        case 'settings': {
+          if(room.phase!=='LOBBY')fail('NOT_LOBBY');
+          const next=settingsFrom(msg.settings);
+          if(ratingPractice(room.settings)!==ratingPractice(next))fail('BAD_SETTINGS');
+          room.settings=next;
+          break;
+        }
         case 'start': {
           if(room.phase!=='LOBBY') fail('NOT_LOBBY');
           const online=Object.values(room.players).filter(p=>p.connected&&!p.left);
-          if(online.length<2)fail('NEED_PLAYERS');if(online.some(p=>!p.ready)) fail('NOT_READY');
+          const solo=ratingPractice(room.settings);
+          if(online.length<(solo?1:2))fail('NEED_PLAYERS');
+          if(solo){
+            if(online.length!==1)fail('ROOM_FULL');
+            player.ready=true;
+          }else if(online.some(p=>!p.ready))fail('NOT_READY');
           if(['TIER','RATING'].includes(room.settings.eventGame)&&online.length>10)fail('ROOM_FULL');
           room.history=[];room.used=[];room.index=0;room.startedAt=this.now();room.endedAt=null;if(room.settings.eventGame){room.round=null;room.event=createEvent(room.settings.eventGame,room.settings.eventOptions);room.phase='EVENT';}else {room.event=null;this.beginRound(room);}break;
         }

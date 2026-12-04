@@ -83,6 +83,7 @@ export function createApp({database=process.env.DATA_PATH||resolve('.data/rooms.
       const types={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.webmanifest':'application/manifest+json','.png':'image/png','.webp':'image/webp','.woff':'font/woff','.mp3':'audio/mpeg','.svg':'image/svg+xml'};
       const ext=extname(file);
       const headers={'Content-Type':types[ext]||'application/octet-stream','Cache-Control':['.html','.js','.mjs','.css'].includes(ext)?'no-cache':'public, max-age=3600'};
+      if(/^\/rating\/verified\/[0-9a-f]{20}\.webp$/.test(pathname))headers['Cache-Control']='public, max-age=31536000, immutable';
       if(ext==='.mp3'&&pathname.startsWith('/latte-art/')){
         headers['Accept-Ranges']='bytes';
         headers['Content-Length']=data.length;

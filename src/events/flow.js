@@ -7,7 +7,7 @@ import {validateNarrative,collectGuessItems,openGuess,closeGuess,revealSolution,
 import {validateIndividual,individualResult} from './individual.js';
 import {validateTierAnswer,tierResult} from './tier.js';
 import {validateRatingAnswer,ratingResult} from './rating.js';
-export function createEvent(gameId,options={},questions=eventQuestions){return{gameId,options:optionsFor(gameId,options),questions:structuredClone(questions),revision:0,phase:'RULES',roundId:randomUUID(),roundIndex:0,deadlineAt:null,revealAt:null,answers:{},passes:{},submittedBy:{},participants:[],teams:[],history:[],used:[],question:null,result:null};}
+export function createEvent(gameId,options={},questions=eventQuestions){return{gameId,options:optionsFor(gameId,options),questions:structuredClone(questions.filter(q=>q.game!=='RATING')),revision:0,phase:'RULES',roundId:randomUUID(),roundIndex:0,deadlineAt:null,revealAt:null,answers:{},passes:{},submittedBy:{},participants:[],teams:[],history:[],used:[],question:null,result:null};}
 function rules(e){e.phase='RULES';e.roundId=randomUUID();e.deadlineAt=null;e.revealAt=null;e.revealStartedAt=null;e.answers={};e.passes={};e.submittedBy={};e.result=null;e.question=null;e.items=[];e.votes={};e.itemIndex=0;}
 function end(room,now){room.event.phase='FINAL';room.event.deadlineAt=null;room.phase='FINAL';room.endedAt=now;room.expiresAt=now+3600000;}
 export function executeEvent(room,id,msg,now){
@@ -27,25 +27,25 @@ export function executeEvent(room,id,msg,now){
   case 'event_kick':{const p=room.players[msg.playerId];if(!p||p.left||p.id===room.hostId)fail('BAD_COMMAND');p.left=true;p.connected=false;p.ready=false;refreshCaptains(room);break;}
   case 'event_approve':if(e.phase!=='TALK'||e.gameId!=='QUEST')fail('BAD_PHASE');{const t=e.result.teams.find(t=>t.id===msg.teamId);if(!t)fail('BAD_COMMAND');t.approved=true;}break;
   case 'event_question':{
-   if(e.phase!=='RULES')fail('BAD_PHASE');if(e.questions.length>=200&&!e.questions.some(q=>q.id===msg.question?.id))fail('BAD_SETTINGS');const q=validateEventQuestion(msg.question);const i=e.questions.findIndex(v=>v.id===q.id);if(i<0)e.questions.push(q);else e.questions[i]=q;break;
+   if(e.phase!=='RULES'||e.gameId==='RATING'||msg.question?.game==='RATING')fail('BAD_PHASE');if(e.questions.length>=200&&!e.questions.some(q=>q.id===msg.question?.id))fail('BAD_SETTINGS');const q=validateEventQuestion(msg.question);const i=e.questions.findIndex(v=>v.id===q.id);if(i<0)e.questions.push(q);else e.questions[i]=q;break;
   }
   case 'event_begin':{
-   if(e.phase!=='RULES')fail('BAD_PHASE');const players=Object.values(room.players).filter(p=>p.connected&&p.ready&&!p.left);if(players.length<2)fail('NEED_PLAYERS');
+   if(e.phase!=='RULES')fail('BAD_PHASE');const players=Object.values(room.players).filter(p=>p.connected&&p.ready&&!p.left);if(players.length<(e.gameId==='RATING'&&e.options.practice?1:2))fail('NEED_PLAYERS');
    if((e.gameId==='TIER'||e.gameId==='RATING')&&players.length>10)fail('ROOM_FULL');const available=questionsFor(e,e.gameId).filter(q=>!e.used.includes(q.id));if(!available.length)fail('EMPTY_POOL');const q=msg.questionId?available.find(q=>q.id===msg.questionId):available[randomInt(available.length)];if(!q)fail('BAD_SETTINGS');
    e.question=structuredClone(q);e.used.push(q.id);e.participants=players.map(p=>p.id);if(e.gameId==='RATING'){e.ratingStandings=Object.fromEntries(e.participants.map(playerId=>[playerId,e.ratingStandings?.[playerId]||{rankIndex:0,correct:0,total:0}]));e.categoryLabel=q.category;}if(teamGame(e.gameId))prepareTeams(room);e.phase=teamGame(e.gameId)?'CONSULT':'ANSWER';e.deadlineAt=now+e.options.seconds*1000;break;
   }
   case 'event_close':if(e.phase==='GUESS'){closeGuess(e);break;}if(!['ANSWER','CONSULT'].includes(e.phase))fail('BAD_PHASE');e.phase='CLOSED';e.deadlineAt=null;if(guessGame(e.gameId))e.items=collectGuessItems(e);break;
-  case 'event_reveal':if(e.phase!=='CLOSED')fail('BAD_PHASE');if(e.gameId==='RATING'){e.phase='REVEAL';e.revealStartedAt=now;e.revealAt=now+6500;}else if(guessGame(e.gameId)){e.items||=collectGuessItems(e);e.items=e.items.filter(i=>!i.hidden).slice(0,e.options.itemLimit);e.itemIndex=0;while(e.items[e.itemIndex]?.hidden)e.itemIndex++;if(e.itemIndex<e.items.length)openGuess(e,now);else e.phase='TALK';}else{if(e.gameId==='TIER'){const submitted=Object.entries(e.answers).filter(([,answer])=>answer?.value);const aggregate=submitted.length>=2?tierResult(e.question,Object.fromEntries(submitted)):{participantCount:submitted.length,tiers:['S','A','B','C','D'],agreementPct:null,items:[]};e.result={...aggregate,boards:submitted.map(([playerId,answer])=>({playerId,name:room.players[playerId]?.name||'参加者',tiers:answer.value.tiers}))};}else e.result=teamGame(e.gameId)?teamResult(e):individualResult(e.question,e.answers);e.phase='TALK';}if(e.gameId!=='RATING')e.history.push({gameId:e.gameId,questionId:e.question.id});break;
+  case 'event_reveal':if(e.phase!=='CLOSED')fail('BAD_PHASE');if(e.gameId==='RATING'){e.phase='REVEAL';e.revealStartedAt=now;e.revealAt=now+(e.options.practice?1000:6500);}else if(guessGame(e.gameId)){e.items||=collectGuessItems(e);e.items=e.items.filter(i=>!i.hidden).slice(0,e.options.itemLimit);e.itemIndex=0;while(e.items[e.itemIndex]?.hidden)e.itemIndex++;if(e.itemIndex<e.items.length)openGuess(e,now);else e.phase='TALK';}else{if(e.gameId==='TIER'){const submitted=Object.entries(e.answers).filter(([,answer])=>answer?.value);const aggregate=submitted.length>=2?tierResult(e.question,Object.fromEntries(submitted)):{participantCount:submitted.length,tiers:['S','A','B','C','D'],agreementPct:null,items:[]};e.result={...aggregate,boards:submitted.map(([playerId,answer])=>({playerId,name:room.players[playerId]?.name||'参加者',tiers:answer.value.tiers}))};}else e.result=teamGame(e.gameId)?teamResult(e):individualResult(e.question,e.answers);e.phase='TALK';}if(e.gameId!=='RATING')e.history.push({gameId:e.gameId,questionId:e.question.id});break;
   case 'event_solution':revealSolution(e);break;
   case 'event_next_item':nextGuessItem(e,now);break;
   case 'event_hide':{
    if(teamGame(e.gameId)){if(!['CLOSED','TALK'].includes(e.phase))fail('BAD_PHASE');const t=e.teams.find(t=>t.id===msg.teamId);if(!t||!e.answers[t.id])fail('BAD_COMMAND');e.answers[t.id]={hidden:true};t.draft=null;if(e.result){const approvals=new Map(e.result.teams.map(t=>[t.id,t.approved]));e.result=teamResult(e);for(const row of e.result.teams)row.approved=approvals.get(row.id)||false;}break;}
    if(!guessGame(e.gameId)||!['CLOSED','GUESS','GUESS_CLOSED','SOLUTION','TALK'].includes(e.phase))fail('BAD_PHASE');const item=e.items?.find(i=>i.id===msg.itemId);if(!item||item.hidden)fail('BAD_COMMAND');item.hidden=true;item.text='';item.title='';e.answers[item.ownerId]={hidden:true};if(['GUESS','GUESS_CLOSED','SOLUTION'].includes(e.phase)&&e.items[e.itemIndex]?.id===item.id){e.phase='SOLUTION';e.deadlineAt=null;e.votes={};}break;
   }
-  case 'event_next':if(e.phase!=='TALK')fail('BAD_PHASE');e.roundIndex++;if(e.roundIndex>=e.options.roundLimit)end(room,now);else rules(e);break;
+  case 'event_next':if(e.phase!=='TALK')fail('BAD_PHASE');e.roundIndex++;if(e.roundIndex>=e.options.roundLimit||(e.gameId==='RATING'&&!questionsFor(e,e.gameId).some(q=>!e.used.includes(q.id))))end(room,now);else rules(e);break;
   case 'event_end':end(room,now);break;
-  case 'event_config':if(e.phase!=='RULES')fail('BAD_PHASE');e.options=optionsFor(e.gameId,msg.options);break;
-  case 'event_switch':e.gameId=msg.gameId;e.options=optionsFor(msg.gameId,msg.options);e.roundIndex=0;rules(e);room.phase='EVENT';room.endedAt=null;break;
+  case 'event_config':if(e.phase!=='RULES')fail('BAD_PHASE');e.options=optionsFor(e.gameId,{...msg.options,practice:room.settings.eventOptions?.practice===true});break;
+  case 'event_switch':if(room.settings.eventOptions?.practice)fail('BAD_PHASE');e.gameId=msg.gameId;e.options=optionsFor(msg.gameId,{...msg.options,practice:false});e.roundIndex=0;rules(e);room.phase='EVENT';room.endedAt=null;break;
   default:fail('BAD_COMMAND');
  }
  e.revision++;

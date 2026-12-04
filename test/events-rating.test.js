@@ -3,6 +3,20 @@ import assert from 'node:assert/strict';
 import {fixture} from './events-helper.js';
 import {validateEventQuestion,optionsFor} from '../src/events/catalog.js';
 import {eventQuestions} from '../src/events/catalog.js';
+import {GameEngine} from '../src/engine.js';
+import {RoomStore} from '../src/store.js';
+
+const historicalQuestions=eventQuestions.filter(q=>q.game==='RATING');
+
+function assertHidden(question){
+ for(const key of ['correct','explanation','talkPrompt','source','provenance'])assert.equal(question[key],undefined,key);
+ for(const [side,choice] of Object.entries(question.choices)){
+  assert.equal(choice.label,`選択肢 ${side}`);
+  assert.equal(choice.alt,`選択肢 ${side}の画像。細部を観察してください。`);
+  assert.equal(choice.work,undefined);
+  assert.equal(choice.provenance,undefined);
+ }
+}
 
 test('RATING question schema and room options validate original A/B assets and bounded rounds',()=>{
  const q=eventQuestions.find(row=>row.game==='RATING');assert.ok(q);
@@ -37,4 +51,87 @@ test('RATING rejects duplicate/invalid picks, does not penalize unanswered playe
   f.cmd('event_close');f.cmd('event_reveal');f.advance(6500);assert.equal(f.room.event.ratingStandings[f.sessions[1].playerId].total,0);assert.equal(f.room.event.ratingStandings[f.sessions[1].playerId].rankIndex,0);
   for(let index=2;index<10;index++)f.engine.join(f.host.code,`参加者${index}`);assert.throws(()=>f.engine.join(f.host.code,'11人目'),e=>e.code==='ROOM_FULL');
  }finally{f.store.close();}
+});
+
+test('RATING keeps official work records private even on a forced end during suspense',()=>{
+ const f=fixture(2,'RATING');try{
+  const view=(who=f.host)=>f.engine.view(f.room,who.playerId).event;
+  assert.ok(view().questions.length);
+  assert.equal(view(f.sessions[1]).questions,null);
+  for(const preview of view().questions){
+   for(const key of ['choices','correct','source','explanation','talkPrompt'])assert.equal(preview[key],undefined,key);
+  }
+  f.cmd('event_begin',{questionId:historicalQuestions[0].id});
+  assertHidden(view().question);
+  f.cmd('event_close');
+  assertHidden(view().question);
+  f.cmd('event_reveal');
+  assertHidden(view().question);
+  f.cmd('event_end');
+  assert.equal(view().phase,'FINAL');
+  assert.equal(view().result,null);
+  assertHidden(view().question);
+ }finally{f.store.close();}
+});
+
+test('RATING answer keys do not enter another game’s question editor, including in restored rooms',()=>{
+ const f=fixture(2,'BOUNDARY');try{
+  assert.ok(!f.room.event.questions.some(q=>q.game==='RATING'));
+  f.room.event.questions.push(...historicalQuestions);
+  let view=f.engine.view(f.room,f.host.playerId).event;
+  assert.ok(view.questions.length);
+  assert.ok(!view.questions.some(q=>q.game==='RATING'));
+  f.cmd('event_switch',{gameId:'RATING'});
+  view=f.engine.view(f.room,f.host.playerId).event;
+  assert.equal(view.questions.length,historicalQuestions.length);
+  assert.ok(view.questions.every(q=>q.correct===undefined));
+ }finally{f.store.close();}
+});
+
+test('RATING rooms use the current catalogue even after restoring old options and problem data',()=>{
+ const f=fixture(2,'RATING');try{
+  f.room.event.questions=[{id:'old-generated',game:'RATING',prompt:'古い問題'}];
+  f.room.event.options.category='写実比較';
+  let view=f.engine.view(f.room,f.host.playerId).event;
+  assert.equal(view.options.category,'すべて');
+  assert.equal(view.questions.length,historicalQuestions.length);
+  assert.throws(()=>f.cmd('event_question',{question:historicalQuestions[0]}),e=>e.code==='BAD_PHASE');
+  assert.throws(()=>f.cmd('event_begin',{questionId:'old-generated'}),e=>e.code==='BAD_SETTINGS');
+  f.cmd('event_begin',{questionId:historicalQuestions[0].id});
+  view=f.engine.view(f.room,f.host.playerId).event;
+  assert.equal(view.question.id,historicalQuestions[0].id);
+  assert.equal(view.remainingQuestions,historicalQuestions.length-1);
+ }finally{f.store.close();}
+});
+
+test('RATING practice owns a single-player room and shares the official answer reveal',()=>{
+ let now=40_000;
+ const store=new RoomStore(':memory:');
+ const engine=new GameEngine(store,{now:()=>now});
+ try{
+  const host=engine.create('ひとり',{eventGame:'RATING',eventOptions:{practice:true,roundLimit:1}});
+  const room=engine.get(host.code);
+  const cmd=(action,payload={})=>engine.command(host.code,host.playerId,{action,roundId:room.event?.roundId,revision:room.event?.revision,...payload});
+  const view=()=>engine.view(room,host.playerId).event;
+  assert.throws(()=>engine.join(host.code,'別の人'),e=>e.code==='ROOM_FULL');
+  engine.connect(host.code,host.playerId);
+  cmd('start');
+  assert.equal(view().options.practice,true);
+  assert.throws(()=>cmd('event_switch',{gameId:'BOUNDARY'}),e=>e.code==='BAD_PHASE');
+  const question=historicalQuestions[0];
+  cmd('event_begin',{questionId:question.id});
+  assert.equal(view().participantCount,1);
+  cmd('event_answer',{value:{choice:question.correct}});
+  assert.equal(view().phase,'CLOSED');
+  cmd('event_reveal');
+  assert.equal(view().revealAt-view().revealStartedAt,1000);
+  now+=1000;
+  engine.tick();
+  assert.equal(view().phase,'TALK');
+  assert.equal(view().result.correctChoice,question.correct);
+  assert.deepEqual(view().question.choices.A.work,question.choices.A.work);
+  cmd('event_next');
+  assert.equal(view().phase,'FINAL');
+  assert.equal(view().completed,1);
+ }finally{store.close();}
 });
