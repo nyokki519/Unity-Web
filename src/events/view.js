@@ -1,6 +1,6 @@
 import {teamGameView} from './team-games.js';
 import {games,questionsFor,teamGame} from './catalog.js';
-import {RATING_CATEGORIES,ratingQuestionView,ratingStandings} from './rating.js';
+import {normalizeSavedRatingOptions,ratingQuestionView,ratingStandings} from './rating.js';
 import {guessView} from './guessing.js';
 
 export function eventView(room,id,now){
@@ -12,7 +12,7 @@ export function eventView(room,id,now){
  const publicTruth=['TALK','FINAL'].includes(e.phase)&&(!rating||!!e.result);
  const revealRooms=['CLOSED','REVEAL','TALK','FINAL'].includes(e.phase);
  const question=e.question&&rating?ratingQuestionView(e.question,publicTruth):e.question;
- const options=rating&&!RATING_CATEGORIES.includes(e.options.category)?{...e.options,category:'すべて'}:e.options;
+ const options=rating?normalizeSavedRatingOptions(e.options):e.options;
  const available=rating?questionsFor(e,e.gameId).filter(q=>!e.used.includes(q.id)):null;
  const completed=rating?e.history.filter(row=>row.gameId==='RATING').length:e.history.length;
  const previousStandings=rating&&e.phase==='FINAL'&&!e.result&&completed?ratingStandings(e,room):null;

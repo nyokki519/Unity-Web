@@ -8,6 +8,10 @@ export const RATING_RANKS=Object.freeze(['一流','二流','三流','四流','�
 export const HISTORICAL_RATING='historical-art';
 const historicalAsset=/^\/rating\/verified\/[0-9a-f]{20}\.(?:jpe?g|webp)$/;
 
+export function normalizeSavedRatingOptions(options={}){
+ return options.category==='すべて'||RATING_CATEGORIES.includes(options.category)?options:{...options,category:'すべて'};
+}
+
 function httpsUrl(value){
  const url=text(value,500);
  try{
@@ -100,11 +104,13 @@ export function ratingStandings(event,room){
 
 export function ratingResult(event,room){
  const distribution={A:0,B:0},waitingRooms={A:[],B:[]};
- for(const id of event.participants){const answer=event.answers[id];if(!answer?.value)continue;const choice=answer.value.choice;distribution[choice]++;waitingRooms[choice].push(room.players[id]?.name||'参加者');}
+ const scores=event.ratingStandings||={};
  for(const id of event.participants){
+  const standing=scores[id]||={rankIndex:0,correct:0,total:0};
   const answer=event.answers[id];if(!answer?.value)continue;
-  const standing=event.ratingStandings[id];standing.total++;
-  if(answer.value.choice===event.question.correct)standing.correct++;
+  const choice=answer.value.choice;
+  distribution[choice]++;waitingRooms[choice].push(room.players[id]?.name||'参加者');standing.total++;
+  if(choice===event.question.correct)standing.correct++;
   else standing.rankIndex=Math.min(RATING_RANKS.length-1,standing.rankIndex+1);
  }
  const standings=ratingStandings(event,room);

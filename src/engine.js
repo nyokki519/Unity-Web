@@ -8,6 +8,7 @@ export {GameError} from './errors.js';
 import {createEvent,executeEvent,tickEvent} from './events/flow.js';
 import {eventView} from './events/view.js';
 import {optionsFor} from './events/catalog.js';
+import {normalizeSavedRatingOptions} from './events/rating.js';
 const fail=code=>{throw new GameError(code);};
 const hash=token=>createHash('sha256').update(token).digest('hex');
 const TTL=24*3600000;
@@ -26,6 +27,7 @@ export class GameEngine {
   constructor(store,{now=()=>Date.now(),countdownMs=3000,hostGraceMs=12000}={}) {
     this.store=store;this.now=now;this.countdownMs=countdownMs;this.hostGraceMs=hostGraceMs;this.rooms=new Map();this.onChange=()=>{};
     for(const room of store.load()) {
+      if(room.settings.eventGame==='RATING')room.settings.eventOptions=normalizeSavedRatingOptions(room.settings.eventOptions);
       for(const p of Object.values(room.players)) {p.connected=!!p.cpu&&!p.left;p.disconnectedAt=p.connected?null:this.now();}
       room.hostOfflineAt=this.now();
       if(room.phase==='COUNTDOWN') {room.phase='ANSWER';room.revealAt=null;}

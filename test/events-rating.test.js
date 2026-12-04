@@ -103,8 +103,12 @@ test('RATING early finish retains published standings without scoring the open q
   assert.equal(justPublished.completed,1);
   assert.equal(justPublished.exhibits,undefined);
   f.cmd('event_next');
+  f.engine.disconnect(f.host.code,f.sessions[1].playerId);
+  const late=f.engine.join(f.host.code,'途中参加');
+  f.engine.connect(late.code,late.playerId);
+  f.cmd('ready',{ready:true},late);
   f.cmd('event_begin',{questionId:second.id});
-  f.cmd('event_answer',{value:{choice:second.correct}},f.sessions[1]);
+  f.cmd('event_answer',{value:{choice:second.correct}},late);
   f.cmd('event_end');
   const finished=f.engine.view(f.room,f.host.playerId).event;
   assert.equal(finished.phase,'FINAL');
@@ -115,6 +119,46 @@ test('RATING early finish retains published standings without scoring the open q
   assert.equal(finished.exhibits[0].choices.B.work.recordUrl,first.choices.B.work.recordUrl);
   assert.equal(finished.exhibits[0].correct,first.correct);
   assertHidden(finished.question);
+ }finally{f.store.close();}
+});
+
+test('RATING keeps published scores when players miss a round and reconnect',()=>{
+ const f=fixture(3,'RATING');try{
+  const absent=f.sessions[1], view=()=>f.engine.view(f.room,f.host.playerId).event;
+  f.cmd('event_config',{options:{roundLimit:3}});
+  for(const [index,question] of historicalQuestions.slice(0,3).entries()){
+   if(index===1)f.engine.disconnect(absent.code,absent.playerId);
+   if(index===2)f.engine.connect(absent.code,absent.playerId);
+   f.cmd('event_begin',{questionId:question.id});
+   if(index!==1)f.cmd('event_answer',{value:{choice:question.correct}},absent);
+   f.cmd('event_close');f.cmd('event_reveal');f.advance(6500);
+   const standing=view().result.standings.find(row=>row.playerId===absent.playerId);
+   assert.equal(standing.correct,index===2?2:1);
+   assert.equal(standing.total,standing.correct);
+   f.cmd('event_next');
+  }
+  assert.equal(view().phase,'FINAL');
+ }finally{f.store.close();}
+});
+
+test('RATING rooms saved with the former art category can restart with historical works',()=>{
+ const f=fixture(2,'RATING');try{
+  f.room.settings.eventOptions.category='芸術格付け';
+  f.room.settings.eventOptions.difficulty='ひと工夫';
+  f.room.event.options.category='芸術格付け';
+  f.store.save(f.room);
+  const engine=new GameEngine(f.store),code=f.host.code;
+  const room=engine.authenticate(code,f.host.token).room;
+  const cmd=(session,action,extra={})=>engine.command(code,session.playerId,{action,roundId:room.event?.roundId,revision:room.event?.revision,...extra});
+  for(const session of f.sessions)engine.connect(code,session.playerId);
+  cmd(f.host,'event_end');
+  cmd(f.host,'again');
+  for(const session of f.sessions)cmd(session,'ready',{ready:true});
+  cmd(f.host,'start');
+  cmd(f.host,'event_begin');
+  assert.equal(room.event.options.category,'すべて');
+  assert.equal(room.event.question.difficulty,'ひと工夫');
+  assert.ok(historicalQuestions.some(question=>question.id===room.event.question.id));
  }finally{f.store.close();}
 });
 
