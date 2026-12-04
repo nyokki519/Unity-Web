@@ -166,7 +166,8 @@ body.reduce-motion .rating-result-theater .rating-door-b.is-open{transform:rotat
  text-underline-offset: .23em;
 }
 .rating-record-credit { margin: 2px 0; color: #cdc0a7; font-size: 11px; }
-.rating-record-attribution summary { margin-top: 6px; color: #e7d7b4; font-size: 11px; cursor: pointer; }
+.rating-record-attribution { margin: 4px 0 0; }
+.rating-record-attribution summary { display: list-item; padding: 10px 0; color: #e7d7b4; font-size: 11px; cursor: pointer; }
 .rating-discussion { margin: 18px 0; color: #ead9b9; font-size: 14px; line-height: 1.7; }
 .rating-gallery {
  box-sizing: border-box;
@@ -271,6 +272,10 @@ body.reduce-motion .rating-result-theater .rating-door-b.is-open{transform:rotat
 .rating-game[data-exhibition="historical"] .rating-suspense-sub { margin: 7px 0 0; }
 .rating-game[data-exhibition="historical"] .rating-answer-reveal { margin: 12px 0; text-align: left; }
 .rating-your-result { margin: -7px 0 12px; color: #ded1b6; font-size: 14px; }
+.rating-game[data-exhibition="historical"] .rating-standing { grid-template-columns: 28px minmax(0,1fr) auto; padding: 9px; }
+.rating-game[data-exhibition="historical"] .rating-rank-label { grid-column: 3; grid-row: 1; }
+.rating-game[data-exhibition="historical"] .rating-score { grid-column: 2 / 4; }
+.rating-game[data-exhibition="historical"] .rating-reveal-trigger { margin-block: 14px 20px; }
 @media(max-width:420px) {
  .rating-screen { padding: 12px; }
  .rating-game { padding: 13px; }

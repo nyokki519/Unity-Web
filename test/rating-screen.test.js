@@ -138,5 +138,8 @@ test('historical reveal shows the correct choice, then both work records, then c
  const links=nodes.filter(n=>n.tagName==='A');
  assert.deepEqual(links.map(n=>n.href),['https://museum.example/1','https://museum.example/2']);
  assert.ok(links.every(n=>nodes.indexOf(n)>context));
- assert.ok(nodes.findIndex(n=>n.textContent==='Work B · Artist B')>context);
+ const original=nodes.find(n=>n.textContent==='Work B · Artist B');
+ assert.equal(original.parentElement.tagName,'DETAILS');
+ assert.ok(nodes.indexOf(original)>context);
+ assert.ok(links.every(link=>link.parentElement.tagName==='LI'));
 }));
