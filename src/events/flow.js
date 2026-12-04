@@ -51,6 +51,7 @@ export function executeEvent(room,id,msg,now){
   case 'event_config':if(e.phase!=='RULES')fail('BAD_PHASE');e.options=optionsFor(e.gameId,{...msg.options,practice:room.settings.eventOptions?.practice===true});break;
   case 'event_switch':
    if(room.settings.eventOptions?.practice)fail('BAD_PHASE');
+   if(msg.gameId==='RATING'&&Object.values(room.players).filter(player=>!player.left).length>10)fail('ROOM_FULL');
    e.gameId=msg.gameId;e.options=optionsFor(msg.gameId,{...msg.options,practice:false});
    if(e.gameId!=='RATING'&&!e.questions.length)e.questions=structuredClone(eventQuestions.filter(q=>q.game!=='RATING'));
    e.roundIndex=0;rules(e);room.phase='EVENT';room.endedAt=null;break;

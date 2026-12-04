@@ -104,6 +104,17 @@ test('RATING loads the editable pool only after first switching to another event
  }finally{f.store.close();}
 });
 
+test('an existing event uses the Rating seat limit only while the room plays Rating',()=>{
+ const f=fixture(10,'BOUNDARY');try{
+  f.cmd('event_switch',{gameId:'RATING'});
+  assert.throws(()=>f.engine.join(f.host.code,'11人目'),e=>e.code==='ROOM_FULL');
+  f.cmd('event_switch',{gameId:'BOUNDARY'});
+  assert.ok(f.engine.join(f.host.code,'11人目'));
+  assert.throws(()=>f.cmd('event_switch',{gameId:'RATING'}),e=>e.code==='ROOM_FULL');
+  assert.equal(f.room.event.gameId,'BOUNDARY');
+ }finally{f.store.close();}
+});
+
 test('RATING rooms use the current catalogue even after restoring old options and problem data',()=>{
  const f=fixture(2,'RATING');try{
   f.room.event.questions=[{id:'old-generated',game:'RATING',prompt:'古い問題'}];
