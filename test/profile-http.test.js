@@ -1,0 +1,34 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtempSync,rmSync} from 'node:fs';
+import {join} from 'node:path';
+import {tmpdir} from 'node:os';
+import {createApp} from '../src/server.js';
+
+const profile = name => ({
+  name,work:'会社員',effort:'英語学習',goal:'世界一周',values:'誠実さ',
+  hobbies:'カフェ巡り',lookingFor:'一緒に成長できる人',canHelp:'写真撮影',
+  goals:['新しい出会い','学び・成長']
+});
+const post=async(base,path,body)=>fetch(base+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+test('profile room HTTP flow keeps drafts private and publishes to other room members',async()=>{
+ const dir=mkdtempSync(join(tmpdir(),'unity-profile-http-')),path=join(dir,'rooms.sqlite'),app=createApp({database:path});
+ try{
+  await new Promise(resolve=>app.server.listen(0,'127.0.0.1',resolve));
+  const base=`http://127.0.0.1:${app.server.address().port}`;
+  const created=await (await post(base,'/api/profile/rooms',{name:'Host'})).json();
+  assert.match(created.code,/^\\d{4}$/);
+  const joined=await (await post(base,`/api/profile/rooms/${created.code}/join`,{name:'Guest'})).json();
+  const getState=async(session)=>fetch(`${base}/api/profile/rooms/${session.code}?memberId=${session.memberId}`,{headers:{Authorization:`Bearer ${session.token}`}}).then(r=>r.json());
+  assert.equal((await getState(joined)).participants[0].profile,null);
+  const save=await fetch(`${base}/api/profile/rooms/${created.code}/profile`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({memberId:created.memberId,token:created.token,profile:profile('Host')})});
+  assert.equal(save.status,200);
+  assert.equal((await getState(joined)).participants[0].profile,null);
+  const publish=await post(base,`/api/profile/rooms/${created.code}/publish`,{memberId:created.memberId,token:created.token});
+  assert.equal(publish.status,200);
+  assert.equal((await getState(joined)).participants[0].profile.name,'Host');
+  const qr=await fetch(`${base}/api/profile/qr?room=${created.code}`);
+  assert.equal(qr.status,200);assert.match(qr.headers.get('content-type'),/image\\/svg\\+xml/);
+  const page=await fetch(base+'/profile.html');assert.equal(page.status,200);assert.match(await page.text(),/自己紹介ルーム/);
+ }finally{await app.close();rmSync(dir,{recursive:true,force:true});}
+});
