@@ -4,14 +4,21 @@ export const PROFILE_IMAGE_FIELDS = [
   ['effort', '今、頑張っていること'],
   ['goal', 'これからの夢・目標'],
   ['values', '大切にしている価値観'],
-  ['hobbies', '趣味・好きなこと'],
-  ['lookingFor', 'どんな人と出会いたい？'],
-  ['canHelp', '自分が誰かの力になれること'],
+  ['hobbies', '趣味・好きなこと（プライベートもOK！）'],
+  ['lookingFor', 'どんな人と出会いたい？（つながりたい人・一緒にやりたいことなど）'],
+  ['canHelp', '自分が誰かの力になれること（得意なこと・経験・提供できること）'],
+];
+
+export const PROFILE_IMAGE_GOALS = [
+  '新しい出会い', '友達・趣味仲間', '仕事のつながり',
+  '新しい価値観', '学び・成長', '楽しい時間',
 ];
 
 export function wrapProfileText(value, maxWidth, measure) {
   const output = [];
-  for (const paragraph of String(value ?? '').split(/\\r?\\n/)) {
+  const paragraphs = String(value ?? '').replace(/\r\n?/g, '\n').split('\n');
+  for (const paragraph of paragraphs) {
+    if (!paragraph) { output.push(''); continue; }
     let line = '';
     for (const character of Array.from(paragraph)) {
       const candidate = line + character;
@@ -26,60 +33,56 @@ export function wrapProfileText(value, maxWidth, measure) {
 }
 
 export function getProfileImageLayout(profile, measureText) {
-  const width = 1240;
-  const padding = 88;
-  const cardWidth = width - padding * 2;
-  const innerWidth = cardWidth - 104;
-  const heroHeight = 310;
-  const labelFont = 22;
-  const fieldGap = 18;
-  let y = 330;
+  const width = 1200;
+  const padding = 62;
+  const contentWidth = width - padding * 2;
+  const labelFont = 27;
+  const answerFont = 27;
+  const labelLine = 38;
+  const answerLine = 42;
+  const fields = [];
+  let y = 318;
 
-  const fields = PROFILE_IMAGE_FIELDS.map(([key, label], index) => {
-    const isName = key === 'name';
-    const fontSize = isName ? 34 : 28;
-    const lineHeight = isName ? 48 : 42;
-    const lines = wrapProfileText(profile?.[key] || '', innerWidth,
-      value => measureText(value, fontSize, 500));
-    const labelY = y + 23;
-    const textY = y + 68;
-    const height = Math.max(136, 92 + lines.length * lineHeight);
-    const field = {
-      index: index + 1, key, label, x: padding, y, width: cardWidth, height,
-      textX: padding + 30, labelY, textY, lines, fontSize, lineHeight,
-      labelFont,
-    };
-    y += height + fieldGap;
-    return field;
+  PROFILE_IMAGE_FIELDS.forEach(([key, label], index) => {
+    const labelLines = wrapProfileText(label, contentWidth - 18,
+      value => measureText(value, labelFont, 500, 'serif'));
+    const answer = String(profile?.[key] ?? '').trim();
+    const lines = wrapProfileText(answer, contentWidth - 52,
+      value => measureText(value, answerFont, 400, 'sans'));
+    const labelY = y;
+    const boxY = labelY + labelLines.length * labelLine + 9;
+    const minBoxHeight = key === 'values' || key === 'lookingFor' || key === 'canHelp' ? 92 : 58;
+    const boxHeight = Math.max(minBoxHeight, 30 + Math.max(1, lines.length) * answerLine);
+    fields.push({
+      index: index + 1, key, label, labelLines, lines,
+      x: padding, y: boxY, width: contentWidth, height: boxHeight,
+      labelY, labelFont, answerFont, labelLine, answerLine,
+      textX: padding + 24, textY: boxY + 15,
+    });
+    y = boxY + boxHeight + 21;
   });
 
-  const goals = (Array.isArray(profile?.goals) ? profile.goals : []).slice(0, 6);
-  const chipFont = 20;
-  const chipHeight = 46;
-  const chipGap = 12;
-  const chipPad = 36;
-  const chipStartX = padding + 28;
-  const chipStartY = y + 112;
-  const chipMaxX = width - padding - 28;
-  const chips = [];
-  let chipX = chipStartX;
-  let chipY = chipStartY;
-  for (const value of goals) {
-    const chipWidth = Math.ceil(measureText(value, chipFont, 500) + chipPad);
-    if (chipX > chipStartX && chipX + chipWidth > chipMaxX) {
-      chipX = chipStartX;
-      chipY += chipHeight + chipGap;
-    }
-    chips.push({ value, x: chipX, y: chipY, width: chipWidth, height: chipHeight });
-    chipX += chipWidth + chipGap;
-  }
-  const rows = chips.length ? Math.max(...chips.map(chip => chip.y)) - chipStartY : -chipHeight - chipGap;
-  const goalsTop = y;
-  const goalsHeight = 112 + (chips.length ? rows + chipHeight : 0) + 28;
-  const footerY = goalsTop + goalsHeight + 42;
-
+  const goalsTop = y + 6;
+  const goalsHeaderHeight = 76;
+  const goalsPadX = 28;
+  const goalsPadY = 22;
+  const colGap = 22;
+  const colWidth = (contentWidth - goalsPadX * 2 - colGap * 2) / 3;
+  const rowHeight = 58;
+  const goals = PROFILE_IMAGE_GOALS.map((value, index) => {
+    const col = index % 3;
+    const row = Math.floor(index / 3);
+    return {
+      value, selected: (Array.isArray(profile?.goals) ? profile.goals : []).includes(value),
+      x: padding + goalsPadX + col * (colWidth + colGap),
+      y: goalsTop + goalsHeaderHeight + goalsPadY + row * rowHeight,
+      width: colWidth, height: 42,
+    };
+  });
+  const goalsHeight = goalsHeaderHeight + goalsPadY * 2 + rowHeight * 2;
+  const footerY = goalsTop + goalsHeight + 62;
   return {
-    width, height: footerY + 100, padding, cardWidth, heroHeight,
-    fields, goals, chips, goalsTop, goalsHeight, footerY,
+    width, height: footerY + 112, padding, contentWidth,
+    fields, goals, goalsTop, goalsHeight, footerY,
   };
 }
