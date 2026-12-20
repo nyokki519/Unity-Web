@@ -9,7 +9,7 @@ test('both Unity MIX top-page logo variants blend into their surrounding surface
  const html=await readFile(new URL('public/index.html',root),'utf8');
  const dom=await readFile(new URL('public/js/dom.js',root),'utf8');
  assert.match(css,/\.brand img\{[^}]*mix-blend-mode:multiply/);
- assert.match(css,/\.unity-logo\{[^}]*mix-blend-mode:multiply/);
+ assert.match(css,/\.home-visual>\.unity-logo\{[^}]*mix-blend-mode:multiply/);\n assert.doesNotMatch(css,/\.unity-logo\{[^}]*mix-blend-mode:multiply/);
  assert.match(html,/<a class="brand"[^>]*>\s*<img src="\/assets\/unity-mark\.webp"/);
  assert.match(dom,/n\.src='\/assets\/unity-mark\.webp'/);
 });
