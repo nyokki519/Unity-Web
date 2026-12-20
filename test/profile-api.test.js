@@ -94,3 +94,21 @@ test('published profile becomes visible to every room member and hides after edi
     await app.close();
   }
 });
+
+test('published state is available to another member immediately after the publish transaction',async()=>{
+ const app=createApp({database:':memory:'});await new Promise(resolve=>app.server.listen(0,'127.0.0.1',resolve));
+ const base=`http://127.0.0.1:${app.server.address().port}`;
+ const send=async(path,method,body,token)=>{const response=await fetch(base+path,{method,headers:{'Content-Type':'application/json',...(token?{Authorization:`Bearer ${token}`}:{})},body:body?JSON.stringify(body):undefined,cache:'no-store'});return{status:response.status,data:await response.json(),headers:Object.fromEntries(response.headers.entries())};};
+ try{
+  const created=await send('/api/profile/rooms','POST',{name:'Host'}),host=created.data;
+  const joined=await send(`/api/profile/rooms/${host.code}/join`,'POST',{name:'Guest'}),guest=joined.data;
+  const profile={name:'Host',work:'Designer',effort:'Reading',goal:'Build a community',values:'Kindness',hobbies:'Coffee',lookingFor:'Friends',canHelp:'Design',goals:['新しい出会い']};
+  assert.equal((await send(`/api/profile/rooms/${host.code}/profile`,'PUT',{memberId:host.memberId,token:host.token,profile})).status,200);
+  const published=await send(`/api/profile/rooms/${host.code}/publish`,'POST',{memberId:host.memberId,token:host.token});
+  assert.equal(published.status,200);assert.deepEqual(published.data,{published:true});
+  const read=await send(`/api/profile/rooms/${host.code}?memberId=${guest.memberId}`,'GET',null,guest.token);
+  const hostView=read.data.participants.find(person=>person.id===host.memberId);
+  assert.equal(read.status,200);assert.equal(hostView.published,true);assert.deepEqual(hostView.profile,profile);
+  assert.equal(read.headers['cache-control'],'no-store');
+ }finally{await app.close();}
+});
