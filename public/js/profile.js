@@ -38,112 +38,75 @@ async function buildImage(p){
  ctx.setTransform(scale,0,0,scale,0,0);
  ctx.imageSmoothingEnabled=true;
  ctx.imageSmoothingQuality='high';
-
  const loadImage=src=>new Promise(resolve=>{
   const image=new Image();
   image.onload=()=>resolve(image);
   image.onerror=()=>resolve(null);
   image.src=src;
  });
- const [photo,logo]=await Promise.all([
+ const [photo,mark]=await Promise.all([
   loadImage('/rating/verified/real-coffee.jpg'),
-  loadImage('/assets/unity-logo.webp')
+  loadImage('/assets/unity-mark.webp')
  ]);
- const colors={paper:'#f4efe5',card:'rgba(255,253,248,.94)',ink:'#403329',muted:'#89796b',line:'#ded2c3',accent:'#ad7259',accentSoft:'rgba(238,224,211,.94)'};
- ctx.fillStyle=colors.paper;
- ctx.fillRect(0,0,layout.width,layout.height);
+ const C={paper:'#f5f0e7',paper2:'#eee5d8',ink:'#342a24',muted:'#827367',line:'#d8cabc',accent:'#a96f55',white:'#fffdf8'};
+ const rr=(x,y,w,h,r)=>{
+  ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();
+ };
+ const text=(value,x,y,font,color,align='left')=>{
+  ctx.font=font;ctx.fillStyle=color;ctx.textAlign=align;ctx.textBaseline='top';ctx.fillText(value,x,y);
+ };
+ // Warm paper base; the cafe photograph is deliberately visible in the editorial masthead.
+ ctx.fillStyle=C.paper;ctx.fillRect(0,0,layout.width,layout.height);
  if(photo){
-  const ratio=Math.max(layout.width/photo.width,layout.height/photo.height);
+  const ratio=Math.max(layout.width/photo.width,layout.heroHeight/photo.height);
   const w=photo.width*ratio,h=photo.height*ratio;
-  ctx.save();ctx.globalAlpha=.22;
-  ctx.drawImage(photo,(layout.width-w)/2,(layout.height-h)/2,w,h);
+  ctx.save();ctx.beginPath();ctx.rect(0,0,layout.width,layout.heroHeight);ctx.clip();
+  ctx.drawImage(photo,(layout.width-w)/2,(layout.heroHeight-h)/2,w,h);
+  ctx.fillStyle='rgba(244,237,225,.48)';ctx.fillRect(0,0,layout.width,layout.heroHeight);
   ctx.restore();
- }
- ctx.fillStyle='rgba(248,245,238,.82)';
- ctx.fillRect(0,0,layout.width,layout.height);
- ctx.fillStyle=colors.accent;
- ctx.fillRect(0,0,layout.width,7);
- ctx.strokeStyle='rgba(173,114,89,.34)';
- ctx.lineWidth=1;
- ctx.strokeRect(24,24,layout.width-48,layout.height-48);
-
- const roundedRect=(x,y,w,h,r)=>{
-  ctx.beginPath();
-  ctx.moveTo(x+r,y);
-  ctx.arcTo(x+w,y,x+w,y+h,r);
-  ctx.arcTo(x+w,y+h,x,y+h,r);
-  ctx.arcTo(x,y+h,x,y,r);
-  ctx.arcTo(x,y,x+w,y,r);
-  ctx.closePath();
- };
- const card=(x,y,w,h,fill=colors.card)=>{
-  roundedRect(x,y,w,h,8);
-  ctx.fillStyle=fill;ctx.fill();
-  ctx.strokeStyle=colors.line;ctx.lineWidth=1.25;ctx.stroke();
-  ctx.fillStyle=colors.accent;ctx.fillRect(x,y+13,3,h-26);
- };
-
- ctx.textAlign='left';
- ctx.textBaseline='top';
- if(logo){
-  const logoWidth=190,logoHeight=logo.height*(logoWidth/logo.width);
-  ctx.drawImage(logo,layout.padding,48,logoWidth,logoHeight);
  }else{
-  ctx.fillStyle=colors.ink;
-  ctx.font='600 30px "Yu Mincho","Hiragino Mincho ProN",serif';
-  ctx.fillText('Unity',layout.padding,52);
+  ctx.fillStyle=C.paper2;ctx.fillRect(0,0,layout.width,layout.heroHeight);
  }
- ctx.textAlign='right';
- ctx.fillStyle=colors.accent;
- ctx.font='600 17px "Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif';
- ctx.fillText('CAFE COMMUNITY  /  PROFILE',layout.width-layout.padding,64);
- ctx.textAlign='left';
- ctx.fillStyle=colors.ink;
- ctx.font='600 48px "Yu Mincho","Hiragino Mincho ProN",serif';
- ctx.fillText('自己紹介シート',layout.padding,126);
- ctx.fillStyle=colors.muted;
- ctx.font='400 19px "Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif';
- ctx.fillText('好きなこと、これからのこと。あなたらしさを少しずつ。',layout.padding,190);
- ctx.strokeStyle='rgba(173,114,89,.48)';
- ctx.beginPath();ctx.moveTo(layout.padding,224);ctx.lineTo(layout.width-layout.padding,224);ctx.stroke();
-
+ // A clean paper panel rises over the photo, keeping the title readable without hiding the image.
+ ctx.fillStyle=C.paper;ctx.fillRect(0,layout.heroHeight-28,layout.width,layout.height-layout.heroHeight+28);
+ ctx.fillStyle=C.accent;ctx.fillRect(0,0,layout.width,7);
+ ctx.strokeStyle='rgba(169,111,85,.42)';ctx.lineWidth=1;
+ ctx.strokeRect(24,24,layout.width-48,layout.height-48);
+ // Brand mark is isolated in the masthead; it never sits behind or beside the title.
+ if(mark){ctx.drawImage(mark,layout.width-layout.padding-58,48,58,58);}
+ text('UNITY',layout.width-layout.padding-72,119,'600 17px "Yu Gothic",sans-serif',C.ink,'right');
+ text('CAFE COMMUNITY  /  PROFILE',layout.width-layout.padding,151,'600 15px "Yu Gothic",sans-serif',C.accent,'right');
+ text('A PLACE TO MEET, CONNECT & GROW',layout.padding,56,'600 16px "Yu Gothic",sans-serif',C.accent);
+ text('自己紹介シート',layout.padding,142,'600 54px "Yu Mincho","Hiragino Mincho ProN",serif',C.ink);
+ text('好きなこと、これからのこと。あなたらしさを少しずつ。',layout.padding,216,'400 20px "Yu Gothic",sans-serif','#65584d');
+ ctx.strokeStyle='rgba(169,111,85,.58)';ctx.beginPath();ctx.moveTo(layout.padding,275);ctx.lineTo(layout.width-layout.padding,275);ctx.stroke();
+ // Numbered editorial cards: consistent label baseline and a separately measured answer area.
  for(const field of layout.fields){
-  card(field.x,field.y,field.width,field.height);
-  ctx.fillStyle=colors.accent;
-  ctx.font=`600 ${field.labelFont}px "Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif`;
-  ctx.fillText(field.label,field.textX,field.labelY);
-  ctx.fillStyle=colors.ink;
-  ctx.font=`500 ${field.fontSize}px "Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif`;
-  field.lines.forEach((line,index)=>ctx.fillText(line,field.textX,field.textY+index*field.lineHeight));
+  ctx.save();ctx.shadowColor='rgba(68,48,35,.055)';ctx.shadowBlur=12;ctx.shadowOffsetY=4;
+  rr(field.x,field.y,field.width,field.height,7);ctx.fillStyle='rgba(255,253,248,.97)';ctx.fill();
+  ctx.restore();
+  rr(field.x,field.y,field.width,field.height,7);ctx.strokeStyle=C.line;ctx.lineWidth=1.2;ctx.stroke();
+  ctx.fillStyle=C.accent;ctx.fillRect(field.x,field.y+15,3,field.height-30);
+  text(String(field.index).padStart(2,'0'),field.textX,field.labelY,'600 15px "Yu Gothic",sans-serif',C.accent);
+  text(field.label,field.textX+38,field.labelY-2,`600 ${field.labelFont}px "Yu Gothic",sans-serif`,C.accent);
+  field.lines.forEach((line,i)=>text(line,field.textX,field.textY+i*field.lineHeight,`500 ${field.fontSize}px "Yu Gothic","Hiragino Kaku Gothic ProN",sans-serif`,C.ink));
  }
-
- card(layout.padding,layout.goalsTop,layout.cardWidth,layout.goalsHeight,colors.accentSoft);
- ctx.fillStyle=colors.ink;
- ctx.font='600 23px "Yu Mincho","Hiragino Mincho ProN",serif';
- ctx.fillText('今日のカフェ会で得たいこと',layout.padding+28,layout.goalsTop+24);
- ctx.fillStyle=colors.muted;
- ctx.font='400 15px "Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif';
- ctx.fillText('WHAT I HOPE TO FIND',layout.padding+28,layout.goalsTop+54);
+ // The final card has its own measured heading area; chips always begin below it.
+ rr(layout.padding,layout.goalsTop,layout.cardWidth,layout.goalsHeight,7);
+ ctx.fillStyle='#e9d9ca';ctx.fill();
+ ctx.strokeStyle='#d5c0ae';ctx.lineWidth=1.2;ctx.stroke();
+ ctx.fillStyle=C.accent;ctx.fillRect(layout.padding,layout.goalsTop+15,3,layout.goalsHeight-30);
+ text('TODAY AT UNITY',layout.padding+28,layout.goalsTop+22,'600 14px "Yu Gothic",sans-serif',C.accent);
+ text('今日のカフェ会で得たいこと',layout.padding+28,layout.goalsTop+47,'600 25px "Yu Mincho","Hiragino Mincho ProN",serif',C.ink);
  for(const chip of layout.chips){
-  roundedRect(chip.x,chip.y,chip.width,chip.height,5);
-  ctx.fillStyle='rgba(255,253,248,.96)';ctx.fill();
-  ctx.strokeStyle='#d8c5b5';ctx.lineWidth=1.2;ctx.stroke();
-  ctx.fillStyle=colors.ink;
-  ctx.font='500 21px "Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif';
-  ctx.textBaseline='middle';
-  ctx.fillText(chip.value,chip.x+20,chip.y+chip.height/2);
-  ctx.textBaseline='top';
+  rr(chip.x,chip.y,chip.width,chip.height,5);ctx.fillStyle=C.white;ctx.fill();
+  ctx.strokeStyle='#d2bca9';ctx.lineWidth=1.2;ctx.stroke();
+  text(chip.value,chip.x+18,chip.y+12,'500 20px "Yu Gothic",sans-serif',C.ink);
  }
-
- ctx.strokeStyle='rgba(173,114,89,.48)';ctx.lineWidth=1;
+ ctx.strokeStyle='rgba(169,111,85,.55)';ctx.lineWidth=1;
  ctx.beginPath();ctx.moveTo(layout.padding,layout.footerY);ctx.lineTo(layout.width-layout.padding,layout.footerY);ctx.stroke();
- ctx.fillStyle=colors.ink;
- ctx.font='500 17px "Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif';
- ctx.fillText('Unity  ·  Meet. Connect. Grow.',layout.padding,layout.footerY+28);
- ctx.textAlign='right';
- ctx.fillStyle=colors.muted;
- ctx.font='500 15px "Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif';
- ctx.fillText('A COMMUNITY TO CONNECT',layout.width-layout.padding,layout.footerY+28);
+ text('Unity  ·  Meet. Connect. Grow.',layout.padding,layout.footerY+27,'500 17px "Yu Gothic",sans-serif',C.ink);
+ text('A COMMUNITY TO CONNECT',layout.width-layout.padding,layout.footerY+30,'500 14px "Yu Gothic",sans-serif',C.muted,'right');
  return await new Promise((resolve,reject)=>{
   canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('画像を作成できませんでした。')),'image/png');
  });
