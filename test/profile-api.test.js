@@ -76,6 +76,8 @@ test('published profile becomes visible to every room member and hides after edi
 
     const guestState = await send(`/api/profile/rooms/${host.code}?memberId=${guest.memberId}`, 'GET', null, guest.token);
     assert.equal(guestState.status, 200);
+    assert.equal(guestState.data.participants.find(person => person.id === host.memberId).published, true, 'fresh state must expose the latest published flag');
+    assert.equal(guestState.status, 200);
     const visible = guestState.data.participants.find(person => person.id === host.memberId);
     assert.equal(visible.published, true);
     assert.deepEqual(visible.profile.goals, ['新しい出会い']);
