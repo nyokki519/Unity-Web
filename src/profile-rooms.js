@@ -83,10 +83,11 @@ export class ProfileRooms {
     } catch(e) { this.db.exec('ROLLBACK'); throw e; }
   }
   authenticate(code,memberId,token) {
-    if(typeof token!=='string'||!/^[a-f0-9]{64}$/.test(token)) throw new ProfileError('BAD_SESSION');
     const room=this.db.prepare('SELECT * FROM profile_rooms WHERE code=? AND expires_at>?').get(String(code),Date.now());
+    if(!room) throw new ProfileError('ROOM_NOT_FOUND');
+    if(typeof token!=='string'||!/^[a-f0-9]{64}$/.test(token)) throw new ProfileError('BAD_SESSION');
     const member=this.db.prepare('SELECT * FROM profile_members WHERE id=? AND room_code=?').get(String(memberId),String(code));
-    if(!room||!member||!same(token,member.token_hash)) throw new ProfileError('BAD_SESSION');
+    if(!member||!same(token,member.token_hash)) throw new ProfileError('BAD_SESSION');
     return {room,member};
   }
   touch(code,now=Date.now()){this.db.prepare('UPDATE profile_rooms SET updated_at=?,expires_at=? WHERE code=?').run(now,now+TTL,code);}
