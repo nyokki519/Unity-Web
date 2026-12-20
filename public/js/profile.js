@@ -86,7 +86,6 @@ async function buildImage(p){
   ctx.drawImage(mark,layout.width-160+(maxW-w)/2,66+(maxH-h)/2,w,h);
  }
  drawText('UNITY COMMUNITY',layout.width-102,190,`500 13px ${sans}`,C.muted,'center');
- drawText('好きなこと、これからのこと。あなたらしさを少しずつ。',layout.width/2,289,`400 19px ${sans}`,C.muted,'center');
 
  // Profile fields: labels sit outside the answer frame, matching the supplied editorial reference.
  for(const field of layout.fields){
