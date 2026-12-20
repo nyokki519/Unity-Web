@@ -11,9 +11,9 @@ with sync_playwright() as p:
  browser=p.chromium.launch(**launch_options)
  for width in [1440,1280,768,414,393,390,375]:
   context=browser.new_context(viewport={'width':width,'height':900 if width>700 else 844});page=context.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
-  page.goto(args.url,wait_until='networkidle');expect(page.get_by_role('button',name='ルームをつくる ↗',exact=True)).to_be_visible();assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+  page.goto(args.url,wait_until='networkidle');expect(page.get_by_role('region',name='自己紹介ルーム')).to_be_visible();expect(page.get_by_role('link',name='自己紹介ルームへ ↗',exact=True)).to_be_visible();expect(page.get_by_role('button',name='ルームに参加する ↗',exact=True)).to_be_visible();expect(page.get_by_role('button',name='運営用：ルームをつくる',exact=True)).to_be_visible();assert page.evaluate("(()=>{const p=[...document.querySelectorAll('main [aria-label]')].find(e=>e.getAttribute('aria-label')==='自己紹介ルーム'),g=document.querySelector('.home-copy');return !!p&&!!g&&(p.compareDocumentPosition(g)&Node.DOCUMENT_POSITION_FOLLOWING)!==0})()");assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
   page.screenshot(path=str(out/f'home-{width}.png'),full_page=True)
-  page.get_by_role('button',name='ルームをつくる ↗',exact=True).click();expect(page.locator('form')).to_be_visible();assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+  page.get_by_role('button',name='運営用：ルームをつくる',exact=True).click();expect(page.locator('form')).to_be_visible();assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
   page.screenshot(path=str(out/f'setup-{width}.png'),full_page=True)
   if args.axe and width in [1440,390]:
    page.evaluate(Path(args.axe).read_text());audit=page.evaluate("async()=>{const r=await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}});return r.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)}))}")
@@ -22,7 +22,7 @@ with sync_playwright() as p:
  host_context=browser.new_context(viewport={'width':390,'height':844},accept_downloads=True);guest_context=browser.new_context(viewport={'width':393,'height':852});host=host_context.new_page();guest=guest_context.new_page();errors=[]
  for page in [host,guest]:page.on('pageerror',lambda e:errors.append(str(e)))
  # Create a six-round mixed game through the actual UI.
- host.goto(args.url,wait_until='networkidle');host.get_by_role('button',name='ルームをつくる ↗',exact=True).click();host.locator('input[name=name]').fill('カフェのホスト');host.locator('.setup-advanced summary').click();host.locator('input[name=mode][value=MIX]').check();expect(host.locator('input[name=mode][value=MIX]')).to_be_checked();host.locator('select[name=rounds]').select_option('6');host.locator('form').get_by_role('button',name='ルームをつくる ↗',exact=True).click();expect(host.locator('.room-code')).to_be_visible();code=host.locator('.room-code').inner_text()
+ host.goto(args.url,wait_until='networkidle');host.get_by_role('button',name='運営用：ルームをつくる',exact=True).click();host.locator('input[name=name]').fill('カフェのホスト');host.locator('.setup-advanced summary').click();host.locator('input[name=mode][value=MIX]').check();expect(host.locator('input[name=mode][value=MIX]')).to_be_checked();host.locator('select[name=rounds]').select_option('6');host.locator('form').get_by_role('button',name='ルームをつくる ↗',exact=True).click();expect(host.locator('.room-code')).to_be_visible();code=host.locator('.room-code').inner_text()
  # Simulate a real QR URL: the name form already has the room code.
  guest.goto(args.url+'/?room='+code,wait_until='networkidle');guest.locator('input[name=name]').fill('ゲスト');guest.get_by_role('button',name='参加する ↗',exact=True).click();expect(guest.locator('.room-code')).to_be_visible();expect(host.locator('.player-list li')).to_have_count(2)
  host.get_by_role('button',name='準備できた ✓',exact=True).click();guest.get_by_role('button',name='準備できた ✓',exact=True).click();expect(host.locator('#start-button')).to_be_enabled();host.locator('#start-button').click()
