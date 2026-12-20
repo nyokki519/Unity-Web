@@ -74,7 +74,7 @@ export function createApp({database=process.env.DATA_PATH||resolve('.data/rooms.
         if(!rate(`profile-http:${req.socket.remoteAddress}`,480))return failResponse(res,'RATE_LIMIT',429);
         let data={};
         if(req.method!=='GET'){
-          if(req.method!=='POST'&&req.method!=='PUT')return failResponse(res,'BAD_COMMAND',405);
+          if(req.method!=='POST'&&req.method!=='PUT'&&req.method!=='DELETE')return failResponse(res,'BAD_COMMAND',405);
           let body='',bytes=0;for await(const chunk of req){bytes+=Buffer.byteLength(chunk);if(bytes>8192)return failResponse(res,'BAD_COMMAND',413);body+=chunk;}
           try{data=JSON.parse(body||'{}');}catch{return failResponse(res,'BAD_COMMAND');}
           if(!data||typeof data!=='object'||Array.isArray(data))return failResponse(res,'BAD_COMMAND');
