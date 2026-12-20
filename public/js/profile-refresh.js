@@ -1,23 +1,43 @@
-// Coalesce overlapping refresh requests without returning a stale in-flight result.
-// Any refresh requested while a request is running guarantees one subsequent read.
+// Coalesce overlapping refresh requests and ensure every waiter receives the final read.
+// A queued manual refresh also retries if the automatic poll fails transiently.
 export function createQueuedRefresh(run, isActive = () => true) {
   let inFlight = null;
   let queued = false;
+
   function refresh() {
     if (!isActive()) return Promise.resolve(null);
-    if (inFlight) { queued = true; return inFlight; }
+    if (inFlight) {
+      queued = true;
+      return inFlight;
+    }
+
     let current;
-    const cycle = async () => {
-      let result;
-      do { queued = false; result = await run(); } while (queued && isActive());
-      return result;
-    };
-    current = cycle().finally(async () => {
-      if (inFlight === current) inFlight = null;
-      if (queued && isActive()) { queued = false; await refresh(); }
-    });
+    current = (async () => {
+      try {
+        let result;
+        while (isActive()) {
+          queued = false;
+          try {
+            result = await run();
+          } catch (error) {
+            if (queued && isActive()) continue;
+            throw error;
+          }
+          if (!queued || !isActive()) return result;
+        }
+        return result;
+      } finally {
+        if (inFlight === current) inFlight = null;
+        // Cover a refresh requested at the edge of completion as well.
+        if (queued && isActive()) {
+          queued = false;
+          return await refresh();
+        }
+      }
+    })();
     inFlight = current;
     return current;
   }
+
   return refresh;
 }
