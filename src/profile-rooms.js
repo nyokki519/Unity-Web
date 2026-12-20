@@ -17,7 +17,7 @@ const clean = (value, max) => {
   return text;
 };
 const digest = token => createHash('sha256').update(token).digest();
-const same = (a,b) => { const x=digest(a), y=digest(b); return timingSafeEqual(x,y); };
+const same = (token, storedHash) => timingSafeEqual(digest(token), Buffer.from(storedHash,'hex'));
 
 export class ProfileError extends Error {
   constructor(code) { super(code); this.code=code; }
@@ -28,7 +28,7 @@ export class ProfileRooms {
     this.db = new DatabaseSync(path);
     if (path !== ':memory:') chmodSync(path,0o600);
     this.db.exec(`
-      PRAGMA journal_mode=WAL;
+      PRAGMA foreign_keys=ON;\n      PRAGMA journal_mode=WAL;
       PRAGMA secure_delete=ON;
       CREATE TABLE IF NOT EXISTS profile_rooms(
         code TEXT PRIMARY KEY, host_id TEXT NOT NULL, created_at INTEGER NOT NULL,
@@ -83,7 +83,7 @@ export class ProfileRooms {
     if(typeof token!=='string'||!/^[a-f0-9]{64}$/.test(token)) throw new ProfileError('BAD_SESSION');
     const room=this.db.prepare('SELECT * FROM profile_rooms WHERE code=? AND expires_at>?').get(String(code),Date.now());
     const member=this.db.prepare('SELECT * FROM profile_members WHERE id=? AND room_code=?').get(String(memberId),String(code));
-    if(!room||!member||!same(token,Buffer.from(member.token_hash,'hex').toString('hex'))) throw new ProfileError('BAD_SESSION');
+    if(!room||!member||!same(token,member.token_hash)) throw new ProfileError('BAD_SESSION');
     return {room,member};
   }
   touch(code,now=Date.now()){this.db.prepare('UPDATE profile_rooms SET updated_at=?,expires_at=? WHERE code=?').run(now,now+TTL,code);}
