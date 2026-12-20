@@ -45,10 +45,10 @@ export function getProfileImageLayout(profile, measureText) {
 
   PROFILE_IMAGE_FIELDS.forEach(([key, label], index) => {
     const labelLines = wrapProfileText(label, contentWidth - 18,
-      value => measureText(value, labelFont, 500));
+      value => measureText(value, labelFont, 500, 'serif'));
     const answer = String(profile?.[key] ?? '').trim();
     const lines = wrapProfileText(answer, contentWidth - 52,
-      value => measureText(value, answerFont, 400));
+      value => measureText(value, answerFont, 400, 'sans'));
     const labelY = y;
     const boxY = labelY + labelLines.length * labelLine + 9;
     const minBoxHeight = key === 'values' || key === 'lookingFor' || key === 'canHelp' ? 92 : 58;
