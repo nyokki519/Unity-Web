@@ -67,17 +67,21 @@ export class ProfileRooms {
   }
   join(code,name) {
     this.cleanup();
-    if(!/^\d{4}$/.test(String(code))) throw new ProfileError('ROOM_NOT_FOUND');
-    const room=this.db.prepare('SELECT * FROM profile_rooms WHERE code=? AND expires_at>?').get(String(code),Date.now());
-    if(!room) throw new ProfileError('ROOM_NOT_FOUND');
-    const count=this.db.prepare('SELECT COUNT(*) AS n FROM profile_members WHERE room_code=?').get(String(code)).n;
-    if(count>=MAX_MEMBERS) throw new ProfileError('ROOM_FULL');
-    const base=clean(name,20), names=new Set(this.db.prepare('SELECT name FROM profile_members WHERE room_code=?').all(String(code)).map(x=>x.name));
-    let final=base,n=2;while(names.has(final)) final=`${base} · ${n++}`;
-    const id=randomUUID(),token=randomBytes(32).toString('hex'),now=Date.now();
-    this.db.prepare('INSERT INTO profile_members(id,room_code,name,token_hash,profile_json,published_at,joined_at) VALUES(?,?,?,?,?,?,?)').run(id,String(code),final,digest(token).toString('hex'),JSON.stringify({name:final,goals:[]}),null,now);
-    this.touch(String(code),now);
-    return {code:String(code),memberId:id,token,host:false};
+    if(!/^\\d{4}$/.test(String(code))) throw new ProfileError('ROOM_NOT_FOUND');
+    const base=clean(name,20),now=Date.now(),id=randomUUID(),token=randomBytes(32).toString('hex');
+    this.db.exec('BEGIN IMMEDIATE');
+    try {
+      const room=this.db.prepare('SELECT * FROM profile_rooms WHERE code=? AND expires_at>?').get(String(code),now);
+      if(!room) throw new ProfileError('ROOM_NOT_FOUND');
+      const count=this.db.prepare('SELECT COUNT(*) AS n FROM profile_members WHERE room_code=?').get(String(code)).n;
+      if(count>=MAX_MEMBERS) throw new ProfileError('ROOM_FULL');
+      const names=new Set(this.db.prepare('SELECT name FROM profile_members WHERE room_code=?').all(String(code)).map(x=>x.name));
+      let final=base,n=2;while(names.has(final)) final=`${base} · ${n++}`;
+      this.db.prepare('INSERT INTO profile_members(id,room_code,name,token_hash,profile_json,published_at,joined_at) VALUES(?,?,?,?,?,?,?)').run(id,String(code),final,digest(token).toString('hex'),JSON.stringify({name:final,goals:[]}),null,now);
+      this.touch(String(code),now);
+      this.db.exec('COMMIT');
+      return {code:String(code),memberId:id,token,host:false};
+    } catch(e) { this.db.exec('ROLLBACK'); throw e; }
   }
   authenticate(code,memberId,token) {
     if(typeof token!=='string'||!/^[a-f0-9]{64}$/.test(token)) throw new ProfileError('BAD_SESSION');
@@ -94,7 +98,7 @@ export class ProfileRooms {
     for(const [key,max] of Object.entries(FIELDS)) profile[key]=key==='name'?member.name:clean(input[key],max);
     if(!Array.isArray(input.goals)||input.goals.length<1||input.goals.length>GOALS.length||input.goals.some(x=>!GOALS.includes(x))||new Set(input.goals).size!==input.goals.length) throw new ProfileError('BAD_PROFILE');
     profile.goals=input.goals;
-    this.db.prepare('UPDATE profile_members SET profile_json=?,published_at=NULL WHERE id=? AND room_code=?').run(JSON.stringify(profile),memberId,code);
+    const serialized=JSON.stringify(profile);if(serialized!==member.profile_json)this.db.prepare('UPDATE profile_members SET profile_json=?,published_at=NULL WHERE id=? AND room_code=?').run(serialized,memberId,code);
     this.touch(code);
     return {saved:true};
   }
