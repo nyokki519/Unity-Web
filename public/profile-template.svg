@@ -19,7 +19,7 @@
 <text x="512" y="211" class="jp" font-size="68" text-anchor="middle" font-weight="600" letter-spacing="5">自己紹介シート</text>
 <path d="M350 235 Q512 250 674 235 L650 282 Q512 296 374 282Z" fill="#a17c5e"/>
 <text x="512" y="270" class="jp" font-size="29" text-anchor="middle" fill="#fffaf0" style="fill:#fffaf0;letter-spacing:5px">出会いと成長</text>
-<image href="/assets/unity-mark.webp" x="805" y="52" width="145" height="145" preserveAspectRatio="xMidYMid meet"/>
+<image href="/assets/unity-logo.webp" x="805" y="52" width="145" height="145" preserveAspectRatio="xMidYMid meet"/>
 <g class="jp label">
  <text x="58" y="333">お名前（ニックネーム）</text>
  <text x="58" y="455">お仕事・今取り組んでいること</text>
