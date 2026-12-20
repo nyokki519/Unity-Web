@@ -28,7 +28,7 @@ test('profile room HTTP flow keeps drafts private and publishes to other room me
   assert.equal(publish.status,200);
   assert.equal((await getState(joined)).participants[0].profile.name,'Host');
   const qr=await fetch(`${base}/api/profile/qr?room=${created.code}`);
-  assert.equal(qr.status,200);assert.match(qr.headers.get('content-type'),/image\\/svg\\+xml/);
+  assert.equal(qr.status,200);assert.match(qr.headers.get('content-type'),/image\/svg\+xml/);
   const page=await fetch(base+'/profile.html');assert.equal(page.status,200);assert.match(await page.text(),/自己紹介ルーム/);
  }finally{await app.close();rmSync(dir,{recursive:true,force:true});}
 });
