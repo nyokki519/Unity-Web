@@ -149,13 +149,16 @@ async function enterRoom(){clearInterval(pollTimer);const url=new URL(location.h
 async function refresh(){if(!session)return;if(refreshPromise){refreshQueued=true;return refreshPromise;}const currentSession=session;refreshPromise=(async()=>{const next=await request(`/api/profile/rooms/${currentSession.code}?memberId=${encodeURIComponent(currentSession.memberId)}`);if(session!==currentSession)return;state=next;pollErrorNotified=false;if(!previewOpen)renderRoom();return state;})();try{return await refreshPromise;}finally{refreshPromise=null;if(refreshQueued){refreshQueued=false;if(session)refresh().catch(handleRoomRefreshError);}}}
 async function refreshLatest(){
  if(!session)return state;
- if(refreshPromise){
-  refreshQueued=true;
-  await refreshPromise;
-  while(refreshPromise){const pending=refreshPromise;await pending;}
-  return state;
+ if(!refreshPromise)return refresh();
+ let latestError=null;
+ refreshQueued=true;
+ try{await refreshPromise;}catch(error){latestError=error;}
+ while(refreshPromise){
+  const pending=refreshPromise;
+  try{await pending;latestError=null;}catch(error){latestError=error;}
  }
- return refresh();
+ if(latestError)throw latestError;
+ return state;
 }
 function fillParticipantCards(cards){
  cards.replaceChildren();
