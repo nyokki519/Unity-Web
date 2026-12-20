@@ -5,7 +5,7 @@ import { getProfileImageLayout, wrapProfileText } from '../public/js/profile-ima
 const measure = (text, fontSize) => Array.from(text).length * fontSize;
 
 test('profile image text wraps within the card width and preserves manual paragraphs', () => {
-  const lines = wrapProfileText('あ'.repeat(90) + '\\n次の段落', 100, text => Array.from(text).length * 10);
+  const lines = wrapProfileText('あ'.repeat(90) + '\n次の段落', 100, text => Array.from(text).length * 10);
   assert.deepEqual(lines, ['あ'.repeat(10), 'あ'.repeat(10), 'あ'.repeat(10), 'あ'.repeat(10), 'あ'.repeat(10), 'あ'.repeat(10), 'あ'.repeat(10), 'あ'.repeat(10), 'あ'.repeat(10), '次の段落']);
 });
 
