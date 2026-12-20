@@ -52,18 +52,17 @@ export class ProfileRooms {
   }
   create(name) {
     this.cleanup();
-    const memberName=clean(name,20);
-    let code;
-    for(let i=0;i<100;i++){const c=String(randomInt(1000,10000));if(!this.db.prepare('SELECT 1 FROM profile_rooms WHERE code=?').get(c)){code=c;break;}}
-    if(!code) throw new ProfileError('SERVER_FULL');
-    const now=Date.now(), id=randomUUID(), token=randomBytes(32).toString('hex');
+    const memberName=clean(name,20),now=Date.now(),id=randomUUID(),token=randomBytes(32).toString('hex');
     this.db.exec('BEGIN IMMEDIATE');
     try {
+      let code;
+      for(let i=0;i<100;i++){const candidate=String(randomInt(1000,10000));if(!this.db.prepare('SELECT 1 FROM profile_rooms WHERE code=?').get(candidate)){code=candidate;break;}}
+      if(!code) throw new ProfileError('SERVER_FULL');
       this.db.prepare('INSERT INTO profile_rooms(code,host_id,created_at,updated_at,expires_at) VALUES(?,?,?,?,?)').run(code,id,now,now,now+TTL);
       this.db.prepare('INSERT INTO profile_members(id,room_code,name,token_hash,profile_json,published_at,joined_at) VALUES(?,?,?,?,?,?,?)').run(id,code,memberName,digest(token).toString('hex'),JSON.stringify({name:memberName,goals:[]}),null,now);
       this.db.exec('COMMIT');
+      return {code,memberId:id,token,host:true};
     } catch(e) { this.db.exec('ROLLBACK'); throw e; }
-    return {code,memberId:id,token,host:true};
   }
   join(code,name) {
     this.cleanup();
