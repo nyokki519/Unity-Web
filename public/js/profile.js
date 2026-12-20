@@ -1,3 +1,4 @@
+import { getProfileImageLayout } from './profile-image-layout.js';
 const $=(s,r=document)=>r.querySelector(s);
 const app=$('#profile-app'),toastNode=$('#profile-toast');
 const GOALS=['新しい出会い','友達・趣味仲間','仕事のつながり','新しい価値観','学び・成長','楽しい時間'];
@@ -21,10 +22,92 @@ function makeForm(p){const form=node('form','profile-form');const examples={work
 const group=node('fieldset','');group.style.border='0';group.style.padding='0';group.append(node('legend','field-label','今日のカフェ会で得たいこと（複数選択OK）'));const choices=node('div','profile-goals');for(const value of GOALS){const label=node('label','profile-goal');const check=node('input');check.type='checkbox';check.name='goals';check.value=value;check.checked=(p?.goals||[]).includes(value);label.append(check,node('span','',value));choices.append(label);}group.append(choices);form.append(group);return form;}
 function readForm(form){const data=Object.fromEntries(KEYS.map(k=>[k,form.elements[k].value.trim()]));data.goals=[...form.querySelectorAll('input[name=goals]:checked')].map(x=>x.value);return data;}
 function formValid(p){return KEYS.every(k=>p[k])&&p.goals.length>0;}
-function buildImage(p){return new Promise(async(resolve,reject)=>{try{const image=new Image();image.src='/profile-template.webp';await image.decode();const canvas=document.createElement('canvas');canvas.width=1055;canvas.height=1491;const ctx=canvas.getContext('2d');ctx.imageSmoothingQuality='high';ctx.drawImage(image,0,0,canvas.width,canvas.height);const fields=[['name',102,308,850,34,26],['work',102,400,850,36,24],['effort',102,491,850,36,24],['goal',102,580,850,36,24],['values',102,686,850,68,22],['hobbies',102,793,850,40,22],['lookingFor',102,905,850,76,20],['canHelp',102,1054,850,92,20]];ctx.fillStyle='#4b3829';ctx.textBaseline='middle';for(const [key,x,y,w,h,size] of fields){const value=p[key];let font=size,lines=[];for(;font>=14;font--){ctx.font=`600 ${font}px "Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif`;lines=wrapText(ctx,value,w);if(lines.length*font*1.42<=h)break;}if(lines.length*font*1.42>h)throw new Error('文字数が多すぎます。文章を短くしてください。');ctx.font=`600 ${font}px "Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif`;lines.forEach((line,i)=>ctx.fillText(line,x,y+(i-(lines.length-1)/2)*font*1.42));}
-const checks=[[115,1216],[386,1216],[684,1216],[115,1269],[386,1269],[684,1269]];p.goals.forEach(g=>{const i=GOALS.indexOf(g),[x,y]=checks[i];ctx.strokeStyle='#4b3829';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x+3,y+10);ctx.lineTo(x+8,y+16);ctx.lineTo(x+17,y+4);ctx.stroke();});
-canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('画像を作成できませんでした。')),'image/png');}catch(e){reject(e);}});}
-function wrapText(ctx,text,max){const out=[];for(const paragraph of text.split('\n')){let line='';for(const ch of [...paragraph]){const next=line+ch;if(line&&ctx.measureText(next).width>max){out.push(line);line=ch;}else line=next;}out.push(line);}return out;}
+async function buildImage(p){
+ await document.fonts?.ready;
+ const canvas=document.createElement('canvas');
+ const ctx=canvas.getContext('2d');
+ if(!ctx)throw new Error('画像を作成できませんでした。');
+ const measureText=(text,size,weight=500)=>{
+  ctx.font=`${weight} ${size}px "Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif`;
+  return ctx.measureText(text).width;
+ };
+ const layout=getProfileImageLayout(p,measureText);
+ const scale=2;
+ canvas.width=layout.width*scale;
+ canvas.height=layout.height*scale;
+ ctx.setTransform(scale,0,0,scale,0,0);
+ ctx.imageSmoothingEnabled=true;
+ ctx.imageSmoothingQuality='high';
+
+ const colors={paper:'#f5f1e8',card:'#fffdf8',ink:'#49392e',muted:'#8c7b6c',line:'#e7ddd0',accent:'#b9785d',accentSoft:'#f3e7df'};
+ ctx.fillStyle=colors.paper;
+ ctx.fillRect(0,0,layout.width,layout.height);
+ ctx.fillStyle=colors.accent;
+ ctx.fillRect(0,0,layout.width,9);
+
+ const roundedRect=(x,y,w,h,r)=>{
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r);
+  ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);
+  ctx.arcTo(x,y,x+w,y,r);
+  ctx.closePath();
+ };
+ const card=(x,y,w,h,fill=colors.card)=>{
+  roundedRect(x,y,w,h,16);
+  ctx.fillStyle=fill;ctx.fill();
+  ctx.strokeStyle=colors.line;ctx.lineWidth=1.5;ctx.stroke();
+ };
+
+ ctx.textAlign='left';
+ ctx.textBaseline='top';
+ ctx.fillStyle=colors.accent;
+ ctx.font='600 18px "Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif';
+ ctx.fillText('UNITY MIX  /  SELF INTRODUCTION',layout.padding,66);
+ ctx.fillStyle=colors.ink;
+ ctx.font='600 48px "Yu Mincho","Hiragino Mincho ProN",serif';
+ ctx.fillText('自己紹介シート',layout.padding,104);
+ ctx.fillStyle=colors.muted;
+ ctx.font='400 19px "Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif';
+ ctx.fillText('一人ひとりのことを知る、小さなきっかけ。',layout.padding,174);
+
+ for(const field of layout.fields){
+  card(field.x,field.y,field.width,field.height);
+  ctx.fillStyle=colors.accent;
+  ctx.font=`600 ${field.labelFont}px "Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif`;
+  ctx.fillText(field.label,field.textX,field.labelY);
+  ctx.fillStyle=colors.ink;
+  ctx.font=`500 ${field.fontSize}px "Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif`;
+  field.lines.forEach((line,index)=>ctx.fillText(line,field.textX,field.textY+index*field.lineHeight));
+ }
+
+ card(layout.padding,layout.goalsTop,layout.cardWidth,layout.goalsHeight,colors.accentSoft);
+ ctx.fillStyle=colors.ink;
+ ctx.font='600 23px "Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif';
+ ctx.fillText('今日のカフェ会で得たいこと',layout.padding+28,layout.goalsTop+24);
+ for(const chip of layout.chips){
+  roundedRect(chip.x,chip.y,chip.width,chip.height,24);
+  ctx.fillStyle=colors.card;ctx.fill();
+  ctx.strokeStyle='#ddc9bb';ctx.lineWidth=1.25;ctx.stroke();
+  ctx.fillStyle=colors.ink;
+  ctx.font='500 21px "Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif';
+  ctx.textBaseline='middle';
+  ctx.fillText(chip.value,chip.x+20,chip.y+chip.height/2);
+  ctx.textBaseline='top';
+ }
+
+ ctx.strokeStyle=colors.line;ctx.lineWidth=1;
+ ctx.beginPath();ctx.moveTo(layout.padding,layout.footerY);ctx.lineTo(layout.width-layout.padding,layout.footerY);ctx.stroke();
+ ctx.fillStyle=colors.muted;
+ ctx.font='500 17px "Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif';
+ ctx.fillText('Unity  ·  Meet. Connect. Grow.',layout.padding,layout.footerY+28);
+ ctx.textAlign='right';
+ ctx.fillText('UNITY COMMUNITY',layout.width-layout.padding,layout.footerY+28);
+ return await new Promise((resolve,reject)=>{
+  canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('画像を作成できませんでした。')),'image/png');
+ });
+}
 async function download(blob,name){try{const file=new File([blob],name,{type:'image/png'});if(navigator.share&&navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:'Unity 自己紹介シート'});return;}}catch(error){if(error?.name==='AbortError')return;}const url=URL.createObjectURL(blob),a=node('a');a.href=url;a.download=name;a.rel='noopener';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);}
 function enqueueProfileSave(p){const current=session;if(!current)throw new Error('ルームへの接続が終了しました。');const task=saveQueue.catch(()=>{}).then(()=>request(`/api/profile/rooms/${current.code}/profile`,{method:'PUT',body:{memberId:current.memberId,token:current.token,profile:p},auth:false}));saveQueue=task;return task;}
 async function saveProfile(form,announce=true){clearTimeout(autoSaveTimer);const p=readForm(form),revision=editRevision;if(!formValid(p))throw new Error('すべての項目を入力し、得たいことを1つ以上選択してください。');if(saving)throw new Error('保存中です。');saving=true;try{await enqueueProfileSave(p);profile=p;if(editRevision===revision){dirty=false;try{localStorage.removeItem('unity-profile-draft:'+session.memberId);}catch{}}if(announce)notify('入力内容を保存しました。');return p;}finally{saving=false;}}
