@@ -75,7 +75,7 @@ export class ProfileRooms {
       const count=this.db.prepare('SELECT COUNT(*) AS n FROM profile_members WHERE room_code=?').get(String(code)).n;
       if(count>=MAX_MEMBERS) throw new ProfileError('ROOM_FULL');
       const names=new Set(this.db.prepare('SELECT name FROM profile_members WHERE room_code=?').all(String(code)).map(x=>x.name));
-      let final=base,n=2;while(names.has(final)) final=`${base} · ${n++}`;
+      let final=base,n=2;while(names.has(final)){const suffix=` · ${n++}`;final=[...base].slice(0,20-[...suffix].length).join('').trimEnd()+suffix;}
       this.db.prepare('INSERT INTO profile_members(id,room_code,name,token_hash,profile_json,published_at,joined_at) VALUES(?,?,?,?,?,?,?)').run(id,String(code),final,digest(token).toString('hex'),JSON.stringify({name:final,goals:[]}),null,now);
       this.touch(String(code),now);
       this.db.exec('COMMIT');

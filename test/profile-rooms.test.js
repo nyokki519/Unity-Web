@@ -42,14 +42,18 @@ test('profile rooms isolate unpublished drafts, publish only owner content, and 
 test('profile validation, duplicate names, capacity, and expiry are enforced',()=>{
  const service=new ProfileRooms(':memory:');
  try{
-  const host=service.create('同じ名前'),guest=service.join(host.code,'同じ名前');
+  const longName='あ'.repeat(20);const host=service.create(longName),guest=service.join(host.code,longName);
   assert.notEqual(host.memberId,guest.memberId);
+  assert.ok([...service.state(host.code,host.memberId,host.token).participants[1].name].length<=20,'duplicate-name suffix must respect the 20-character limit');
   for(let i=0;i<22;i++)service.join(host.code,'Member '+i);
   assert.throws(()=>service.join(host.code,'最後の一人'),/ROOM_FULL/);
   assert.throws(()=>service.save(host.code,host.memberId,host.token,{...profile('x'),goals:[]}),/BAD_PROFILE/);
+  assert.throws(()=>service.save(host.code,host.memberId,host.token,{...profile('x'),work:'あ'.repeat(61)}),/BAD_PROFILE/,'server enforces Unicode code-point limits');
   assert.throws(()=>service.join('0000','Guest'),/ROOM_NOT_FOUND/);
   assert.throws(()=>service.save(host.code,host.memberId,'bad',profile('x')),/BAD_SESSION/);
   service.db.prepare('UPDATE profile_rooms SET expires_at=? WHERE code=?').run(Date.now()-1,host.code);
   assert.throws(()=>service.state(host.code,host.memberId,host.token),/ROOM_NOT_FOUND/);
+  service.create('期限切れデータを掃除');
+  assert.equal(service.db.prepare('SELECT 1 FROM profile_rooms WHERE code=?').get(host.code),undefined,'expired rooms are physically cleaned on the next room creation');
  }finally{service.close();}
 });
