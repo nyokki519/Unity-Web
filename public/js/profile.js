@@ -26,7 +26,7 @@ function startScreen(){
  code.name='code';code.inputMode='numeric';code.pattern='[0-9]{4}';code.maxLength=4;
  code.placeholder='例：1234';code.required=true;code.autocomplete='one-time-code';
  code.setAttribute('aria-label','4桁のルームコード');
- code.addEventListener('input',()=>{code.value=code.value.replace(/\\D/g,'').slice(0,4);});
+ code.addEventListener('input',()=>{code.value=code.value.replace(/\D/g,'').slice(0,4);});
  const codeLabel=node('label','','ルームコード（4桁）');codeLabel.append(code);
  const name=node('input');name.name='name';name.maxLength=20;name.placeholder='ニックネーム';name.required=true;name.autocomplete='nickname';
  const nameLabel=node('label','','あなたのニックネーム');nameLabel.append(name);
@@ -189,7 +189,7 @@ function fillParticipantCards(cards){
 function renderRoom(){
  const existing=$('#profile-room-list');
  if(existing){
-  const count=$('#profile-room-count');if(count)count.textContent=`${state.participants.length} / 24 人が参加中`;const roomStatus=$('#profile-join-status');if(roomStatus)roomStatus.textContent=state.joinClosed?'参加受付を締め切りました':'参加受付中';
+  const count=$('#profile-room-count');if(count)count.textContent=`${state.participants.length} / 24 人が参加中`;const roomStatus=$('#profile-join-status');if(roomStatus){roomStatus.textContent=state.joinClosed?'参加受付を締め切りました':'参加受付中';roomStatus.className=state.joinClosed?'profile-room-status is-closed':'profile-room-status';}
   const adminCount=$('#profile-admin-count');if(adminCount)adminCount.textContent=`参加者 ${state.participants.length}/24人 · ${state.participants.filter(x=>x.published).length}人が公開済み`;
   const joinToggle=$('#profile-join-toggle');if(joinToggle)joinToggle.textContent=state.joinClosed?'参加受付を再開する':'参加受付を締め切る';
   fillParticipantCards($('#profile-participants'));
