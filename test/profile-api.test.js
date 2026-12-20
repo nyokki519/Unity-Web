@@ -1,0 +1,46 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createApp } from '../src/server.js';
+
+test('profile room host can close and reopen joining through the HTTP API', async () => {
+  const app = createApp({ database: ':memory:' });
+  await new Promise(resolve => app.server.listen(0, '127.0.0.1', resolve));
+  const base = `http://127.0.0.1:${app.server.address().port}`;
+  const post = async (path, body) => {
+    const response = await fetch(base + path, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    return { status: response.status, data: await response.json() };
+  };
+  try {
+    const created = await post('/api/profile/rooms', { name: 'Host', kind: 'community', title: 'API test' });
+    assert.equal(created.status, 201);
+    const host = created.data;
+    const guestJoin = await post(`/api/profile/rooms/${host.code}/join`, { name: 'Guest' });
+    assert.equal(guestJoin.status, 201);
+    const guest = guestJoin.data;
+
+    const close = await post(`/api/profile/rooms/${host.code}/close-join`, { memberId: host.memberId, token: host.token });
+    assert.equal(close.status, 200);
+    assert.deepEqual(close.data, { joinClosed: true });
+
+    const rejectedJoin = await post(`/api/profile/rooms/${host.code}/join`, { name: 'Late guest' });
+    assert.equal(rejectedJoin.status, 400);
+    assert.equal(rejectedJoin.data.error, 'JOIN_CLOSED');
+
+    const guestClose = await post(`/api/profile/rooms/${host.code}/close-join`, { memberId: guest.memberId, token: guest.token });
+    assert.equal(guestClose.status, 400);
+    assert.equal(guestClose.data.error, 'HOST_ONLY');
+
+    const reopen = await post(`/api/profile/rooms/${host.code}/open-join`, { memberId: host.memberId, token: host.token });
+    assert.equal(reopen.status, 200);
+    assert.deepEqual(reopen.data, { joinClosed: false });
+
+    const acceptedJoin = await post(`/api/profile/rooms/${host.code}/join`, { name: 'New guest' });
+    assert.equal(acceptedJoin.status, 201);
+  } finally {
+    await app.close();
+  }
+});
