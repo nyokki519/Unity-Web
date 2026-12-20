@@ -6,8 +6,8 @@ import { dirname } from 'node:path';
 const TTL = 24 * 60 * 60 * 1000;
 const MAX_MEMBERS = 24;
 const FIELDS = {
-  name: 20, work: 160, effort: 160, goal: 160, values: 220,
-  hobbies: 160, lookingFor: 220, canHelp: 220
+  name: 20, work: 60, effort: 60, goal: 60, values: 180,
+  hobbies: 120, lookingFor: 180, canHelp: 180
 };
 const GOALS = ['新しい出会い','友達・趣味仲間','仕事のつながり','新しい価値観','学び・成長','楽しい時間'];
 const clean = (value, max) => {
