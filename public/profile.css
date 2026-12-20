@@ -20,3 +20,12 @@
 @media(max-width:480px){.profile-join-form{grid-template-columns:1fr}.profile-join-form label:first-child,.profile-join-form .button{grid-column:auto}.profile-entry-create>p,.profile-entry-create>form{margin:16px}}
 
 /* Desktop join inputs share equal columns; mobile stacks them. */
+
+/* Small, accessible manual refresh control for participant publication status */
+.profile-room-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.profile-room-heading h2{margin:0;min-width:0}
+.profile-refresh-button{flex:0 0 auto;min-height:34px;padding:6px 11px;border:1px solid var(--border);background:transparent;color:var(--muted);font-size:12px;line-height:1.2;white-space:nowrap}
+.profile-refresh-button:hover{border-color:var(--olive);color:var(--dark)}
+.profile-refresh-button:disabled{opacity:.55;cursor:wait}
+.profile-refresh-button:focus-visible{outline:2px solid #b9785d;outline-offset:3px}
+@media(max-width:360px){.profile-room-heading{align-items:flex-start}.profile-refresh-button{font-size:11px;padding:6px 8px}}
