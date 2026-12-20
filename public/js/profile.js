@@ -155,7 +155,7 @@ const refreshRoomState=createQueuedRefresh(async()=>{
  if(session!==currentSession)return state;
  if(!next||!Array.isArray(next.participants))throw new Error('最新の参加者情報を正しく取得できませんでした。');
  state=next;pollErrorNotified=false;
- if(!previewOpen)renderRoom();
+ renderRoom();
  return state;
 },()=>!!session);
 async function refresh(){return refreshRoomState();}
