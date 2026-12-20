@@ -12,7 +12,7 @@ test('profile room host can close and reopen joining through the HTTP API', asyn
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
     });
-    return { status: response.status, data: await response.json() };
+    return { status: response.status, headers: response.headers, data: await response.json() };
   };
   try {
     const created = await post('/api/profile/rooms', { name: 'Host', kind: 'community', title: 'API test' });
