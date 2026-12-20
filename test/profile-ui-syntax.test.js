@@ -9,3 +9,11 @@ test('profile browser modules parse before deployment',()=>{
   assert.doesNotThrow(()=>execFileSync(process.execPath,['--check',path],{stdio:'pipe'}),file);
  }
 });
+
+test('profile room landing prioritizes joining and keeps room creation secondary',async()=>{
+ const profile=await import('node:fs/promises').then(fs=>fs.readFile(new URL('../public/js/profile.js',import.meta.url),'utf8'));
+ const join=profile.indexOf('FOR PARTICIPANTS / JOIN A ROOM');
+ const create=profile.indexOf('運営者向け｜自己紹介ルームを作成する');
+ assert.ok(join>=0&&create>join,'participant join entry must appear before organizer creation');
+ assert.match(profile,/profile-room-status/,'room entry should expose live join status');
+});
