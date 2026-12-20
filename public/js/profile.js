@@ -5,6 +5,7 @@ const GOALS=['新しい出会い','友達・趣味仲間','仕事のつながり
 const KEYS=['name','work','effort','goal','values','hobbies','lookingFor','canHelp'];
 const LABELS=[['name','お名前（ニックネーム）',20],['work','お仕事・今取り組んでいること',60],['effort','今、頑張っていること',60],['goal','これからの夢・目標',60],['values','大切にしている価値観',180],['hobbies','趣味・好きなこと（プライベートもOK！）',120],['lookingFor','どんな人と出会いたい？（つながりたい人・一緒にやりたいことなど）',180],['canHelp','自分が誰かの力になれること（得意なこと・経験・提供できること）',180]];
 let session=null,profile=null,state=null,pollTimer=null,refreshPromise=null,refreshQueued=false,pollErrorNotified=false,saving=false,dirty=false,previewOpen=false,autoSaveTimer=null,saveQueue=Promise.resolve(),editRevision=0;
+const openParticipantPreviews=new Map(),openingParticipantPreviews=new Set();
 const qs=new URLSearchParams(location.search);
 function node(tag,cls='',text=''){const n=document.createElement(tag);if(cls)n.className=cls;if(text)n.textContent=text;return n;}
 function button(text,fn,secondary=false){const b=node('button',secondary?'button secondary':'button',text);b.type='button';b.addEventListener('click',fn);return b;}
@@ -147,13 +148,35 @@ function handleRoomRefreshError(error){if(error.code==='ROOM_NOT_FOUND'||error.c
 function startRoomPolling(){clearInterval(pollTimer);if(!session)return;pollTimer=setInterval(()=>refresh().catch(handleRoomRefreshError),2500);}
 async function enterRoom(){clearInterval(pollTimer);const url=new URL(location.href);url.searchParams.set('room',session.code);history.replaceState(null,'',url);await refresh();startRoomPolling();}
 async function refresh(){if(!session)return;if(refreshPromise){refreshQueued=true;return refreshPromise;}const currentSession=session;refreshPromise=(async()=>{const next=await request(`/api/profile/rooms/${currentSession.code}?memberId=${encodeURIComponent(currentSession.memberId)}`);if(session!==currentSession)return;state=next;pollErrorNotified=false;if(!previewOpen)renderRoom();return state;})();try{return await refreshPromise;}finally{refreshPromise=null;if(refreshQueued){refreshQueued=false;if(session)refresh().catch(handleRoomRefreshError);}}}
+async function refreshLatest(){
+ if(!session)return state;
+ if(!refreshPromise)return refresh();
+ let latestError=null;
+ refreshQueued=true;
+ try{await refreshPromise;}catch(error){latestError=error;}
+ while(refreshPromise){
+  const pending=refreshPromise;
+  try{await pending;latestError=null;}catch(error){latestError=error;}
+ }
+ if(latestError)throw latestError;
+ return state;
+}
 function fillParticipantCards(cards){
  cards.replaceChildren();
  for(const person of state.participants){
   const card=node('article','profile-person');
   card.append(node('strong','',person.name),node('span','profile-status',person.published?'公開中':'未公開'));
   if(person.published){
-   const view=button('シートを見る',async()=>{try{const blob=await buildImage(person.profile);showPreview(person.profile,blob,true);}catch(e){notify(e.message);}},true);
+   const previewKey=`${session?.code||''}:${person.id}`;
+   const view=button('シートを見る',async()=>{
+    const opened=openParticipantPreviews.get(previewKey);
+    if(opened?.isConnected){opened.scrollIntoView({behavior:'smooth',block:'start'});return;}
+    if(openingParticipantPreviews.has(previewKey))return;
+    openingParticipantPreviews.add(previewKey);view.disabled=true;view.textContent='シートを準備中…';
+    try{const blob=await buildImage(person.profile);showPreview(person.profile,blob,true,previewKey);}
+    catch(e){notify(e.message||'シートを表示できませんでした。');}
+    finally{openingParticipantPreviews.delete(previewKey);view.disabled=false;view.textContent='シートを見る';}
+   },true);
    card.append(view);
   }else if(person.id===state.selfId)card.append(node('span','small muted','あなたの入力内容は他の参加者には表示されません。'));
   else card.append(node('span','small muted','公開されるとここに表示されます。'));
@@ -191,11 +214,37 @@ function renderRoom(){
    catch(error){saveStatus.textContent='自動保存できませんでした。通信を確認して「入力内容を保存」を押してください。';}
   },1200);
  });
- const list=panel();list.id='profile-room-list';list.append(node('h2','','ルームの自己紹介'),node('p','profile-muted','公開されたシートは、ルーム参加者全員が閲覧できます。'));
+ const list=panel();list.id='profile-room-list';
+ const listHeading=node('div','profile-room-heading');
+ listHeading.append(node('h2','','ルームの自己紹介'));
+ const refreshButton=button('↻ 更新',async()=>{
+  if(refreshButton.disabled)return;
+  refreshButton.disabled=true;refreshButton.textContent='更新中…';refreshButton.setAttribute('aria-busy','true');
+  try{await refreshLatest();notify('参加者の公開状態を最新に更新しました。');}
+  catch(error){handleRoomRefreshError(error);notify('更新できませんでした。通信状態を確認して、もう一度お試しください。');}
+  finally{refreshButton.disabled=false;refreshButton.textContent='↻ 更新';refreshButton.removeAttribute('aria-busy');}
+ },true);
+ refreshButton.classList.add('profile-refresh-button');
+ refreshButton.setAttribute('aria-label','参加者の公開状態を手動で更新');
+ refreshButton.title='参加者の公開状態を最新に更新';
+ listHeading.append(refreshButton);
+ list.append(listHeading,node('p','profile-muted','公開されたシートは、ルーム参加者全員が閲覧できます。'));
  const cards=node('div','profile-participants');cards.id='profile-participants';fillParticipantCards(cards);list.append(cards);app.append(editor,list);
  if(state.host){const end=panel();end.id='profile-room-admin';end.append(node('h2','','ルーム管理'));const adminCount=node('p','profile-muted',`参加者 ${state.participants.length}/24人 · ${state.participants.filter(x=>x.published).length}人が公開済み`);adminCount.id='profile-admin-count';end.append(adminCount);const joinToggle=button(state.joinClosed?'参加受付を再開する':'参加受付を締め切る',async()=>{if(joinToggle.disabled)return;const closing=!state.joinClosed;joinToggle.disabled=true;joinToggle.textContent=closing?'受付を締め切っています…':'受付を再開しています…';try{const result=await request(`/api/profile/rooms/${session.code}/${closing?'close-join':'open-join'}`,{method:'POST',body:{memberId:session.memberId,token:session.token},auth:false});if(typeof result.joinClosed!=='boolean')throw new Error('受付状態を確認できませんでした。画面を更新してください。');state={...state,joinClosed:result.joinClosed};joinToggle.textContent=state.joinClosed?'参加受付を再開する':'参加受付を締め切る';notify(state.joinClosed?'参加受付を締め切りました。新しい参加者は入室できません。':'参加受付を再開しました。');try{await refresh();}catch(error){notify('受付状態は更新しましたが、一覧の再取得に失敗しました。画面を更新してください。');}}catch(e){joinToggle.textContent=state.joinClosed?'参加受付を再開する':'参加受付を締め切る';notify(e.name==='AbortError'?'通信がタイムアウトしました。接続を確認してください。':e.message||'受付状態を更新できませんでした。');}finally{joinToggle.disabled=false;}} ,true);joinToggle.id='profile-join-toggle';end.append(joinToggle);for(const person of state.participants){if(person.id===state.selfId)continue;end.append(button(`${person.name} さんを退出させる`,async()=>{if(!confirm(`${person.name} さんをルームから退出させますか？`))return;try{await request(`/api/profile/rooms/${session.code}/members/${encodeURIComponent(person.id)}`,{method:'DELETE',body:{memberId:session.memberId,token:session.token},auth:false});await refresh();}catch(e){notify(e.message);}},true));}end.append(button('ルームを終了する',async()=>{if(!confirm('このルームを終了しますか？参加者とプロフィールデータは削除されます。'))return;try{await request(`/api/profile/rooms/${session.code}/end`,{method:'POST',body:{memberId:session.memberId,token:session.token},auth:false});clear();history.replaceState(null,'','/profile.html');startScreen();}catch(e){notify(e.message);}},true));app.append(end);}else{const leave=panel();leave.append(node('h2','','ルームから退出する'),node('p','profile-muted','退出すると、このルームの自己紹介や参加者一覧を閲覧できなくなります。'));leave.append(button('このルームから退出する',async()=>{if(!confirm('このルームから退出しますか？'))return;try{await request(`/api/profile/rooms/${session.code}/leave`,{method:'POST',body:{memberId:session.memberId,token:session.token},auth:false});clear();history.replaceState(null,'','/profile.html');startScreen();}catch(e){notify(e.message);}},true));app.append(leave);}
 }
-function showPreview(p,blob,readonly=false){previewOpen=true;const objectUrl=URL.createObjectURL(blob);const modal=panel();modal.append(node('h2','','完成した自己紹介シート'));const img=node('img','profile-template');img.src=objectUrl;img.alt='完成したUnity自己紹介シート';modal.append(img);modal.append(button('PNG画像を保存',()=>download(blob,`Unity-自己紹介-${p.name}.png`)));if(!readonly)modal.append(node('p','profile-muted','保存した画像は、写真アプリやLINEで共有できます。'));const back=button('閉じる',()=>{modal.remove();previewOpen=false;URL.revokeObjectURL(objectUrl);refresh().catch(()=>{});},true);modal.append(back);app.append(modal);modal.scrollIntoView({behavior:'smooth',block:'start'});}
+function showPreview(p,blob,readonly=false,dedupeKey=null){
+ const key=dedupeKey||(session?`${session.code}:${session.memberId}`:null);
+ const existing=key?openParticipantPreviews.get(key):null;
+ if(existing?.isConnected){existing.scrollIntoView({behavior:'smooth',block:'start'});return existing;}
+ const objectUrl=URL.createObjectURL(blob),modal=panel();modal.classList.add('profile-preview-modal');
+ modal.append(node('h2','','完成した自己紹介シート'));
+ const img=node('img','profile-template');img.src=objectUrl;img.alt='完成したUnity自己紹介シート';modal.append(img);
+ modal.append(button('PNG画像を保存',()=>download(blob,`Unity-自己紹介-${p.name}.png`)));
+ if(!readonly)modal.append(node('p','profile-muted','保存した画像は、写真アプリやLINEで共有できます。'));
+ if(key)openParticipantPreviews.set(key,modal);
+ const back=button('閉じる',()=>{modal.remove();if(key&&openParticipantPreviews.get(key)===modal)openParticipantPreviews.delete(key);previewOpen=!!app.querySelector('.profile-preview-modal');URL.revokeObjectURL(objectUrl);refresh().catch(()=>{});},true);
+ modal.append(back);app.append(modal);previewOpen=true;modal.scrollIntoView({behavior:'smooth',block:'start'});return modal;
+}
 async function boot(){app.replaceChildren();const saved=(()=>{try{return JSON.parse(localStorage.getItem('unity-profile-session'));}catch{return null;}})();const room=qs.get('room');if(room&&/^\d{4}$/.test(room)){if(saved?.code===room&&saved?.memberId&&saved?.token){session=saved;try{await enterRoom();return;}catch{clear();}}const p=panel();p.append(hero('ルームに参加するにはニックネームを入力してください。'));const f=node('form','profile-form'),name=node('input');name.maxLength=20;name.required=true;name.autocomplete='nickname';const nameLabel=node('label','','ニックネーム');nameLabel.append(name);const b=node('button','button','このルームに参加');b.type='submit';f.append(nameLabel,b);f.addEventListener('submit',async e=>{e.preventDefault();b.disabled=true;try{session=await request(`/api/profile/rooms/${room}/join`,{method:'POST',body:{name:name.value.trim()},auth:false});persist();await enterRoom();}catch(err){notify(err.message);}finally{b.disabled=false;}});app.append(p);app.append(f);return;}
 if(saved?.code&&saved?.memberId&&saved?.token){session=saved;try{await enterRoom();return;}catch{clear();}}
 startScreen();}

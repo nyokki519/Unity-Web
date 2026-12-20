@@ -12,7 +12,7 @@ test('profile room host can close and reopen joining through the HTTP API', asyn
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
     });
-    return { status: response.status, data: await response.json() };
+    return { status: response.status, headers: response.headers, data: await response.json() };
   };
   try {
     const created = await post('/api/profile/rooms', { name: 'Host', kind: 'community', title: 'API test' });
@@ -55,7 +55,7 @@ test('published profile becomes visible to every room member and hides after edi
       headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
       body: body ? JSON.stringify(body) : undefined,
     });
-    return { status: response.status, data: await response.json() };
+    return { status: response.status, data: await response.json(), headers: Object.fromEntries(response.headers.entries()) };
   };
   try {
     const created = await send('/api/profile/rooms', 'POST', { name: 'Host' });
@@ -76,6 +76,8 @@ test('published profile becomes visible to every room member and hides after edi
 
     const guestState = await send(`/api/profile/rooms/${host.code}?memberId=${guest.memberId}`, 'GET', null, guest.token);
     assert.equal(guestState.status, 200);
+    assert.equal(guestState.data.participants.find(person => person.id === host.memberId).published, true, 'fresh state must expose the latest published flag');
+    assert.equal(guestState.headers['cache-control'], 'no-store', 'room state must never be cached by browsers or proxies');
     const visible = guestState.data.participants.find(person => person.id === host.memberId);
     assert.equal(visible.published, true);
     assert.deepEqual(visible.profile.goals, ['新しい出会い']);
