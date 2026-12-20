@@ -29,11 +29,51 @@ function download(blob,name){const url=URL.createObjectURL(blob),a=node('a');a.h
 async function saveProfile(form,announce=true){const p=readForm(form);if(!formValid(p))throw new Error('すべての項目を入力し、得たいことを1つ以上選択してください。');if(saving)throw new Error('保存中です。');saving=true;try{await request(`/api/profile/rooms/${session.code}/profile`,{method:'PUT',body:{memberId:session.memberId,token:session.token,profile:p},auth:false});profile=p;dirty=false;try{localStorage.removeItem('unity-profile-draft:'+session.memberId);}catch{}if(announce)notify('入力内容を保存しました。');return p;}finally{saving=false;}}
 async function enterRoom(){clearInterval(pollTimer);const url=new URL(location.href);url.searchParams.set('room',session.code);history.replaceState(null,'',url);await refresh();pollTimer=setInterval(()=>refresh().catch(()=>{}),4500);}
 async function refresh(){if(!session||previewOpen)return;state=await request(`/api/profile/rooms/${session.code}?memberId=${encodeURIComponent(session.memberId)}`);renderRoom();}
-function renderRoom(){app.replaceChildren(hero('プロフィールを作成して、公開したシートをみんなで見よう。'));const top=panel();top.append(node('p','eyebrow','YOUR ROOM'),node('div','profile-room-code',session.code),node('p','profile-muted',`${state.participants.length} / 24 人が参加中`));const qr=node('img','profile-qr');qr.src=`/api/profile/qr?room=${session.code}`;qr.alt='参加用QRコード';top.append(qr,node('p','profile-muted','このコードまたはQRを共有して参加してもらいましょう。'));const copy=button('ルームコードをコピー',()=>navigator.clipboard?.writeText(session.code).then(()=>notify('コードをコピーしました。')).catch(()=>notify('コピーできませんでした。')),true);top.append(copy);app.append(top);
-const self=state.participants.find(x=>x.id===state.selfId);const editor=panel();editor.append(node('h2','','あなたの自己紹介シート'));const draft=(()=>{try{return JSON.parse(localStorage.getItem('unity-profile-draft:'+session.memberId));}catch{return null;}})();const form=makeForm(self?.profile||draft||profile);const saveStatus=node('p','profile-muted','入力内容は自動保存されます。');const save=button('入力内容を保存',async()=>{save.disabled=true;try{await saveProfile(form);await refresh();}catch(e){notify(e.message);}finally{save.disabled=false;}});const preview=button('完成画像をプレビュー',async()=>{try{const p=await saveProfile(form,false);const blob=await buildImage(p);showPreview(p,blob);}catch(e){notify(e.message);}},true);const publish=button('ルームのみんなに公開する',async()=>{publish.disabled=true;try{await saveProfile(form,false);await request(`/api/profile/rooms/${session.code}/publish`,{method:'POST',body:{memberId:session.memberId,token:session.token},auth:false});notify('自己紹介シートを公開しました。');await refresh();}catch(e){notify(e.message);}finally{publish.disabled=false;}});editor.append(form,saveStatus,node('div','profile-actions'));editor.querySelector('.profile-actions').append(save,preview,publish);
-for(const eventName of ['input','change'])form.addEventListener(eventName,()=>{dirty=true;const draftValue=readForm(form);try{localStorage.setItem('unity-profile-draft:'+session.memberId,JSON.stringify(draftValue));}catch{}clearTimeout(autoSaveTimer);autoSaveTimer=setTimeout(async()=>{if(!formValid(draftValue)||saving){saveStatus.textContent='入力途中です。すべて記入すると自動保存されます。';return;}try{await request(`/api/profile/rooms/${session.code}/profile`,{method:'PUT',body:{memberId:session.memberId,token:session.token,profile:draftValue},auth:false});profile=draftValue;dirty=false;saveStatus.textContent='✓ 入力内容を保存しました。';try{localStorage.removeItem('unity-profile-draft:'+session.memberId);}catch{}}catch(error){saveStatus.textContent='自動保存できませんでした。通信を確認して「入力内容を保存」を押してください。';}},1200);});
-const list=panel();list.append(node('h2','','ルームの自己紹介'));list.append(node('p','profile-muted','公開されたシートは、ルーム参加者全員が閲覧できます。'));const cards=node('div','profile-participants');for(const person of state.participants){const card=node('article','profile-person');card.append(node('strong','',person.name),node('span','profile-status',person.published?'公開中':'未公開'));if(person.published){const view=button('シートを見る',async()=>{const blob=await buildImage(person.profile);showPreview(person.profile,blob,true);},true);card.append(view);}else if(person.id===state.selfId)card.append(node('span','small muted','あなたの入力内容は他の参加者には表示されません。'));else card.append(node('span','small muted','公開されるとここに表示されます。'));cards.append(card);}list.append(cards);app.append(list);
-if(state.host) {const end=panel();end.append(node('h2','','ルーム管理'),node('p','profile-muted','ルームを終了すると、参加者とプロフィールデータは削除されます。'));end.append(button('ルームを終了する',async()=>{if(!confirm('このルームを終了しますか？'))return;try{await request(`/api/profile/rooms/${session.code}/end`,{method:'POST',body:{memberId:session.memberId,token:session.token},auth:false});clear();history.replaceState(null,'','/profile.html');startScreen();}catch(e){notify(e.message);}},true));app.append(end);}
+function fillParticipantCards(cards){
+ cards.replaceChildren();
+ for(const person of state.participants){
+  const card=node('article','profile-person');
+  card.append(node('strong','',person.name),node('span','profile-status',person.published?'公開中':'未公開'));
+  if(person.published){
+   const view=button('シートを見る',async()=>{try{const blob=await buildImage(person.profile);showPreview(person.profile,blob,true);}catch(e){notify(e.message);}},true);
+   card.append(view);
+  }else if(person.id===state.selfId)card.append(node('span','small muted','あなたの入力内容は他の参加者には表示されません。'));
+  else card.append(node('span','small muted','公開されるとここに表示されます。'));
+  cards.append(card);
+ }
+}
+function renderRoom(){
+ const existing=$('#profile-room-list');
+ if(existing){
+  const count=$('#profile-room-count');if(count)count.textContent=`${state.participants.length} / 24 人が参加中`;
+  fillParticipantCards($('#profile-participants'));
+  return;
+ }
+ app.replaceChildren(hero('プロフィールを作成して、公開したシートをみんなで見よう。'));
+ const top=panel();top.append(node('p','eyebrow','YOUR ROOM'),node('div','profile-room-code',session.code));
+ const count=node('p','profile-muted',`${state.participants.length} / 24 人が参加中`);count.id='profile-room-count';top.append(count);
+ const qr=node('img','profile-qr');qr.src=`/api/profile/qr?room=${session.code}`;qr.alt='参加用QRコード';
+ top.append(qr,node('p','profile-muted','このコードまたはQRを共有して参加してもらいましょう。'));
+ const copy=button('ルームコードをコピー',()=>navigator.clipboard?.writeText(session.code).then(()=>notify('コードをコピーしました。')).catch(()=>notify('コピーできませんでした。')),true);top.append(copy);app.append(top);
+ const self=state.participants.find(x=>x.id===state.selfId);const editor=panel();editor.append(node('h2','','あなたの自己紹介シート'));
+ const draft=(()=>{try{return JSON.parse(localStorage.getItem('unity-profile-draft:'+session.memberId));}catch{return null;}})();
+ const form=makeForm({...self?.profile,...(draft||profile||{})});
+ const saveStatus=node('p','profile-muted','入力内容は自動保存されます。');
+ const save=button('入力内容を保存',async()=>{save.disabled=true;try{await saveProfile(form);await refresh();}catch(e){notify(e.message);}finally{save.disabled=false;}});
+ const preview=button('完成画像をプレビュー',async()=>{try{const p=await saveProfile(form,false);const blob=await buildImage(p);showPreview(p,blob);}catch(e){notify(e.message);}},true);
+ const publish=button('ルームのみんなに公開する',async()=>{publish.disabled=true;try{await saveProfile(form,false);await request(`/api/profile/rooms/${session.code}/publish`,{method:'POST',body:{memberId:session.memberId,token:session.token},auth:false});notify('自己紹介シートを公開しました。');await refresh();}catch(e){notify(e.message);}finally{publish.disabled=false;}});
+ editor.append(form,saveStatus,node('div','profile-actions'));editor.querySelector('.profile-actions').append(save,preview,publish);
+ for(const eventName of ['input','change'])form.addEventListener(eventName,()=>{
+  dirty=true;const draftValue=readForm(form);try{localStorage.setItem('unity-profile-draft:'+session.memberId,JSON.stringify(draftValue));}catch{}
+  clearTimeout(autoSaveTimer);autoSaveTimer=setTimeout(async()=>{
+   if(!formValid(draftValue)||saving){saveStatus.textContent='入力途中です。すべて記入すると自動保存されます。';return;}
+   try{await request(`/api/profile/rooms/${session.code}/profile`,{method:'PUT',body:{memberId:session.memberId,token:session.token,profile:draftValue},auth:false});profile=draftValue;dirty=false;saveStatus.textContent='✓ 入力内容を保存しました。';try{localStorage.removeItem('unity-profile-draft:'+session.memberId);}catch{}}
+   catch(error){saveStatus.textContent='自動保存できませんでした。通信を確認して「入力内容を保存」を押してください。';}
+  },1200);
+ });
+ const list=panel();list.id='profile-room-list';list.append(node('h2','','ルームの自己紹介'),node('p','profile-muted','公開されたシートは、ルーム参加者全員が閲覧できます。'));
+ const cards=node('div','profile-participants');cards.id='profile-participants';fillParticipantCards(cards);list.append(cards);app.append(editor,list);
+ if(state.host){const end=panel();end.append(node('h2','','ルーム管理'),node('p','profile-muted','ルームを終了すると、参加者とプロフィールデータは削除されます。'));end.append(button('ルームを終了する',async()=>{if(!confirm('このルームを終了しますか？'))return;try{await request(`/api/profile/rooms/${session.code}/end`,{method:'POST',body:{memberId:session.memberId,token:session.token},auth:false});clear();history.replaceState(null,'','/profile.html');startScreen();}catch(e){notify(e.message);}},true));app.append(end);}
 }
 function showPreview(p,blob,readonly=false){previewOpen=true;const objectUrl=URL.createObjectURL(blob);const modal=panel();modal.append(node('h2','','完成した自己紹介シート'));const img=node('img','profile-template');img.src=objectUrl;img.alt='完成したUnity自己紹介シート';modal.append(img);modal.append(button('PNG画像を保存',()=>download(blob,`Unity-自己紹介-${p.name}.png`)));if(!readonly)modal.append(node('p','profile-muted','保存した画像は、写真アプリやLINEで共有できます。'));const back=button('閉じる',()=>{modal.remove();previewOpen=false;URL.revokeObjectURL(objectUrl);refresh().catch(()=>{});},true);modal.append(back);app.append(modal);modal.scrollIntoView({behavior:'smooth',block:'start'});}
 async function boot(){app.replaceChildren();const saved=(()=>{try{return JSON.parse(localStorage.getItem('unity-profile-session'));}catch{return null;}})();const room=qs.get('room');if(room&&/^\d{4}$/.test(room)){const p=panel();p.append(hero('ルームに参加するにはニックネームを入力してください。'));const f=node('form','profile-form'),name=node('input');name.maxLength=20;name.required=true;name.autocomplete='nickname';const nameLabel=node('label','','ニックネーム');nameLabel.append(name);const b=node('button','button','このルームに参加');b.type='submit';f.append(nameLabel,b);f.addEventListener('submit',async e=>{e.preventDefault();b.disabled=true;try{session=await request(`/api/profile/rooms/${room}/join`,{method:'POST',body:{name:name.value.trim()},auth:false});persist();await enterRoom();}catch(err){notify(err.message);}finally{b.disabled=false;}});app.append(p);app.append(f);if(saved?.code===room)app.append(button('この端末の参加情報で戻る',async()=>{session=saved;await enterRoom();},true));return;}
