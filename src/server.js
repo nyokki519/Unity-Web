@@ -79,7 +79,7 @@ export function createApp({database=process.env.DATA_PATH||resolve('.data/rooms.
             const match=/^\/api\/profile\/rooms\/(\d{4})(?:\/(profile|publish|end))?$/.exec(url.pathname);
             if(!match)return failResponse(res,'ROOM_NOT_FOUND',404);
             const code=match[1],action=match[2];
-            if(req.method==='GET'&&!action){result=profileRooms.state(code,url.searchParams.get('memberId'),url.searchParams.get('token'));}
+            if(req.method==='GET'&&!action){const bearer=/^Bearer ([a-f0-9]{64})$/.exec(req.headers.authorization||'');result=profileRooms.state(code,url.searchParams.get('memberId'),bearer?.[1]);}
             else if(req.method==='PUT'&&action==='profile'){result=profileRooms.save(code,data.memberId,data.token,data.profile);}
             else if(req.method==='POST'&&action==='publish'){result=profileRooms.publish(code,data.memberId,data.token);}
             else if(req.method==='POST'&&action==='end'){result=profileRooms.end(code,data.memberId,data.token);}
