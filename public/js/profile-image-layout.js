@@ -11,17 +11,14 @@ export const PROFILE_IMAGE_FIELDS = [
 
 export function wrapProfileText(value, maxWidth, measure) {
   const output = [];
-  const paragraphs = String(value ?? '').split(/\r?\n/);
-  for (const paragraph of paragraphs) {
+  for (const paragraph of String(value ?? '').split(/\\r?\\n/)) {
     let line = '';
     for (const character of Array.from(paragraph)) {
       const candidate = line + character;
       if (line && measure(candidate) > maxWidth) {
         output.push(line);
         line = character;
-      } else {
-        line = candidate;
-      }
+      } else line = candidate;
     }
     output.push(line);
   }
@@ -32,52 +29,57 @@ export function getProfileImageLayout(profile, measureText) {
   const width = 1240;
   const padding = 88;
   const cardWidth = width - padding * 2;
-  const innerWidth = cardWidth - 56;
-  const bodyFont = 28;
-  const bodyLineHeight = 43;
+  const innerWidth = cardWidth - 104;
+  const heroHeight = 310;
   const labelFont = 22;
   const fieldGap = 18;
-  let y = 250;
+  let y = 330;
 
-  const fields = PROFILE_IMAGE_FIELDS.map(([key, label]) => {
+  const fields = PROFILE_IMAGE_FIELDS.map(([key, label], index) => {
     const isName = key === 'name';
-    const fontSize = isName ? 34 : bodyFont;
-    const lineHeight = isName ? 46 : bodyLineHeight;
+    const fontSize = isName ? 34 : 28;
+    const lineHeight = isName ? 48 : 42;
     const lines = wrapProfileText(profile?.[key] || '', innerWidth,
-      text => measureText(text, fontSize, 500));
-    const cardHeight = 24 + 30 + 12 + lines.length * lineHeight + 24;
+      value => measureText(value, fontSize, 500));
+    const labelY = y + 23;
+    const textY = y + 68;
+    const height = Math.max(136, 92 + lines.length * lineHeight);
     const field = {
-      key, label, x: padding, y, width: cardWidth, height: cardHeight,
-      textX: padding + 28, labelY: y + 24, textY: y + 24 + 30 + 12,
-      lines, fontSize, lineHeight, labelFont,
+      index: index + 1, key, label, x: padding, y, width: cardWidth, height,
+      textX: padding + 30, labelY, textY, lines, fontSize, lineHeight,
+      labelFont,
     };
-    y += cardHeight + fieldGap;
+    y += height + fieldGap;
     return field;
   });
 
   const goals = (Array.isArray(profile?.goals) ? profile.goals : []).slice(0, 6);
-  const chipFont = 21;
-  const chipHeight = 48;
+  const chipFont = 20;
+  const chipHeight = 46;
   const chipGap = 12;
-  const chipPad = 20;
+  const chipPad = 36;
+  const chipStartX = padding + 28;
+  const chipStartY = y + 112;
+  const chipMaxX = width - padding - 28;
   const chips = [];
-  let chipX = padding;
-  let chipY = y + 64;
+  let chipX = chipStartX;
+  let chipY = chipStartY;
   for (const value of goals) {
-    const chipWidth = Math.ceil(measureText(value, chipFont, 600) + chipPad * 2);
-    if (chipX + chipWidth > width - padding) {
-      chipX = padding;
+    const chipWidth = Math.ceil(measureText(value, chipFont, 500) + chipPad);
+    if (chipX > chipStartX && chipX + chipWidth > chipMaxX) {
+      chipX = chipStartX;
       chipY += chipHeight + chipGap;
     }
     chips.push({ value, x: chipX, y: chipY, width: chipWidth, height: chipHeight });
     chipX += chipWidth + chipGap;
   }
-  const goalsRows = chips.length ? Math.ceil((chipY - (y + 64)) / (chipHeight + chipGap)) + 1 : 0;
-  const goalsHeight = 64 + (goalsRows ? goalsRows * chipHeight + (goalsRows - 1) * chipGap : 0) + 28;
+  const rows = chips.length ? Math.max(...chips.map(chip => chip.y)) - chipStartY : -chipHeight - chipGap;
   const goalsTop = y;
+  const goalsHeight = 112 + (chips.length ? rows + chipHeight : 0) + 28;
   const footerY = goalsTop + goalsHeight + 42;
+
   return {
-    width, height: footerY + 100, padding, cardWidth, fields, goals, chips,
-    goalsTop, goalsHeight, footerY, bodyFont, bodyLineHeight, labelFont,
+    width, height: footerY + 100, padding, cardWidth, heroHeight,
+    fields, goals, chips, goalsTop, goalsHeight, footerY,
   };
 }
