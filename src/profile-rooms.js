@@ -12,7 +12,7 @@ const FIELDS = {
 const GOALS = ['新しい出会い','友達・趣味仲間','仕事のつながり','新しい価値観','学び・成長','楽しい時間'];
 const clean = (value, max) => {
   if (typeof value !== 'string') throw new ProfileError('BAD_PROFILE');
-  const text = value.replace(/[\u0000-\u001f\u007f]/g, '').replace(/\s+/g, ' ').trim();
+  const text = value.replace(/[\r\n\t]+/g, ' ').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, '').replace(/\s+/g, ' ').trim();
   if (!text || [...text].length > max) throw new ProfileError('BAD_PROFILE');
   return text;
 };
