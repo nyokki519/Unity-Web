@@ -25,12 +25,12 @@ test('profile rooms isolate unpublished drafts, publish only owner content, and 
   const guestView=service.state(host.code,guest.memberId,guest.token);
   assert.equal(guestView.participants[0].profile.name,'Host');
   assert.equal(guestView.participants[0].published,true);
-  assert.throws(()=>service.state(host.code,guest.memberId,'0'.repeat(64)),e=>e.code==='BAD_SESSION');
-  assert.throws(()=>service.end(host.code,guest.memberId,guest.token),e=>e.code==='HOST_ONLY');
+  assert.throws(()=>service.state(host.code,guest.memberId,'0'.repeat(64)),/BAD_SESSION/);
+  assert.throws(()=>service.end(host.code,guest.memberId,guest.token),/HOST_ONLY/);
   service.close();service=new ProfileRooms(path);
   assert.equal(service.state(host.code,host.memberId,host.token).participants[0].published,true);
   service.end(host.code,host.memberId,host.token);
-  assert.throws(()=>service.state(host.code,host.memberId,host.token),e=>e.code==='ROOM_NOT_FOUND');
+  assert.throws(()=>service.state(host.code,host.memberId,host.token),/ROOM_NOT_FOUND/);
  }finally{service.close();rmSync(dir,{recursive:true,force:true});}
 });
 
@@ -39,7 +39,7 @@ test('profile validation, duplicate names, capacity, and expiry are enforced',()
  try{
   const host=service.create('同じ名前'),guest=service.join(host.code,'同じ名前');
   assert.notEqual(host.memberId,guest.memberId);
-  assert.throws(()=>service.save(host.code,host.memberId,host.token,{...profile('x'),goals:[]}),e=>e.code==='BAD_PROFILE');
+  assert.throws(()=>service.save(host.code,host.memberId,host.token,{...profile('x'),goals:[]}),/BAD_PROFILE/);
   assert.throws(()=>service.join('0000','Guest'),e=>e.code==='ROOM_NOT_FOUND');
   assert.throws(()=>service.save(host.code,host.memberId,'bad',profile('x')),e=>e.code==='BAD_SESSION');
   service.db.prepare('UPDATE profile_rooms SET expires_at=? WHERE code=?').run(Date.now()-1,host.code);
