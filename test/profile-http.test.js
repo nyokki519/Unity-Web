@@ -46,3 +46,26 @@ test('profile room HTTP flow keeps drafts private and publishes to other room me
   const afterEnd=await fetch(`${base}/api/profile/rooms/${created.code}?memberId=${created.memberId}`,{headers:{Authorization:`Bearer ${created.token}`}});assert.equal(afterEnd.status,404);
  }finally{await app.close();rmSync(dir,{recursive:true,force:true});}
 });
+
+test('profile room purpose, join moderation and member removal work over HTTP',async()=>{
+ const dir=mkdtempSync(join(tmpdir(),'unity-profile-moderation-')),path=join(dir,'rooms.sqlite'),app=createApp({database:path});
+ try{
+  await new Promise(resolve=>app.server.listen(0,'127.0.0.1',resolve));
+  const base=`http://127.0.0.1:${app.server.address().port}`;
+  const createdResponse=await post(base,'/api/profile/rooms',{name:'Host',kind:'event',title:'1月24日 新年会'});
+  assert.equal(createdResponse.status,201);
+  const created=await createdResponse.json();
+  const headers=session=>({'Content-Type':'application/json',Authorization:`Bearer ${session.token}`});
+  const guest=await (await post(base,`/api/profile/rooms/${created.code}/join`,{name:'Guest'})).json();
+  const state=await fetch(`${base}/api/profile/rooms/${created.code}?memberId=${created.memberId}`,{headers:headers(created)}).then(r=>r.json());
+  assert.equal(state.kind,'event');assert.equal(state.title,'1月24日 新年会');
+  const close=await post(base,`/api/profile/rooms/${created.code}/close-join`,{memberId:created.memberId,token:created.token});
+  assert.equal(close.status,200);
+  const late=await post(base,`/api/profile/rooms/${created.code}/join`,{name:'Late'});
+  assert.equal(late.status,400);assert.equal((await late.json()).error,'JOIN_CLOSED');
+  const remove=await fetch(`${base}/api/profile/rooms/${created.code}/members/${guest.memberId}`,{method:'DELETE',headers:headers(created),body:JSON.stringify({memberId:created.memberId,token:created.token})});
+  assert.equal(remove.status,200);
+  const guestState=await fetch(`${base}/api/profile/rooms/${created.code}?memberId=${guest.memberId}`,{headers:headers(guest)});
+  assert.equal(guestState.status,400);
+ }finally{await app.close();rmSync(dir,{recursive:true,force:true});}
+});
