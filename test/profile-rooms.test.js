@@ -33,7 +33,7 @@ test('profile rooms isolate unpublished drafts, publish only owner content, and 
   const changed=profile('Host');changed.goal='別の夢';service.save(host.code,host.memberId,host.token,changed);
   assert.equal(service.state(host.code,guest.memberId,guest.token).participants[0].profile,null);
   service.close();service=new ProfileRooms(path);
-  assert.equal(service.state(host.code,host.memberId,host.token).participants[0].published,true);
+  assert.equal(service.state(host.code,host.memberId,host.token).participants[0].published,false);
   service.end(host.code,host.memberId,host.token);
   assert.throws(()=>service.state(host.code,host.memberId,host.token),/ROOM_NOT_FOUND/);
  }finally{service.close();rmSync(dir,{recursive:true,force:true});}
