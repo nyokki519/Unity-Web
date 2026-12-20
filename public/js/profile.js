@@ -4,7 +4,7 @@ const app=$('#profile-app'),toastNode=$('#profile-toast');
 const GOALS=['新しい出会い','友達・趣味仲間','仕事のつながり','新しい価値観','学び・成長','楽しい時間'];
 const KEYS=['name','work','effort','goal','values','hobbies','lookingFor','canHelp'];
 const LABELS=[['name','お名前（ニックネーム）',20],['work','お仕事・今取り組んでいること',60],['effort','今、頑張っていること',60],['goal','これからの夢・目標',60],['values','大切にしている価値観',180],['hobbies','趣味・好きなこと（プライベートもOK！）',120],['lookingFor','どんな人と出会いたい？（つながりたい人・一緒にやりたいことなど）',180],['canHelp','自分が誰かの力になれること（得意なこと・経験・提供できること）',180]];
-let session=null,profile=null,state=null,pollTimer=null,saving=false,dirty=false,previewOpen=false,autoSaveTimer=null,saveQueue=Promise.resolve(),editRevision=0;
+let session=null,profile=null,state=null,pollTimer=null,refreshPromise=null,refreshQueued=false,pollErrorNotified=false,saving=false,dirty=false,previewOpen=false,autoSaveTimer=null,saveQueue=Promise.resolve(),editRevision=0;
 const qs=new URLSearchParams(location.search);
 function node(tag,cls='',text=''){const n=document.createElement(tag);if(cls)n.className=cls;if(text)n.textContent=text;return n;}
 function button(text,fn,secondary=false){const b=node('button',secondary?'button secondary':'button',text);b.type='button';b.addEventListener('click',fn);return b;}
@@ -125,8 +125,10 @@ async function buildImage(p){
 async function download(blob,name){try{const file=new File([blob],name,{type:'image/png'});if(navigator.share&&navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:'Unity 自己紹介シート'});return;}}catch(error){if(error?.name==='AbortError')return;}const url=URL.createObjectURL(blob),a=node('a');a.href=url;a.download=name;a.rel='noopener';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);}
 function enqueueProfileSave(p){const current=session;if(!current)throw new Error('ルームへの接続が終了しました。');const task=saveQueue.catch(()=>{}).then(()=>request(`/api/profile/rooms/${current.code}/profile`,{method:'PUT',body:{memberId:current.memberId,token:current.token,profile:p},auth:false}));saveQueue=task;return task;}
 async function saveProfile(form,announce=true){clearTimeout(autoSaveTimer);const p=readForm(form),revision=editRevision;if(!formValid(p))throw new Error('すべての項目を入力し、得たいことを1つ以上選択してください。');if(saving)throw new Error('保存中です。');saving=true;try{await enqueueProfileSave(p);profile=p;if(editRevision===revision){dirty=false;try{localStorage.removeItem('unity-profile-draft:'+session.memberId);}catch{}}if(announce)notify('入力内容を保存しました。');return p;}finally{saving=false;}}
-async function enterRoom(){clearInterval(pollTimer);const url=new URL(location.href);url.searchParams.set('room',session.code);history.replaceState(null,'',url);await refresh();pollTimer=setInterval(()=>refresh().catch(error=>{if(error.code==='ROOM_NOT_FOUND'||error.code==='BAD_SESSION'){clear();app.replaceChildren(hero('この自己紹介ルームは終了したか、参加情報の有効期限が切れました。'));app.append(button('新しいルームを作成する',startScreen));}else notify('接続が不安定です。再接続を試みています。');}),4500);}
-async function refresh(){if(!session||previewOpen)return;state=await request(`/api/profile/rooms/${session.code}?memberId=${encodeURIComponent(session.memberId)}`);renderRoom();}
+function handleRoomRefreshError(error){if(error.code==='ROOM_NOT_FOUND'||error.code==='BAD_SESSION'){clear();app.replaceChildren(hero('この自己紹介ルームは終了したか、参加情報の有効期限が切れました。'));app.append(button('新しいルームを作成する',startScreen));return;}if(!pollErrorNotified){pollErrorNotified=true;notify('最新の参加状況を取得できません。通信が戻ると自動で再同期します。');}}
+function startRoomPolling(){clearInterval(pollTimer);if(!session)return;pollTimer=setInterval(()=>refresh().catch(handleRoomRefreshError),2500);}
+async function enterRoom(){clearInterval(pollTimer);const url=new URL(location.href);url.searchParams.set('room',session.code);history.replaceState(null,'',url);await refresh();startRoomPolling();}
+async function refresh(){if(!session)return;if(refreshPromise){refreshQueued=true;return refreshPromise;}const currentSession=session;refreshPromise=(async()=>{const next=await request(`/api/profile/rooms/${currentSession.code}?memberId=${encodeURIComponent(currentSession.memberId)}`);if(session!==currentSession)return;state=next;pollErrorNotified=false;if(!previewOpen)renderRoom();return state;})();try{return await refreshPromise;}finally{refreshPromise=null;if(refreshQueued){refreshQueued=false;if(session)refresh().catch(handleRoomRefreshError);}}}
 function fillParticipantCards(cards){
  cards.replaceChildren();
  for(const person of state.participants){
@@ -179,6 +181,9 @@ function showPreview(p,blob,readonly=false){previewOpen=true;const objectUrl=URL
 async function boot(){app.replaceChildren();const saved=(()=>{try{return JSON.parse(localStorage.getItem('unity-profile-session'));}catch{return null;}})();const room=qs.get('room');if(room&&/^\d{4}$/.test(room)){if(saved?.code===room&&saved?.memberId&&saved?.token){session=saved;try{await enterRoom();return;}catch{clear();}}const p=panel();p.append(hero('ルームに参加するにはニックネームを入力してください。'));const f=node('form','profile-form'),name=node('input');name.maxLength=20;name.required=true;name.autocomplete='nickname';const nameLabel=node('label','','ニックネーム');nameLabel.append(name);const b=node('button','button','このルームに参加');b.type='submit';f.append(nameLabel,b);f.addEventListener('submit',async e=>{e.preventDefault();b.disabled=true;try{session=await request(`/api/profile/rooms/${room}/join`,{method:'POST',body:{name:name.value.trim()},auth:false});persist();await enterRoom();}catch(err){notify(err.message);}finally{b.disabled=false;}});app.append(p);app.append(f);return;}
 if(saved?.code&&saved?.memberId&&saved?.token){session=saved;try{await enterRoom();return;}catch{clear();}}
 startScreen();}
-window.addEventListener('online',()=>{if(session)refresh().catch(()=>notify('再接続できません。通信を確認してください。'));});
+window.addEventListener('online',()=>{if(session)refresh().catch(handleRoomRefreshError);});
+window.addEventListener('focus',()=>{if(session)refresh().catch(handleRoomRefreshError);});
+window.addEventListener('pageshow',()=>{if(session){refresh().catch(handleRoomRefreshError);if(!pollTimer)startRoomPolling();}});
+document.addEventListener('visibilitychange',()=>{if(session&&document.visibilityState==='visible')refresh().catch(handleRoomRefreshError);});
 window.addEventListener('pagehide',()=>clearInterval(pollTimer));
 boot().catch(e=>{app.replaceChildren(hero('接続できませんでした。'));app.append(node('p','profile-error',e.message),button('再読み込み',()=>location.reload()));});
