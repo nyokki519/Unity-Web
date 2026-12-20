@@ -10,6 +10,7 @@ import { RoomStore } from './store.js';
 import { catalog,questions } from './questions.js';
 import {MahjongStore} from './mahjong/store.js';
 import {MahjongService,MahjongError} from './mahjong/service.js';
+import {ProfileRooms,ProfileError} from './profile-rooms.js';
 
 const ERROR_TEXT={STALE_STATE:'画面が更新されました。現在の画面から操作してください。',SELF_VOTE:'自分の回答には投票できません。',CAPTAIN_ONLY:'この操作はチーム代表だけができます。',ALREADY_VOTED:'予想は受理済みです。',BUDGET_EXCEEDED:'予算を超えています。案を見直してください。',ROOM_NOT_FOUND:'このルームは見つかりません。コードを確認するか、新しいルームを作ってください。',BAD_NAME:'名前を1〜20文字で入力してください。',ROOM_FULL:'このルームは定員に達しました。',BAD_SESSION:'参加情報が見つかりません。名前を入力して参加し直してください。',BAD_SETTINGS:'設定を確認してください。',EMPTY_POOL:'このモード・深さ・カテゴリの組合せにはお題がありません。カテゴリを広げてください。',SERVER_FULL:'ただいまルームを作れません。少し待ってからお試しください。',HOST_ONLY:'この操作はホストだけができます。',WAIT_ANSWERS:'まだ回答していない人がいます。全員の回答を待ってください。',NEED_PLAYERS:'準備できた参加者が2人以上必要です。',NOT_READY:'全員の準備ができてからスタートしてください。',ALREADY_ANSWERED:'このお題の回答は、すでに受け付けています。',STALE_ROUND:'お題が変わりました。現在のお題に回答してください。',INVALID_ANSWER:'回答を確認してください。配分は合計100、順位は全項目が必要です。',SPECTATING:'次のお題から参加できます。',NOT_ANSWERING:'今は回答を受け付けていません。',NOT_LOBBY:'この操作は待合室で行ってください。',NOT_TALK:'結果公開のあとに次へ進めます。',BAD_PHASE:'今はこの操作を行えません。',BAD_COMMAND:'操作を確認して、もう一度お試しください。',RATE_LIMIT:'操作が続いています。少し待ってからお試しください。',EXPIRED:'このルームは終了しました。',SERVER_ERROR:'うまくつながりませんでした。少し待って、もう一度お試しください。'};
 const MAHJONG_ERROR_TEXT={...ERROR_TEXT,ROOM_FULL:'このルームは定員（4人）に達しました。',NEED_PLAYERS:'4人全員の参加が必要です。',DUPLICATE_ACTION:'この操作は受理済みです。',ILLEGAL_ACTION:'現在選べる操作を確認してください。',NOT_PLAYING:'まだ対局は始まっていません。'};
@@ -17,6 +18,7 @@ export function createApp({database=process.env.DATA_PATH||resolve('.data/rooms.
   const root=resolve(fileURLToPath(new URL('../public/',import.meta.url)));
   const store=new RoomStore(database),engine=new GameEngine(store,{countdownMs,hostGraceMs});
   const mahjongStore=new MahjongStore(database),mahjong=new MahjongService(mahjongStore);
+  const profileRooms=new ProfileRooms(database);
   const mahjongSockets=new Map();
   const sockets=new Map(),limits=new Map();let shuttingDown=false;
   const publicUrl=(process.env.PUBLIC_URL||process.env.RENDER_EXTERNAL_URL)?.replace(/\/$/,'');
@@ -41,6 +43,14 @@ export function createApp({database=process.env.DATA_PATH||resolve('.data/rooms.
       }
       if(url.pathname==='/api/health'&&req.method==='GET')return json(res,{status:'ok',product:'UNITY MIX'});
       if(url.pathname==='/api/catalog'&&req.method==='GET')return json(res,{...catalog,eventGames:games,questionCount:questions.length,hosting:{ephemeral:process.env.EPHEMERAL_STORAGE==='true'}});
+      if(url.pathname==='/api/profile/qr'&&req.method==='GET') {
+        const code=url.searchParams.get('room');
+        if(!/^\d{4}$/.test(code||''))return failResponse(res,'ROOM_NOT_FOUND',404);
+        if(!rate(`profile-qr:${req.socket.remoteAddress}`,30))return failResponse(res,'RATE_LIMIT',429);
+        const target=`${baseUrl(req)}/profile.html?room=${code}`;
+        const svg=await QRCode.toString(target,{type:'svg',margin:2,errorCorrectionLevel:'M',color:{dark:'#383d30',light:'#fcfaf6'}});
+        res.writeHead(200,{'Content-Type':'image/svg+xml','Cache-Control':'no-store'});return res.end(svg);
+      }
       if(url.pathname==='/api/qr'&&req.method==='GET') {
         const room=engine.get(url.searchParams.get('room'));
         const target=`${baseUrl(req)}/?room=${room.code}`;
@@ -57,6 +67,40 @@ export function createApp({database=process.env.DATA_PATH||resolve('.data/rooms.
         if(!data||typeof data!=='object'||Array.isArray(data))return failResponse(res,'BAD_COMMAND');
         const session=url.pathname==='/api/mahjong/rooms'?mahjong.createRoom(data.name):mahjong.joinRoom(url.pathname.split('/')[4],data.name);
         return json(res,session,201);
+      }
+      if(url.pathname.startsWith('/api/profile/rooms')) {
+        const origin=req.headers.origin;
+        if(origin&&origin!==new URL(baseUrl(req)).origin&&origin!==`http://${req.headers.host}`&&origin!==`https://${req.headers.host}`)return failResponse(res,'BAD_COMMAND',403);
+        if(!rate(`profile-http:${req.socket.remoteAddress}`,480))return failResponse(res,'RATE_LIMIT',429);
+        let data={};
+        if(req.method!=='GET'){
+          if(req.method!=='POST'&&req.method!=='PUT')return failResponse(res,'BAD_COMMAND',405);
+          let body='',bytes=0;for await(const chunk of req){bytes+=Buffer.byteLength(chunk);if(bytes>8192)return failResponse(res,'BAD_COMMAND',413);body+=chunk;}
+          try{data=JSON.parse(body||'{}');}catch{return failResponse(res,'BAD_COMMAND');}
+          if(!data||typeof data!=='object'||Array.isArray(data))return failResponse(res,'BAD_COMMAND');
+        }
+        try{
+          let result,status=200;
+          if(req.method==='POST'&&url.pathname==='/api/profile/rooms'){result=profileRooms.create(data.name);status=201;}
+          else if(req.method==='POST'&&/^\/api\/profile\/rooms\/\d{4}\/join$/.test(url.pathname)){result=profileRooms.join(url.pathname.split('/')[4],data.name);status=201;}
+          else {
+            const match=/^\/api\/profile\/rooms\/(\d{4})(?:\/(profile|publish|end))?$/.exec(url.pathname);
+            if(!match)return failResponse(res,'ROOM_NOT_FOUND',404);
+            const code=match[1],action=match[2];
+            if(req.method==='GET'&&!action){const bearer=/^Bearer ([a-f0-9]{64})$/.exec(req.headers.authorization||'');result=profileRooms.state(code,url.searchParams.get('memberId'),bearer?.[1]);}
+            else if(req.method==='PUT'&&action==='profile'){result=profileRooms.save(code,data.memberId,data.token,data.profile);}
+            else if(req.method==='POST'&&action==='publish'){result=profileRooms.publish(code,data.memberId,data.token);}
+            else if(req.method==='POST'&&action==='end'){result=profileRooms.end(code,data.memberId,data.token);}
+            else return failResponse(res,'BAD_COMMAND',405);
+          }
+          return json(res,result,status);
+        }catch(error){
+          if(error instanceof ProfileError){
+            const messages={ROOM_NOT_FOUND:'自己紹介ルームが見つかりません。',ROOM_FULL:'このルームは満員です。',BAD_SESSION:'参加情報を確認できません。',BAD_PROFILE:'未入力の項目や文字数を確認してください。',HOST_ONLY:'この操作はルーム作成者のみ行えます。',SERVER_FULL:'ルームを作成できません。少し待ってください。'};
+            return json(res,{error:error.code,message:messages[error.code]||'入力内容を確認してください。'},error.code==='ROOM_NOT_FOUND'?404:error.code==='ROOM_FULL'?409:400);
+          }
+          throw error;
+        }
       }
       if(req.method==='POST'&&(url.pathname==='/api/rooms'||/^\/api\/rooms\/\d{4}\/join$/.test(url.pathname))) {
         const origin=req.headers.origin;
@@ -182,8 +226,8 @@ export function createApp({database=process.env.DATA_PATH||resolve('.data/rooms.
   };
   const clock=setInterval(()=>{engine.tick();mahjong.tick();},100);clock.unref();
   const heartbeat=setInterval(()=>{for(const ws of [...wss.clients,...mahjongWss.clients]){if(!ws.alive){ws.terminate();continue;}ws.alive=false;ws.ping();}for(const [key,v]of limits)if(Date.now()-v.at>120000)limits.delete(key);},20000);heartbeat.unref();
-  const close=async()=>{shuttingDown=true;clearInterval(clock);clearInterval(heartbeat);for(const ws of [...wss.clients,...mahjongWss.clients])ws.terminate();wss.close();mahjongWss.close();await new Promise(resolve=>server.close(resolve));store.close();mahjongStore.close();};
-  return {server,engine,store,mahjong,mahjongStore,close};
+  const close=async()=>{shuttingDown=true;clearInterval(clock);clearInterval(heartbeat);for(const ws of [...wss.clients,...mahjongWss.clients])ws.terminate();wss.close();mahjongWss.close();await new Promise(resolve=>server.close(resolve));store.close();mahjongStore.close();profileRooms.close();};
+  return {server,engine,store,mahjong,mahjongStore,profileRooms,close};
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)) {
   const app=createApp();const port=Number(process.env.PORT||3000);

@@ -9,7 +9,7 @@ test('the offline shell can install from live HTTP assets without requesting ret
  try{
   const base=`http://127.0.0.1:${app.server.address().port}`,handlers={},requested=[],batchSizes=[];let installed=false,pending;
   const source=await readFile(new URL('../public/sw.js',import.meta.url),'utf8');
-  const appSource=await readFile(new URL('../public/js/app.js',import.meta.url),'utf8');assert.match(source,/const CACHE='unity-mix-shell-v66'/);assert.match(appSource,/register\('\/sw\.js\?v=66'/,'the registration URL and cache revision stay aligned');
+  const appSource=await readFile(new URL('../public/js/app.js',import.meta.url),'utf8');assert.match(source,/const CACHE='unity-mix-shell-v68'/);assert.match(appSource,/register\('\/sw\.js\?v=68'/,'the registration URL and cache revision stay aligned');
   vm.runInNewContext(source,{self:{addEventListener:(name,fn)=>{handlers[name]=fn;},skipWaiting:async()=>{installed=true;}},Request:class{constructor(path,options){return new Request(new URL(path,base),options);}},caches:{open:async()=>({addAll:async(requests)=>{batchSizes.push(requests.length);for(const request of requests){requested.push(request.url);const response=await fetch(request);assert.equal(response.status,200,request.url);}}})}});
   handlers.install({waitUntil:p=>{pending=p;}});await pending;
   assert.equal(installed,true);assert.ok(requested.length>100);
@@ -20,6 +20,7 @@ test('the offline shell can install from live HTTP assets without requesting ret
   assert.ok(cached.has('/js/events/tier.js?v=tier-board-v9'),'Tier interaction module is included with the fresh cache key');
   assert.ok(cached.has('/js/events/tier.css?v=tier-board-v7'),'Tier board styling is included with the fresh cache key');
   assert.ok(cached.has('/js/app.js?v=rating-history-v1'),'app module cache key is versioned');
+  for(const asset of ['/profile.html','/profile.css','/js/profile.js','/profile-template.webp'])assert.ok(cached.has(asset),`profile room asset ${asset} is cached offline`);
   assert.ok(cached.has('/js/events/screen.js?v=rating-history-v1'),'event screen cache key is versioned');
   for(const name of ['moka','sumire','houma','kona']){assert.ok(cached.has(`/mahjong/assets/${name}.webp`),`${name} original portrait remains cached`);assert.ok(cached.has(`/mahjong/assets/${name}-portrait.webp`),`${name} new portrait is cached`);}
   assert.ok(cached.has('/mahjong/src/sound.js'),'the local reference sounds are cached offline');assert.ok(cached.has('/mahjong/src/tile-art.js'),'the local reference tile renderer is cached offline');for(const asset of ['/mahjong/table.css','/mahjong/lounge.css','/mahjong/src/table-view.js','/mahjong/src/music.js','/latte-art/table-grain.webp','/mahjong/assets/koyuki-portrait.webp'])assert.ok(cached.has(asset),asset);assert.ok(cached.has('/mahjong/assets/kobalab/audio/dahai11.wav'));assert.ok(cached.has('/mahjong/vendor/majiang-ai.bundle.js'));assert.ok(cached.has('/mahjong-engine/reference-ai.js'));

@@ -1,0 +1,55 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtempSync,rmSync} from 'node:fs';
+import {join} from 'node:path';
+import {tmpdir} from 'node:os';
+import {ProfileRooms,ProfileError} from '../src/profile-rooms.js';
+
+const profile = name => ({
+  name,work:'会社員',effort:'英語学習',goal:'世界一周',values:'誠実さ',
+  hobbies:'カフェ巡り',lookingFor:'一緒に成長できる人',canHelp:'写真撮影',
+  goals:['新しい出会い','学び・成長']
+});
+
+test('profile rooms isolate unpublished drafts, publish only owner content, and restore from SQLite',()=>{
+ const dir=mkdtempSync(join(tmpdir(),'unity-profile-')),path=join(dir,'profile.sqlite');
+ let service=new ProfileRooms(path);
+ try{
+  const host=service.create('Host'),guest=service.join(host.code,'Guest');
+  assert.equal(service.state(host.code,host.memberId,host.token).participants.length,2);
+  assert.equal(service.state(host.code,host.memberId,host.token).participants[1].profile,null);
+  service.save(host.code,host.memberId,host.token,profile('Host'));
+  assert.equal(service.state(host.code,host.memberId,host.token).participants[0].published,false);
+  assert.equal(service.state(host.code,guest.memberId,guest.token).participants[0].profile,null);
+  service.publish(host.code,host.memberId,host.token);
+  service.save(host.code,host.memberId,host.token,profile('Host'));
+  assert.equal(service.state(host.code,guest.memberId,guest.token).participants[0].published,true);
+  const guestView=service.state(host.code,guest.memberId,guest.token);
+  assert.equal(guestView.participants[0].profile.name,'Host');
+  assert.equal(guestView.participants[0].published,true);
+  assert.throws(()=>service.state(host.code,guest.memberId,'0'.repeat(64)),/BAD_SESSION/);
+  assert.throws(()=>service.end(host.code,guest.memberId,guest.token),/HOST_ONLY/);
+  assert.throws(()=>service.save(host.code,host.memberId,guest.token,profile('Host')),/BAD_SESSION/);
+  const changed=profile('Host');changed.goal='別の夢';service.save(host.code,host.memberId,host.token,changed);
+  assert.equal(service.state(host.code,guest.memberId,guest.token).participants[0].profile,null);
+  service.close();service=new ProfileRooms(path);
+  assert.equal(service.state(host.code,host.memberId,host.token).participants[0].published,false);
+  service.end(host.code,host.memberId,host.token);
+  assert.throws(()=>service.state(host.code,host.memberId,host.token),/ROOM_NOT_FOUND/);
+ }finally{service.close();rmSync(dir,{recursive:true,force:true});}
+});
+
+test('profile validation, duplicate names, capacity, and expiry are enforced',()=>{
+ const service=new ProfileRooms(':memory:');
+ try{
+  const host=service.create('同じ名前'),guest=service.join(host.code,'同じ名前');
+  assert.notEqual(host.memberId,guest.memberId);
+  for(let i=0;i<22;i++)service.join(host.code,'Member '+i);
+  assert.throws(()=>service.join(host.code,'最後の一人'),/ROOM_FULL/);
+  assert.throws(()=>service.save(host.code,host.memberId,host.token,{...profile('x'),goals:[]}),/BAD_PROFILE/);
+  assert.throws(()=>service.join('0000','Guest'),/ROOM_NOT_FOUND/);
+  assert.throws(()=>service.save(host.code,host.memberId,'bad',profile('x')),/BAD_SESSION/);
+  service.db.prepare('UPDATE profile_rooms SET expires_at=? WHERE code=?').run(Date.now()-1,host.code);
+  assert.throws(()=>service.state(host.code,host.memberId,host.token),/ROOM_NOT_FOUND/);
+ }finally{service.close();}
+});
