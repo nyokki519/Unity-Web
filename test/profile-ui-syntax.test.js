@@ -40,3 +40,17 @@ test('opening a participant sheet reuses an already-open sheet by stable partici
  assert.ok(profile.includes('openingParticipantPreviews.has(previewKey)'),'parallel clicks for one participant are coalesced');
  assert.ok(profile.includes('openParticipantPreviews.delete(key)'),'closing a sheet releases its deduplication key');
 });
+
+test('manual refresh awaits a queued authoritative read and reports confirmed publication counts',async()=>{
+ const profile=await import('node:fs/promises').then(fs=>fs.readFile(new URL('../public/js/profile.js',import.meta.url),'utf8'));
+ assert.match(profile,/createQueuedRefresh\(/,'polling and manual refresh share the race-safe coordinator');
+ assert.match(profile,/const latest=await refreshLatest\(\)/,'manual refresh waits for the authoritative result');
+ assert.match(profile,/公開済み \${publishedCount}\/\${latest\.participants\.length}人/,'success feedback reports the server-confirmed count');
+ assert.match(profile,/checkedAt/,'success feedback includes the confirmation time');
+});
+test('publishing locks edits and verifies published state from a fresh room read',async()=>{
+ const profile=await import('node:fs/promises').then(fs=>fs.readFile(new URL('../public/js/profile.js',import.meta.url),'utf8'));
+ assert.match(profile,/form\.inert=true/,'form edits are blocked while publication is in flight');
+ assert.match(profile,/result\?\.published!==true/,'publish response must explicitly confirm success');
+ assert.match(profile,/if\(!self\?\.published\)/,'publication is complete only after a fresh room read confirms it');
+});
