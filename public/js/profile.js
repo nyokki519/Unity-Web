@@ -103,7 +103,12 @@ async function buildImage(p){
  if(mark){
   const maxW=110,maxH=164,ratio=Math.min(maxW/mark.width,maxH/mark.height);
   const w=mark.width*ratio,h=mark.height*ratio;
+  // Blend the baked-in warm paper around the mark into the sheet instead of
+  // drawing a visible rectangular JPEG patch over the paper texture.
+  ctx.save();
+  ctx.globalCompositeOperation='multiply';
   ctx.drawImage(mark,layout.width-152+(maxW-w)/2,48+(maxH-h)/2,w,h);
+  ctx.restore();
  }
 
  // Profile fields: labels sit outside the answer frame, matching the supplied editorial reference.
