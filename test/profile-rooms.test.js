@@ -42,8 +42,9 @@ test('profile rooms isolate unpublished drafts, publish only owner content, and 
 test('profile validation, duplicate names, capacity, and expiry are enforced',()=>{
  const service=new ProfileRooms(':memory:');
  try{
-  const host=service.create('同じ名前'),guest=service.join(host.code,'同じ名前');
+  const longName='あ'.repeat(20);const host=service.create(longName),guest=service.join(host.code,longName);
   assert.notEqual(host.memberId,guest.memberId);
+  assert.ok([...service.state(host.code,host.memberId,host.token).participants[1].name].length<=20,'duplicate-name suffix must respect the 20-character limit');
   for(let i=0;i<22;i++)service.join(host.code,'Member '+i);
   assert.throws(()=>service.join(host.code,'最後の一人'),/ROOM_FULL/);
   assert.throws(()=>service.save(host.code,host.memberId,host.token,{...profile('x'),goals:[]}),/BAD_PROFILE/);
