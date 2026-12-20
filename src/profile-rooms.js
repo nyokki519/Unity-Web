@@ -32,7 +32,9 @@ export class ProfileRooms {
       PRAGMA secure_delete=ON;
       CREATE TABLE IF NOT EXISTS profile_rooms(
         code TEXT PRIMARY KEY, host_id TEXT NOT NULL, created_at INTEGER NOT NULL,
-        updated_at INTEGER NOT NULL, expires_at INTEGER NOT NULL
+        updated_at INTEGER NOT NULL, expires_at INTEGER NOT NULL,
+        kind TEXT NOT NULL DEFAULT 'community', title TEXT NOT NULL DEFAULT 'Unity交流会',
+        join_closed INTEGER NOT NULL DEFAULT 0
       );
       CREATE TABLE IF NOT EXISTS profile_members(
         id TEXT PRIMARY KEY, room_code TEXT NOT NULL REFERENCES profile_rooms(code) ON DELETE CASCADE,
@@ -43,6 +45,10 @@ export class ProfileRooms {
       CREATE INDEX IF NOT EXISTS profile_members_room ON profile_members(room_code,joined_at);
       CREATE INDEX IF NOT EXISTS profile_rooms_expiry ON profile_rooms(expires_at);
     `);
+    const columns=new Set(this.db.prepare('PRAGMA table_info(profile_rooms)').all().map(x=>x.name));
+    if(!columns.has('kind'))this.db.exec("ALTER TABLE profile_rooms ADD COLUMN kind TEXT NOT NULL DEFAULT 'community'");
+    if(!columns.has('title'))this.db.exec("ALTER TABLE profile_rooms ADD COLUMN title TEXT NOT NULL DEFAULT 'Unity交流会'");
+    if(!columns.has('join_closed'))this.db.exec('ALTER TABLE profile_rooms ADD COLUMN join_closed INTEGER NOT NULL DEFAULT 0');
   }
   cleanup(now=Date.now()) {
     this.db.exec('PRAGMA foreign_keys=ON');
@@ -50,18 +56,20 @@ export class ProfileRooms {
     const result=q.run(now);
     if (result.changes) this.db.exec('PRAGMA wal_checkpoint(TRUNCATE)');
   }
-  create(name) {
+  create(name, options={}) {
     this.cleanup();
-    const memberName=clean(name,20),now=Date.now(),id=randomUUID(),token=randomBytes(32).toString('hex');
+    const memberName=clean(name,20),kind=options?.kind==='event'?'event':'community';
+    const title=clean(typeof options?.title==='string'&&options.title.trim()?options.title:(kind==='event'?'イベント交流会':'Unity交流会'),60);
+    const now=Date.now(),id=randomUUID(),token=randomBytes(32).toString('hex');
     this.db.exec('BEGIN IMMEDIATE');
     try {
       let code;
       for(let i=0;i<100;i++){const candidate=String(randomInt(1000,10000));if(!this.db.prepare('SELECT 1 FROM profile_rooms WHERE code=?').get(candidate)){code=candidate;break;}}
       if(!code) throw new ProfileError('SERVER_FULL');
-      this.db.prepare('INSERT INTO profile_rooms(code,host_id,created_at,updated_at,expires_at) VALUES(?,?,?,?,?)').run(code,id,now,now,now+TTL);
+      this.db.prepare('INSERT INTO profile_rooms(code,host_id,created_at,updated_at,expires_at,kind,title,join_closed) VALUES(?,?,?,?,?,?,?,0)').run(code,id,now,now,now+TTL,kind,title);
       this.db.prepare('INSERT INTO profile_members(id,room_code,name,token_hash,profile_json,published_at,joined_at) VALUES(?,?,?,?,?,?,?)').run(id,code,memberName,digest(token).toString('hex'),JSON.stringify({name:memberName,goals:[]}),null,now);
       this.db.exec('COMMIT');
-      return {code,memberId:id,token,host:true};
+      return {code,memberId:id,token,host:true,kind,title,expiresAt:now+TTL};
     } catch(e) { this.db.exec('ROLLBACK'); throw e; }
   }
   join(code,name) {
@@ -72,6 +80,7 @@ export class ProfileRooms {
     try {
       const room=this.db.prepare('SELECT * FROM profile_rooms WHERE code=? AND expires_at>?').get(String(code),now);
       if(!room) throw new ProfileError('ROOM_NOT_FOUND');
+      if(room.join_closed) throw new ProfileError('JOIN_CLOSED');
       const count=this.db.prepare('SELECT COUNT(*) AS n FROM profile_members WHERE room_code=?').get(String(code)).n;
       if(count>=MAX_MEMBERS) throw new ProfileError('ROOM_FULL');
       const names=new Set(this.db.prepare('SELECT name FROM profile_members WHERE room_code=?').all(String(code)).map(x=>x.name));
@@ -79,7 +88,7 @@ export class ProfileRooms {
       this.db.prepare('INSERT INTO profile_members(id,room_code,name,token_hash,profile_json,published_at,joined_at) VALUES(?,?,?,?,?,?,?)').run(id,String(code),final,digest(token).toString('hex'),JSON.stringify({name:final,goals:[]}),null,now);
       this.touch(String(code),now);
       this.db.exec('COMMIT');
-      return {code:String(code),memberId:id,token,host:false};
+      return {code:String(code),memberId:id,token,host:false,kind:room.kind,title:room.title,expiresAt:now+TTL};
     } catch(e) { this.db.exec('ROLLBACK'); throw e; }
   }
   authenticate(code,memberId,token) {
@@ -113,16 +122,39 @@ export class ProfileRooms {
   }
   state(code,memberId,token) {
     const {room,member}=this.authenticate(code,memberId,token);
-    this.touch(code);
     const members=this.db.prepare('SELECT id,name,profile_json,published_at,joined_at FROM profile_members WHERE room_code=? ORDER BY joined_at,id').all(code);
     return {
-      code,host:room.host_id===memberId,selfId:memberId,
+      code,kind:room.kind,title:room.title,joinClosed:!!room.join_closed,expiresAt:room.expires_at,
+      host:room.host_id===memberId,selfId:memberId,
       participants:members.map(m=>({
         id:m.id,name:m.name,host:m.id===room.host_id,
         published:!!m.published_at,
         profile:m.published_at?JSON.parse(m.profile_json):m.id===memberId?JSON.parse(m.profile_json):null
       }))
     };
+  }
+  setJoinClosed(code,memberId,token,closed=true) {
+    const {room}=this.authenticate(code,memberId,token);
+    if(room.host_id!==memberId) throw new ProfileError('HOST_ONLY');
+    this.db.prepare('UPDATE profile_rooms SET join_closed=? WHERE code=?').run(closed?1:0,code);
+    this.touch(code);
+    return {joinClosed:!!closed};
+  }
+  leave(code,memberId,token) {
+    const {room}=this.authenticate(code,memberId,token);
+    if(room.host_id===memberId) throw new ProfileError('HOST_ONLY');
+    this.db.prepare('DELETE FROM profile_members WHERE id=? AND room_code=?').run(memberId,code);
+    this.touch(code);
+    return {left:true};
+  }
+  removeMember(code,memberId,token,targetId) {
+    const {room}=this.authenticate(code,memberId,token);
+    if(room.host_id!==memberId) throw new ProfileError('HOST_ONLY');
+    if(typeof targetId!=='string'||!targetId||targetId===room.host_id) throw new ProfileError('BAD_MEMBER');
+    const result=this.db.prepare('DELETE FROM profile_members WHERE id=? AND room_code=?').run(targetId,code);
+    if(!result.changes) throw new ProfileError('BAD_MEMBER');
+    this.touch(code);
+    return {removed:true};
   }
   end(code,memberId,token) {
     const {room}=this.authenticate(code,memberId,token);

@@ -74,29 +74,33 @@ export function createApp({database=process.env.DATA_PATH||resolve('.data/rooms.
         if(!rate(`profile-http:${req.socket.remoteAddress}`,480))return failResponse(res,'RATE_LIMIT',429);
         let data={};
         if(req.method!=='GET'){
-          if(req.method!=='POST'&&req.method!=='PUT')return failResponse(res,'BAD_COMMAND',405);
+          if(req.method!=='POST'&&req.method!=='PUT'&&req.method!=='DELETE')return failResponse(res,'BAD_COMMAND',405);
           let body='',bytes=0;for await(const chunk of req){bytes+=Buffer.byteLength(chunk);if(bytes>8192)return failResponse(res,'BAD_COMMAND',413);body+=chunk;}
           try{data=JSON.parse(body||'{}');}catch{return failResponse(res,'BAD_COMMAND');}
           if(!data||typeof data!=='object'||Array.isArray(data))return failResponse(res,'BAD_COMMAND');
         }
         try{
           let result,status=200;
-          if(req.method==='POST'&&url.pathname==='/api/profile/rooms'){result=profileRooms.create(data.name);status=201;}
+          if(req.method==='POST'&&url.pathname==='/api/profile/rooms'){result=profileRooms.create(data.name,{kind:data.kind,title:data.title});status=201;}
           else if(req.method==='POST'&&/^\/api\/profile\/rooms\/\d{4}\/join$/.test(url.pathname)){result=profileRooms.join(url.pathname.split('/')[4],data.name);status=201;}
           else {
-            const match=/^\/api\/profile\/rooms\/(\d{4})(?:\/(profile|publish|end))?$/.exec(url.pathname);
+            const match=/^\/api\/profile\/rooms\/(\d{4})(?:\/(profile|publish|end|leave|close-join|open-join|members\/[^/]+))?$/.exec(url.pathname);
             if(!match)return failResponse(res,'ROOM_NOT_FOUND',404);
             const code=match[1],action=match[2];
             if(req.method==='GET'&&!action){const bearer=/^Bearer ([a-f0-9]{64})$/.exec(req.headers.authorization||'');result=profileRooms.state(code,url.searchParams.get('memberId'),bearer?.[1]);}
             else if(req.method==='PUT'&&action==='profile'){result=profileRooms.save(code,data.memberId,data.token,data.profile);}
             else if(req.method==='POST'&&action==='publish'){result=profileRooms.publish(code,data.memberId,data.token);}
             else if(req.method==='POST'&&action==='end'){result=profileRooms.end(code,data.memberId,data.token);}
+            else if(req.method==='POST'&&action==='leave'){result=profileRooms.leave(code,data.memberId,data.token);}
+            else if(req.method==='POST'&&action==='close-join'){result=profileRooms.setJoinClosed(code,data.memberId,data.token,true);}
+            else if(req.method==='POST'&&action==='open-join'){result=profileRooms.setJoinClosed(code,data.memberId,data.token,false);}
+            else if(req.method==='DELETE'&&action?.startsWith('members/')){result=profileRooms.removeMember(code,data.memberId,data.token,action.slice('members/'.length));}
             else return failResponse(res,'BAD_COMMAND',405);
           }
           return json(res,result,status);
         }catch(error){
           if(error instanceof ProfileError){
-            const messages={ROOM_NOT_FOUND:'自己紹介ルームが見つかりません。',ROOM_FULL:'このルームは満員です。',BAD_SESSION:'参加情報を確認できません。',BAD_PROFILE:'未入力の項目や文字数を確認してください。',HOST_ONLY:'この操作はルーム作成者のみ行えます。',SERVER_FULL:'ルームを作成できません。少し待ってください。'};
+            const messages={ROOM_NOT_FOUND:'自己紹介ルームが見つかりません。',ROOM_FULL:'このルームは満員です。',JOIN_CLOSED:'このルームは参加受付を終了しました。',BAD_MEMBER:'対象の参加者が見つかりません。',BAD_SESSION:'参加情報を確認できません。',BAD_PROFILE:'未入力の項目や文字数を確認してください。',HOST_ONLY:'この操作はルーム作成者のみ行えます。',SERVER_FULL:'ルームを作成できません。少し待ってください。'};
             return json(res,{error:error.code,message:messages[error.code]||'入力内容を確認してください。'},error.code==='ROOM_NOT_FOUND'?404:error.code==='ROOM_FULL'?409:400);
           }
           throw error;
@@ -225,8 +229,9 @@ export function createApp({database=process.env.DATA_PATH||resolve('.data/rooms.
     }
   };
   const clock=setInterval(()=>{engine.tick();mahjong.tick();},100);clock.unref();
+  profileRooms.cleanup();const profileCleanup=setInterval(()=>profileRooms.cleanup(),60000);profileCleanup.unref();
   const heartbeat=setInterval(()=>{for(const ws of [...wss.clients,...mahjongWss.clients]){if(!ws.alive){ws.terminate();continue;}ws.alive=false;ws.ping();}for(const [key,v]of limits)if(Date.now()-v.at>120000)limits.delete(key);},20000);heartbeat.unref();
-  const close=async()=>{shuttingDown=true;clearInterval(clock);clearInterval(heartbeat);for(const ws of [...wss.clients,...mahjongWss.clients])ws.terminate();wss.close();mahjongWss.close();await new Promise(resolve=>server.close(resolve));store.close();mahjongStore.close();profileRooms.close();};
+  const close=async()=>{shuttingDown=true;clearInterval(clock);clearInterval(heartbeat);clearInterval(profileCleanup);for(const ws of [...wss.clients,...mahjongWss.clients])ws.terminate();wss.close();mahjongWss.close();await new Promise(resolve=>server.close(resolve));store.close();mahjongStore.close();profileRooms.close();};
   return {server,engine,store,mahjong,mahjongStore,profileRooms,close};
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)) {
