@@ -22,11 +22,16 @@ test('profile rooms isolate unpublished drafts, publish only owner content, and 
   assert.equal(service.state(host.code,host.memberId,host.token).participants[0].published,false);
   assert.equal(service.state(host.code,guest.memberId,guest.token).participants[0].profile,null);
   service.publish(host.code,host.memberId,host.token);
+  service.save(host.code,host.memberId,host.token,profile('Host'));
+  assert.equal(service.state(host.code,guest.memberId,guest.token).participants[0].published,true);
   const guestView=service.state(host.code,guest.memberId,guest.token);
   assert.equal(guestView.participants[0].profile.name,'Host');
   assert.equal(guestView.participants[0].published,true);
   assert.throws(()=>service.state(host.code,guest.memberId,'0'.repeat(64)),/BAD_SESSION/);
   assert.throws(()=>service.end(host.code,guest.memberId,guest.token),/HOST_ONLY/);
+  assert.throws(()=>service.save(host.code,host.memberId,guest.token,profile('Host')),/BAD_SESSION/);
+  const changed=profile('Host');changed.goal='別の夢';service.save(host.code,host.memberId,host.token,changed);
+  assert.equal(service.state(host.code,guest.memberId,guest.token).participants[0].profile,null);
   service.close();service=new ProfileRooms(path);
   assert.equal(service.state(host.code,host.memberId,host.token).participants[0].published,true);
   service.end(host.code,host.memberId,host.token);
@@ -43,6 +48,6 @@ test('profile validation, duplicate names, capacity, and expiry are enforced',()
   assert.throws(()=>service.join('0000','Guest'),e=>e.code==='ROOM_NOT_FOUND');
   assert.throws(()=>service.save(host.code,host.memberId,'bad',profile('x')),e=>e.code==='BAD_SESSION');
   service.db.prepare('UPDATE profile_rooms SET expires_at=? WHERE code=?').run(Date.now()-1,host.code);
-  assert.throws(()=>service.state(host.code,host.memberId,host.token),e=>e.code==='ROOM_NOT_FOUND');
+  assert.throws(()=>service.state(host.code,host.memberId,host.token),/ROOM_NOT_FOUND/);
  }finally{service.close();}
 });
