@@ -140,6 +140,13 @@ export class ProfileRooms {
     this.touch(code);
     return {joinClosed:!!closed};
   }
+  leave(code,memberId,token) {
+    const {room}=this.authenticate(code,memberId,token);
+    if(room.host_id===memberId) throw new ProfileError('HOST_ONLY');
+    this.db.prepare('DELETE FROM profile_members WHERE id=? AND room_code=?').run(memberId,code);
+    this.touch(code);
+    return {left:true};
+  }
   removeMember(code,memberId,token,targetId) {
     const {room}=this.authenticate(code,memberId,token);
     if(room.host_id!==memberId) throw new ProfileError('HOST_ONLY');
