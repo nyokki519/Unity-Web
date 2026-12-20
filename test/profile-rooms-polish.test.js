@@ -58,3 +58,14 @@ test('host can close and reopen joining and remove a guest, but cannot remove se
     assert.throws(() => rooms.state(host.code, guest.memberId, guest.token), error => error instanceof ProfileError && error.code==='BAD_SESSION');
   } finally { rooms.close(); }
 });
+
+test('a guest can leave but the host must end the room', () => {
+  const rooms = new ProfileRooms(':memory:');
+  try {
+    const host = rooms.create('Host');
+    const guest = rooms.join(host.code, 'Guest');
+    assert.throws(() => rooms.leave(host.code, host.memberId, host.token), error => error instanceof ProfileError && error.code==='HOST_ONLY');
+    assert.deepEqual(rooms.leave(host.code, guest.memberId, guest.token), {left:true});
+    assert.deepEqual(rooms.state(host.code, host.memberId, host.token).participants.map(person=>person.id), [host.memberId]);
+  } finally { rooms.close(); }
+});
