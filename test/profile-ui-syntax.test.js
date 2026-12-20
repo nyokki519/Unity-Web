@@ -54,3 +54,9 @@ test('publishing locks edits and verifies published state from a fresh room read
  assert.match(profile,/result\?\.published!==true/,'publish response must explicitly confirm success');
  assert.match(profile,/if\(!self\?\.published\)/,'publication is complete only after a fresh room read confirms it');
 });
+
+test('manual refresh rerenders participant cards even while a sheet preview is open',async()=>{
+ const profile=await import('node:fs/promises').then(fs=>fs.readFile(new URL('../public/js/profile.js',import.meta.url),'utf8'));
+ assert.match(profile,/state=next;pollErrorNotified=false;\s*renderRoom\(\)/,'fresh room state always updates the participant list');
+ assert.doesNotMatch(profile,/if\(!previewOpen\)renderRoom\(\)/,'preview visibility must not suppress status refresh');
+});
