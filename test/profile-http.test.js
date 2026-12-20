@@ -34,6 +34,10 @@ test('profile room HTTP flow keeps drafts private and publishes to other room me
   const publish=await post(base,`/api/profile/rooms/${created.code}/publish`,{memberId:created.memberId,token:created.token});
   assert.equal(publish.status,200);
   assert.equal((await getState(joined)).participants[0].profile.name,'Host');
+  const guestSave=await fetch(`${base}/api/profile/rooms/${created.code}/profile`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({memberId:joined.memberId,token:joined.token,profile:profile('Guest')})});assert.equal(guestSave.status,200);
+  assert.equal((await getState(created)).participants[1].profile,null,'host cannot see an unpublished guest profile');
+  const guestPublish=await post(base,`/api/profile/rooms/${created.code}/publish`,{memberId:joined.memberId,token:joined.token});assert.equal(guestPublish.status,200);
+  assert.equal((await getState(created)).participants[1].profile.name,'Guest','host can view the guest sheet after publication');
   const qr=await fetch(`${base}/api/profile/qr?room=${created.code}`);
   assert.equal(qr.status,200);assert.match(qr.headers.get('content-type'),/image\/svg\+xml/);
   const page=await fetch(base+'/profile.html');assert.equal(page.status,200);assert.match(await page.text(),/自己紹介ルーム/);
