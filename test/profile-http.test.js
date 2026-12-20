@@ -17,7 +17,7 @@ test('profile room HTTP flow keeps drafts private and publishes to other room me
   await new Promise(resolve=>app.server.listen(0,'127.0.0.1',resolve));
   const base=`http://127.0.0.1:${app.server.address().port}`;
   const created=await (await post(base,'/api/profile/rooms',{name:'Host'})).json();
-  assert.match(created.code,/^\\d{4}$/);
+  assert.match(created.code,/^\d{4}$/);
   const joined=await (await post(base,`/api/profile/rooms/${created.code}/join`,{name:'Guest'})).json();
   const getState=async(session)=>fetch(`${base}/api/profile/rooms/${session.code}?memberId=${session.memberId}`,{headers:{Authorization:`Bearer ${session.token}`}}).then(r=>r.json());
   assert.equal((await getState(joined)).participants[0].profile,null);
