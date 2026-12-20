@@ -1,10 +1,11 @@
 import { getProfileImageLayout } from './profile-image-layout.js';
+import { createQueuedRefresh } from './profile-refresh.js';
 const $=(s,r=document)=>r.querySelector(s);
 const app=$('#profile-app'),toastNode=$('#profile-toast');
 const GOALS=['新しい出会い','友達・趣味仲間','仕事のつながり','新しい価値観','学び・成長','楽しい時間'];
 const KEYS=['name','work','effort','goal','values','hobbies','lookingFor','canHelp'];
 const LABELS=[['name','お名前（ニックネーム）',20],['work','お仕事・今取り組んでいること',60],['effort','今、頑張っていること',60],['goal','これからの夢・目標',60],['values','大切にしている価値観',180],['hobbies','趣味・好きなこと（プライベートもOK！）',120],['lookingFor','どんな人と出会いたい？（つながりたい人・一緒にやりたいことなど）',180],['canHelp','自分が誰かの力になれること（得意なこと・経験・提供できること）',180]];
-let session=null,profile=null,state=null,pollTimer=null,refreshPromise=null,refreshQueued=false,pollErrorNotified=false,saving=false,dirty=false,previewOpen=false,autoSaveTimer=null,saveQueue=Promise.resolve(),editRevision=0;
+let session=null,profile=null,state=null,pollTimer=null,pollErrorNotified=false,saving=false,dirty=false,previewOpen=false,autoSaveTimer=null,saveQueue=Promise.resolve(),editRevision=0;
 const openParticipantPreviews=new Map(),openingParticipantPreviews=new Set();
 const qs=new URLSearchParams(location.search);
 function node(tag,cls='',text=''){const n=document.createElement(tag);if(cls)n.className=cls;if(text)n.textContent=text;return n;}
@@ -147,19 +148,22 @@ async function saveProfile(form,announce=true){clearTimeout(autoSaveTimer);const
 function handleRoomRefreshError(error){if(error.code==='ROOM_NOT_FOUND'||error.code==='BAD_SESSION'){clear();app.replaceChildren(hero('この自己紹介ルームは終了したか、参加情報の有効期限が切れました。'));app.append(button('新しいルームを作成する',startScreen));return;}if(!pollErrorNotified){pollErrorNotified=true;notify('最新の参加状況を取得できません。通信が戻ると自動で再同期します。');}}
 function startRoomPolling(){clearInterval(pollTimer);if(!session)return;pollTimer=setInterval(()=>refresh().catch(handleRoomRefreshError),2500);}
 async function enterRoom(){clearInterval(pollTimer);const url=new URL(location.href);url.searchParams.set('room',session.code);history.replaceState(null,'',url);await refresh();startRoomPolling();}
-async function refresh(){if(!session)return;if(refreshPromise){refreshQueued=true;return refreshPromise;}const currentSession=session;refreshPromise=(async()=>{const next=await request(`/api/profile/rooms/${currentSession.code}?memberId=${encodeURIComponent(currentSession.memberId)}`);if(session!==currentSession)return;state=next;pollErrorNotified=false;if(!previewOpen)renderRoom();return state;})();try{return await refreshPromise;}finally{refreshPromise=null;if(refreshQueued){refreshQueued=false;if(session)refresh().catch(handleRoomRefreshError);}}}
-async function refreshLatest(){
- if(!session)return state;
- if(!refreshPromise)return refresh();
- let latestError=null;
- refreshQueued=true;
- try{await refreshPromise;}catch(error){latestError=error;}
- while(refreshPromise){
-  const pending=refreshPromise;
-  try{await pending;latestError=null;}catch(error){latestError=error;}
- }
- if(latestError)throw latestError;
+const refreshRoomState=createQueuedRefresh(async()=>{
+ const currentSession=session;
+ if(!currentSession)return state;
+ const next=await request(`/api/profile/rooms/${currentSession.code}?memberId=${encodeURIComponent(currentSession.memberId)}`);
+ if(session!==currentSession)return state;
+ if(!next||!Array.isArray(next.participants))throw new Error('最新の参加者情報を正しく取得できませんでした。');
+ state=next;pollErrorNotified=false;
+ renderRoom();
  return state;
+},()=>!!session);
+async function refresh(){return refreshRoomState();}
+async function refreshLatest(){
+ if(!session)throw new Error('ルームへの接続が終了しました。');
+ const latest=await refreshRoomState();
+ if(!latest||!Array.isArray(latest.participants))throw new Error('最新の参加者情報を確認できませんでした。');
+ return latest;
 }
 function fillParticipantCards(cards){
  cards.replaceChildren();
@@ -204,7 +208,23 @@ function renderRoom(){
  const saveStatus=node('p','profile-muted','入力内容は自動保存されます。');
  const save=button('入力内容を保存',async()=>{save.disabled=true;try{await saveProfile(form);await refresh();}catch(e){notify(e.message);}finally{save.disabled=false;}});
  const preview=button('完成画像をプレビュー',async()=>{try{const p=await saveProfile(form,false);const blob=await buildImage(p);showPreview(p,blob);}catch(e){notify(e.message);}},true);
- const publish=button('ルームのみんなに公開する',async()=>{publish.disabled=true;const revision=editRevision;try{await saveProfile(form,false);if(editRevision!==revision)throw new Error('保存中に入力内容が変更されました。最新の内容を保存してから、もう一度公開してください。');await request(`/api/profile/rooms/${session.code}/publish`,{method:'POST',body:{memberId:session.memberId,token:session.token},auth:false});notify('自己紹介シートを公開しました。');await refresh();}catch(e){notify(e.message);}finally{publish.disabled=false;}});
+ const publish=button('ルームのみんなに公開する',async()=>{
+  if(publish.disabled)return;
+  publish.disabled=true;
+  const revision=editRevision;
+  form.inert=true;
+  try{
+   await saveProfile(form,false);
+   if(editRevision!==revision)throw new Error('保存中に入力内容が変更されました。最新の内容を保存してから、もう一度公開してください。');
+   const result=await request(`/api/profile/rooms/${session.code}/publish`,{method:'POST',body:{memberId:session.memberId,token:session.token},auth:false});
+   if(result?.published!==true)throw new Error('公開処理の完了をサーバーで確認できませんでした。もう一度お試しください。');
+   const latest=await refreshLatest();
+   const self=latest.participants.find(person=>person.id===latest.selfId);
+   if(!self?.published)throw new Error('公開リクエスト後の最新状態で公開を確認できませんでした。通信状態を確認して再度お試しください。');
+   notify('自己紹介シートの公開を確認しました。');
+  }catch(e){notify(e.message||'公開できませんでした。');}
+  finally{form.inert=false;publish.disabled=false;}
+ });
  editor.append(form,saveStatus,node('div','profile-actions'));editor.querySelector('.profile-actions').append(save,preview,publish);
  for(const eventName of ['input','change'])form.addEventListener(eventName,()=>{
   dirty=true;editRevision++;const revision=editRevision,draftValue=readForm(form);try{localStorage.setItem('unity-profile-draft:'+session.memberId,JSON.stringify(draftValue));}catch{}
@@ -220,9 +240,17 @@ function renderRoom(){
  const refreshButton=button('↻ 更新',async()=>{
   if(refreshButton.disabled)return;
   refreshButton.disabled=true;refreshButton.textContent='更新中…';refreshButton.setAttribute('aria-busy','true');
-  try{await refreshLatest();notify('参加者の公開状態を最新に更新しました。');}
-  catch(error){handleRoomRefreshError(error);notify('更新できませんでした。通信状態を確認して、もう一度お試しください。');}
-  finally{refreshButton.disabled=false;refreshButton.textContent='↻ 更新';refreshButton.removeAttribute('aria-busy');}
+  try{
+   const latest=await refreshLatest();
+   const publishedCount=latest.participants.filter(person=>person.published).length;
+   const checkedAt=new Date().toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+   notify(`最新状態を確認しました：公開済み ${publishedCount}/${latest.participants.length}人（${checkedAt}）`);
+  }catch(error){
+   handleRoomRefreshError(error);
+   notify(error.message||'更新できませんでした。通信状態を確認して、もう一度お試しください。');
+  }finally{
+   refreshButton.disabled=false;refreshButton.textContent='↻ 更新';refreshButton.removeAttribute('aria-busy');
+  }
  },true);
  refreshButton.classList.add('profile-refresh-button');
  refreshButton.setAttribute('aria-label','参加者の公開状態を手動で更新');
