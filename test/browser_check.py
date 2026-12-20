@@ -6,7 +6,9 @@ from PIL import Image
 parser=argparse.ArgumentParser();parser.add_argument('--url',default='http://127.0.0.1:3000');parser.add_argument('--output',default='/tmp/unity-mix-qa');parser.add_argument('--axe');args=parser.parse_args();out=Path(args.output);out.mkdir(parents=True,exist_ok=True)
 report={'viewport_checks':[],'modes':[],'errors':[]}
 with sync_playwright() as p:
- browser=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
+ launch_options={'args':['--no-sandbox']};system_chromium=Path('/usr/bin/chromium')
+ if system_chromium.exists():launch_options['executable_path']=str(system_chromium)
+ browser=p.chromium.launch(**launch_options)
  for width in [1440,1280,768,414,393,390,375]:
   context=browser.new_context(viewport={'width':width,'height':900 if width>700 else 844});page=context.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
   page.goto(args.url,wait_until='networkidle');expect(page.get_by_role('button',name='ルームをつくる ↗',exact=True)).to_be_visible();assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
@@ -20,7 +22,7 @@ with sync_playwright() as p:
  host_context=browser.new_context(viewport={'width':390,'height':844},accept_downloads=True);guest_context=browser.new_context(viewport={'width':393,'height':852});host=host_context.new_page();guest=guest_context.new_page();errors=[]
  for page in [host,guest]:page.on('pageerror',lambda e:errors.append(str(e)))
  # Create a six-round mixed game through the actual UI.
- host.goto(args.url,wait_until='networkidle');host.get_by_role('button',name='ルームをつくる ↗',exact=True).click();host.locator('input[name=name]').fill('カフェのホスト');host.locator('.setup-advanced summary').click();host.locator('select[name=rounds]').select_option('6');host.locator('form').get_by_role('button',name='ルームをつくる ↗',exact=True).click();expect(host.locator('.room-code')).to_be_visible();code=host.locator('.room-code').inner_text()
+ host.goto(args.url,wait_until='networkidle');host.get_by_role('button',name='ルームをつくる ↗',exact=True).click();host.locator('input[name=name]').fill('カフェのホスト');host.locator('.setup-advanced summary').click();host.locator('input[name=mode][value=MIX]').check();expect(host.locator('input[name=mode][value=MIX]')).to_be_checked();host.locator('select[name=rounds]').select_option('6');host.locator('form').get_by_role('button',name='ルームをつくる ↗',exact=True).click();expect(host.locator('.room-code')).to_be_visible();code=host.locator('.room-code').inner_text()
  # Simulate a real QR URL: the name form already has the room code.
  guest.goto(args.url+'/?room='+code,wait_until='networkidle');guest.locator('input[name=name]').fill('ゲスト');guest.get_by_role('button',name='参加する ↗',exact=True).click();expect(guest.locator('.room-code')).to_be_visible();expect(host.locator('.player-list li')).to_have_count(2)
  host.get_by_role('button',name='準備できた ✓',exact=True).click();guest.get_by_role('button',name='準備できた ✓',exact=True).click();expect(host.locator('#start-button')).to_be_enabled();host.locator('#start-button').click()

@@ -12,3 +12,32 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm run check:questions
       - run: npm test
+
+  ux-accessibility:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci --ignore-scripts
+      - run: pip install playwright pillow
+      - run: python -m playwright install --with-deps chromium
+      - run: npm pack axe-core@4.14.1 --pack-destination /tmp
+      - run: mkdir -p /tmp/axe && tar -xzf /tmp/axe-core-4.14.1.tgz -C /tmp/axe
+      - run: nohup npm start > /tmp/unity-mix-server.log 2>&1 &
+      - name: Wait for Unity MIX and run real-browser UX/accessibility checks
+        run: |
+          for i in $(seq 1 45); do
+            if curl -fsS http://127.0.0.1:3000/api/health >/dev/null; then
+              break
+            fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:3000/api/health >/dev/null
+          python3 test/browser_check.py --url http://127.0.0.1:3000 --axe /tmp/axe/package/axe.min.js
