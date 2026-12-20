@@ -44,3 +44,51 @@ test('profile room host can close and reopen joining through the HTTP API', asyn
     await app.close();
   }
 });
+
+test('published profile becomes visible to every room member and hides after edits', async () => {
+  const app = createApp({ database: ':memory:' });
+  await new Promise(resolve => app.server.listen(0, '127.0.0.1', resolve));
+  const base = `http://127.0.0.1:${app.server.address().port}`;
+  const send = async (path, method, body, token) => {
+    const response = await fetch(base + path, {
+      method,
+      headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    return { status: response.status, data: await response.json() };
+  };
+  try {
+    const created = await send('/api/profile/rooms', 'POST', { name: 'Host' });
+    const host = created.data;
+    const joined = await send(`/api/profile/rooms/${host.code}/join`, 'POST', { name: 'Guest' });
+    const guest = joined.data;
+    const profile = {
+      name: 'Host', work: 'Designer', effort: 'Reading', goal: 'Build a community',
+      values: 'Kindness', hobbies: 'Coffee', lookingFor: 'Friends', canHelp: 'Design',
+      goals: ['新しい出会い']
+    };
+    const saved = await send(`/api/profile/rooms/${host.code}/profile`, 'PUT',
+      { memberId: host.memberId, token: host.token, profile });
+    assert.equal(saved.status, 200);
+    const published = await send(`/api/profile/rooms/${host.code}/publish`, 'POST',
+      { memberId: host.memberId, token: host.token });
+    assert.equal(published.status, 200);
+
+    const guestState = await send(`/api/profile/rooms/${host.code}?memberId=${guest.memberId}`, 'GET', null, guest.token);
+    assert.equal(guestState.status, 200);
+    const visible = guestState.data.participants.find(person => person.id === host.memberId);
+    assert.equal(visible.published, true);
+    assert.deepEqual(visible.profile.goals, ['新しい出会い']);
+
+    const editedProfile = { ...profile, work: 'Updated designer' };
+    const edited = await send(`/api/profile/rooms/${host.code}/profile`, 'PUT',
+      { memberId: host.memberId, token: host.token, profile: editedProfile });
+    assert.equal(edited.status, 200);
+    const updatedGuestState = await send(`/api/profile/rooms/${host.code}?memberId=${guest.memberId}`, 'GET', null, guest.token);
+    const hidden = updatedGuestState.data.participants.find(person => person.id === host.memberId);
+    assert.equal(hidden.published, false);
+    assert.equal(hidden.profile, null);
+  } finally {
+    await app.close();
+  }
+});
