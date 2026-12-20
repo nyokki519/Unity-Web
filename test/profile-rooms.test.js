@@ -44,9 +44,11 @@ test('profile validation, duplicate names, capacity, and expiry are enforced',()
  try{
   const host=service.create('同じ名前'),guest=service.join(host.code,'同じ名前');
   assert.notEqual(host.memberId,guest.memberId);
+  for(let i=0;i<22;i++)service.join(host.code,'Member '+i);
+  assert.throws(()=>service.join(host.code,'最後の一人'),/ROOM_FULL/);
   assert.throws(()=>service.save(host.code,host.memberId,host.token,{...profile('x'),goals:[]}),/BAD_PROFILE/);
-  assert.throws(()=>service.join('0000','Guest'),e=>e.code==='ROOM_NOT_FOUND');
-  assert.throws(()=>service.save(host.code,host.memberId,'bad',profile('x')),e=>e.code==='BAD_SESSION');
+  assert.throws(()=>service.join('0000','Guest'),/ROOM_NOT_FOUND/);
+  assert.throws(()=>service.save(host.code,host.memberId,'bad',profile('x')),/BAD_SESSION/);
   service.db.prepare('UPDATE profile_rooms SET expires_at=? WHERE code=?').run(Date.now()-1,host.code);
   assert.throws(()=>service.state(host.code,host.memberId,host.token),/ROOM_NOT_FOUND/);
  }finally{service.close();}
