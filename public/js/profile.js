@@ -26,7 +26,7 @@ const checks=[[115,1216],[386,1216],[684,1216],[115,1269],[386,1269],[684,1269]]
 canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('画像を作成できませんでした。')),'image/png');}catch(e){reject(e);}});}
 function wrapText(ctx,text,max){const out=[];for(const paragraph of text.split('\n')){let line='';for(const ch of [...paragraph]){const next=line+ch;if(line&&ctx.measureText(next).width>max){out.push(line);line=ch;}else line=next;}out.push(line);}return out;}
 function download(blob,name){const url=URL.createObjectURL(blob),a=node('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-function enqueueProfileSave(p){const task=saveQueue.catch(()=>{}).then(()=>request(`/api/profile/rooms/${session.code}/profile`,{method:'PUT',body:{memberId:session.memberId,token:session.token,profile:p},auth:false}));saveQueue=task;return task;}
+function enqueueProfileSave(p){const current=session;if(!current)throw new Error('ルームへの接続が終了しました。');const task=saveQueue.catch(()=>{}).then(()=>request(`/api/profile/rooms/${current.code}/profile`,{method:'PUT',body:{memberId:current.memberId,token:current.token,profile:p},auth:false}));saveQueue=task;return task;}
 async function saveProfile(form,announce=true){clearTimeout(autoSaveTimer);const p=readForm(form),revision=editRevision;if(!formValid(p))throw new Error('すべての項目を入力し、得たいことを1つ以上選択してください。');if(saving)throw new Error('保存中です。');saving=true;try{await enqueueProfileSave(p);profile=p;if(editRevision===revision){dirty=false;try{localStorage.removeItem('unity-profile-draft:'+session.memberId);}catch{}}if(announce)notify('入力内容を保存しました。');return p;}finally{saving=false;}}
 async function enterRoom(){clearInterval(pollTimer);const url=new URL(location.href);url.searchParams.set('room',session.code);history.replaceState(null,'',url);await refresh();pollTimer=setInterval(()=>refresh().catch(error=>{if(error.code==='ROOM_NOT_FOUND'||error.code==='BAD_SESSION'){clear();app.replaceChildren(hero('この自己紹介ルームは終了したか、参加情報の有効期限が切れました。'));app.append(button('新しいルームを作成する',startScreen));}else notify('接続が不安定です。再接続を試みています。');}),4500);}
 async function refresh(){if(!session||previewOpen)return;state=await request(`/api/profile/rooms/${session.code}?memberId=${encodeURIComponent(session.memberId)}`);renderRoom();}
@@ -62,12 +62,12 @@ function renderRoom(){
  const saveStatus=node('p','profile-muted','入力内容は自動保存されます。');
  const save=button('入力内容を保存',async()=>{save.disabled=true;try{await saveProfile(form);await refresh();}catch(e){notify(e.message);}finally{save.disabled=false;}});
  const preview=button('完成画像をプレビュー',async()=>{try{const p=await saveProfile(form,false);const blob=await buildImage(p);showPreview(p,blob);}catch(e){notify(e.message);}},true);
- const publish=button('ルームのみんなに公開する',async()=>{publish.disabled=true;try{await saveProfile(form,false);await request(`/api/profile/rooms/${session.code}/publish`,{method:'POST',body:{memberId:session.memberId,token:session.token},auth:false});notify('自己紹介シートを公開しました。');await refresh();}catch(e){notify(e.message);}finally{publish.disabled=false;}});
+ const publish=button('ルームのみんなに公開する',async()=>{publish.disabled=true;const revision=editRevision;try{await saveProfile(form,false);if(editRevision!==revision)throw new Error('保存中に入力内容が変更されました。最新の内容を保存してから、もう一度公開してください。');await request(`/api/profile/rooms/${session.code}/publish`,{method:'POST',body:{memberId:session.memberId,token:session.token},auth:false});notify('自己紹介シートを公開しました。');await refresh();}catch(e){notify(e.message);}finally{publish.disabled=false;}});
  editor.append(form,saveStatus,node('div','profile-actions'));editor.querySelector('.profile-actions').append(save,preview,publish);
  for(const eventName of ['input','change'])form.addEventListener(eventName,()=>{
   dirty=true;editRevision++;const revision=editRevision,draftValue=readForm(form);try{localStorage.setItem('unity-profile-draft:'+session.memberId,JSON.stringify(draftValue));}catch{}
   clearTimeout(autoSaveTimer);autoSaveTimer=setTimeout(async()=>{
-   if(!formValid(draftValue)||saving){saveStatus.textContent='入力途中です。すべて記入すると自動保存されます。';return;}
+   if(!formValid(draftValue)){saveStatus.textContent='入力途中です。すべて記入すると自動保存されます。';return;}
    try{await enqueueProfileSave(draftValue);if(editRevision===revision){profile=draftValue;dirty=false;saveStatus.textContent='✓ 入力内容を保存しました。';try{localStorage.removeItem('unity-profile-draft:'+session.memberId);}catch{}}else{saveStatus.textContent='新しい入力内容を保存しています。';}}
    catch(error){saveStatus.textContent='自動保存できませんでした。通信を確認して「入力内容を保存」を押してください。';}
   },1200);
