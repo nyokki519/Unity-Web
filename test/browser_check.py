@@ -6,7 +6,9 @@ from PIL import Image
 parser=argparse.ArgumentParser();parser.add_argument('--url',default='http://127.0.0.1:3000');parser.add_argument('--output',default='/tmp/unity-mix-qa');parser.add_argument('--axe');args=parser.parse_args();out=Path(args.output);out.mkdir(parents=True,exist_ok=True)
 report={'viewport_checks':[],'modes':[],'errors':[]}
 with sync_playwright() as p:
- browser=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
+ launch_options={'args':['--no-sandbox']};system_chromium=Path('/usr/bin/chromium')
+ if system_chromium.exists():launch_options['executable_path']=str(system_chromium)
+ browser=p.chromium.launch(**launch_options)
  for width in [1440,1280,768,414,393,390,375]:
   context=browser.new_context(viewport={'width':width,'height':900 if width>700 else 844});page=context.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
   page.goto(args.url,wait_until='networkidle');expect(page.get_by_role('button',name='ルームをつくる ↗',exact=True)).to_be_visible();assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
