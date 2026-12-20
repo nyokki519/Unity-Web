@@ -20,7 +20,7 @@ function startScreen(){
  join.append(node('p','eyebrow','FOR PARTICIPANTS / JOIN A ROOM'),node('h2','','ルームに参加する'),node('p','profile-muted','主催者から共有された4桁コードとニックネームで参加できます。'));
  const jf=node('form','profile-form profile-join-form');
  const code=node('input');code.name='code';code.inputMode='numeric';code.pattern='[0-9]{4}';code.maxLength=4;code.placeholder='例：1234';code.required=true;code.autocomplete='one-time-code';code.setAttribute('aria-label','4桁のルームコード');
- code.addEventListener('input',()=>{code.value=code.value.replace(/\\D/g,'').slice(0,4);});
+ code.addEventListener('input',()=>{code.value=code.value.replace(/\D/g,'').slice(0,4);});
  const codeLabel=node('label','','ルームコード（4桁）');codeLabel.append(code);
  const name=node('input');name.name='name';name.maxLength=20;name.placeholder='ニックネーム';name.required=true;name.autocomplete='nickname';
  const nameLabel=node('label','','あなたのニックネーム');nameLabel.append(name);
