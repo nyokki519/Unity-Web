@@ -67,7 +67,7 @@ export class ProfileRooms {
   }
   join(code,name) {
     this.cleanup();
-    if(!/^\\d{4}$/.test(String(code))) throw new ProfileError('ROOM_NOT_FOUND');
+    if(!/^\d{4}$/.test(String(code))) throw new ProfileError('ROOM_NOT_FOUND');
     const base=clean(name,20),now=Date.now(),id=randomUUID(),token=randomBytes(32).toString('hex');
     this.db.exec('BEGIN IMMEDIATE');
     try {
