@@ -9,3 +9,9 @@ test('profile browser modules parse before deployment',()=>{
   assert.doesNotThrow(()=>execFileSync(process.execPath,['--check',path],{stdio:'pipe'}),file);
  }
 });
+
+test('profile room polling restarts after a back-forward cache restore',async()=>{
+ const profile=await import('node:fs/promises').then(fs=>fs.readFile(new URL('../public/js/profile.js',import.meta.url),'utf8'));
+ assert.match(profile,/pagehide',\(\)=>\{clearInterval\(pollTimer\);pollTimer=null;\}\)/);
+ assert.match(profile,/pageshow',\(\)=>\{if\(session\)\{refresh\(\)\.catch\(handleRoomRefreshError\);if\(!pollTimer\)startRoomPolling\(\);\}\}\)/);
+});
