@@ -19,7 +19,8 @@ test('the offline shell can install from live HTTP assets without requesting ret
   assert.ok(cached.has('/js/events/rating.css?v=rating-history-v1'),'Rating styles are cached with the revised question-neutral flow');
   assert.ok(cached.has('/js/events/tier.js?v=tier-board-v9'),'Tier interaction module is included with the fresh cache key');
   assert.ok(cached.has('/js/events/tier.css?v=tier-board-v7'),'Tier board styling is included with the fresh cache key');
-  assert.ok(cached.has('/js/app.js?v=rating-history-v1'),'app module cache key is versioned');\n  for(const asset of ['/profile.html','/profile.css','/js/profile.js','/profile-template.webp'])assert.ok(cached.has(asset),`profile room asset ${asset} is cached offline`);
+  assert.ok(cached.has('/js/app.js?v=rating-history-v1'),'app module cache key is versioned');
+  for(const asset of ['/profile.html','/profile.css','/js/profile.js','/profile-template.webp'])assert.ok(cached.has(asset),`profile room asset ${asset} is cached offline`);
   assert.ok(cached.has('/js/events/screen.js?v=rating-history-v1'),'event screen cache key is versioned');
   for(const name of ['moka','sumire','houma','kona']){assert.ok(cached.has(`/mahjong/assets/${name}.webp`),`${name} original portrait remains cached`);assert.ok(cached.has(`/mahjong/assets/${name}-portrait.webp`),`${name} new portrait is cached`);}
   assert.ok(cached.has('/mahjong/src/sound.js'),'the local reference sounds are cached offline');assert.ok(cached.has('/mahjong/src/tile-art.js'),'the local reference tile renderer is cached offline');for(const asset of ['/mahjong/table.css','/mahjong/lounge.css','/mahjong/src/table-view.js','/mahjong/src/music.js','/latte-art/table-grain.webp','/mahjong/assets/koyuki-portrait.webp'])assert.ok(cached.has(asset),asset);assert.ok(cached.has('/mahjong/assets/kobalab/audio/dahai11.wav'));assert.ok(cached.has('/mahjong/vendor/majiang-ai.bundle.js'));assert.ok(cached.has('/mahjong-engine/reference-ai.js'));
