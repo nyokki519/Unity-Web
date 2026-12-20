@@ -71,7 +71,7 @@ export function createApp({database=process.env.DATA_PATH||resolve('.data/rooms.
       if(url.pathname.startsWith('/api/profile/rooms')) {
         const origin=req.headers.origin;
         if(origin&&origin!==new URL(baseUrl(req)).origin&&origin!==`http://${req.headers.host}`&&origin!==`https://${req.headers.host}`)return failResponse(res,'BAD_COMMAND',403);
-        if(!rate(`profile-http:${req.socket.remoteAddress}`,60))return failResponse(res,'RATE_LIMIT',429);
+        if(!rate(`profile-http:${req.socket.remoteAddress}`,480))return failResponse(res,'RATE_LIMIT',429);
         let data={};
         if(req.method!=='GET'){
           if(req.method!=='POST'&&req.method!=='PUT')return failResponse(res,'BAD_COMMAND',405);
