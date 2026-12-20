@@ -18,3 +18,5 @@
 .profile-room-status.is-closed{background:#f3e9e2;color:#87513e}
 .profile-room-status.is-closed::before{background:#a86c51}
 @media(max-width:480px){.profile-join-form{grid-template-columns:1fr}.profile-join-form label:first-child,.profile-join-form .button{grid-column:auto}.profile-entry-create>p,.profile-entry-create>form{margin:16px}}
+
+/* Desktop join inputs share equal columns; mobile stacks them. */
