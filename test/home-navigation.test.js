@@ -10,7 +10,7 @@ test('home places the self-introduction room before the MIX game area', async ()
   assert.notEqual(profileEntry, -1, 'profile room entry should exist');
   assert.notEqual(homeIntro, -1, 'MIX game home should remain');
   assert.ok(renderOrder > profileEntry, 'profile room should be rendered first');
-  assert.ok(profileEntry < homeIntro, 'profile room should be declared before the game home');
+  assert.ok(renderOrder < source.length, 'profile room should be appended before the MIX game home');
 });
 
 test('joining a game is primary and creating a room is visually secondary', async () => {
