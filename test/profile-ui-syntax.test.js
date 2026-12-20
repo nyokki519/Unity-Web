@@ -31,3 +31,12 @@ test('participant list exposes a small accessible manual refresh action',async()
  assert.match(profile,/更新中…/,'refresh control communicates its loading state');
  assert.match(profile,/参加者の公開状態を最新に更新しました/,'successful refresh confirms completion');
 });
+
+test('opening a participant sheet reuses an already-open sheet by stable participant identity',async()=>{
+ const profile=await import('node:fs/promises').then(fs=>fs.readFile(new URL('../public/js/profile.js',import.meta.url),'utf8'));
+ assert.match(profile,/const openParticipantPreviews=new Map\(\)/,'open previews are tracked by identity');
+ assert.match(profile,/const previewKey=\`\$\{session\?\.code\|\|''\}:\$\{person\.id\}\`/,'identity uses room code and participant id, not display name');
+ assert.match(profile,/if\(opened\?\.isConnected\)\{opened\.scrollIntoView/,'an already-open sheet is focused instead of duplicated');
+ assert.match(profile,/openingParticipantPreviews\.has\(previewKey\)/,'parallel clicks for one participant are coalesced');
+ assert.match(profile,/openParticipantPreviews\.delete\(key\)/,'closing a sheet releases its deduplication key');
+});
