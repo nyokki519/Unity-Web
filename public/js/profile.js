@@ -185,5 +185,5 @@ window.addEventListener('online',()=>{if(session)refresh().catch(handleRoomRefre
 window.addEventListener('focus',()=>{if(session)refresh().catch(handleRoomRefreshError);});
 window.addEventListener('pageshow',()=>{if(session){refresh().catch(handleRoomRefreshError);if(!pollTimer)startRoomPolling();}});
 document.addEventListener('visibilitychange',()=>{if(session&&document.visibilityState==='visible')refresh().catch(handleRoomRefreshError);});
-window.addEventListener('pagehide',()=>clearInterval(pollTimer));
+window.addEventListener('pagehide',()=>{clearInterval(pollTimer);pollTimer=null;});
 boot().catch(e=>{app.replaceChildren(hero('接続できませんでした。'));app.append(node('p','profile-error',e.message),button('再読み込み',()=>location.reload()));});
