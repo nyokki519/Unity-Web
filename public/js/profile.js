@@ -53,7 +53,7 @@ function renderRoom(){
  const top=panel();top.append(node('p','eyebrow','YOUR ROOM'),node('div','profile-room-code',session.code));
  const count=node('p','profile-muted',`${state.participants.length} / 24 人が参加中`);count.id='profile-room-count';top.append(count);
  const qr=node('img','profile-qr');qr.src=`/api/profile/qr?room=${session.code}`;qr.alt='参加用QRコード';
- top.append(qr,node('p','profile-muted','このコードまたはQRを共有して参加してもらいましょう。'));
+ top.append(qr,node('p','profile-muted','このコードまたはQRを共有して参加してもらいましょう。'),node('p','profile-muted','サーバー再起動時にはルーム情報が消える場合があります。完成した画像は各自で保存してください。'));
  const copy=button('ルームコードをコピー',()=>navigator.clipboard?.writeText(session.code).then(()=>notify('コードをコピーしました。')).catch(()=>notify('コピーできませんでした。')),true);top.append(copy);app.append(top);
  const self=state.participants.find(x=>x.id===state.selfId);const editor=panel();editor.append(node('h2','','あなたの自己紹介シート'));
  const draft=(()=>{try{return JSON.parse(localStorage.getItem('unity-profile-draft:'+session.memberId));}catch{return null;}})();
