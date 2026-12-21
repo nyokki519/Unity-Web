@@ -40,3 +40,23 @@ test('Rating alone retains its 45-second answer timer and automatic close',()=>{
     assert.equal(f.room.event.deadlineAt,null);
   }finally{f.store.close();}
 });
+
+test('legacy non-Rating rooms discard stored deadlines and old options before CPU turns',()=>{
+  const f=fixture(2,'BOUNDARY');
+  try{
+    const cpuId='legacy-cpu';
+    f.room.players[cpuId]={id:cpuId,name:'CPU legacy',cpu:true,connected:true,ready:true,left:false};
+    f.room.event.participants.push(cpuId);
+    f.room.event.deadlineAt=f.engine.now()-1;
+    f.room.event.options.seconds=90;
+    f.room.event.options.guessSeconds=45;
+    f.advance(1);
+    assert.equal(f.room.event.phase,'ANSWER');
+    assert.equal(f.room.event.deadlineAt,null);
+    assert.equal(f.room.event.options.seconds,undefined);
+    assert.equal(f.room.event.options.guessSeconds,undefined);
+    assert.equal(Object.hasOwn(f.room.event.answers,cpuId),false);
+    f.advance(800);
+    assert.equal(Object.hasOwn(f.room.event.answers,cpuId),true,'CPU participants must continue submitting in restored legacy rooms');
+  }finally{f.store.close();}
+});
