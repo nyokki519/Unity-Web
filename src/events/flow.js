@@ -92,7 +92,7 @@ export function executeEvent(room,id,msg,now){
 }
 export function tickEvent(room,now){
  const e=room.event;if(!e)return false;
- let changed=refreshCaptains(room);if(e.gameId!=='RATING'){if(e.deadlineAt!==null){e.deadlineAt=null;changed=true;}if(Object.hasOwn(e.options,'seconds')){delete e.options.seconds;changed=true;}if(Object.hasOwn(e.options,'guessSeconds')){delete e.options.guessSeconds;changed=true;}}if(changed)e.revision++;
+ let changed=refreshCaptains(room);if(e.gameId!=='RATING'){if(e.deadlineAt!==null){e.deadlineAt=null;changed=true;}if(e.options&&Object.hasOwn(e.options,'seconds')){delete e.options.seconds;changed=true;}if(e.options&&Object.hasOwn(e.options,'guessSeconds')){delete e.options.guessSeconds;changed=true;}}if(changed)e.revision++;
  if(e.gameId==='RATING'&&e.phase==='REVEAL'&&e.revealAt!==null&&now>=e.revealAt){
   e.result=ratingResult(e,room);e.phase='TALK';e.revealAt=null;
   const record={gameId:e.gameId,questionId:e.question.id};
