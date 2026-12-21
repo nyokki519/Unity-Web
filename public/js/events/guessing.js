@@ -3,7 +3,7 @@ export function guessingScreen(state,send,draft){const e=state.event,g=e.guess,w
  if(!g)return wrap;wrap.append(el('p','eyebrow',`匿名の回答 ${g.index} / ${g.total}`));
  if(g.item.hidden){wrap.append(el('p','','この回答は司会が非表示にしました。'));return wrap;}
  if(g.item.title)wrap.append(el('h2','',g.item.title));wrap.append(el('blockquote','event-story',g.item.text));
- if(g.solution){wrap.append(el('h2','',`${g.solution.name}さんのエピソード`),el('p','',`的中 ${g.solution.correct}人`),el('p','talk-prompt',`本人が話す時間：目安${g.talkSeconds}秒。話す・パスするのは自由です。`));}
+ if(g.solution){wrap.append(el('h2','',`${g.solution.name}さんのエピソード`),el('p','',`的中 ${g.solution.correct}人`),el('p','talk-prompt',`本人が話す時間です。話す・パスするのは自由です。`));}
  else if(e.phase==='GUESS_CLOSED')wrap.append(el('p','','予想を締め切りました。司会の正解公開を待ちましょう。'));
  else if(g.ownVote)wrap.append(el('p','answer-saved','予想を受理しました。正解公開を待ちましょう。'));
  else if(g.canVote){

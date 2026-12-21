@@ -30,7 +30,7 @@ function saveHonneCard(history){
 }
 export function eventScreen(props){
  const {state,send,draft={},leave}=props,e=state.event,host=state.selfId===state.hostId,screen=el('div',`screen narrow event-screen${e.gameId==='RATING'?' rating-screen':''}`);screen.dataset.game=e.gameId;screen.dataset.phase=e.phase;
- const ruleText=e.gameId==='HONNE'?'一人ずつ答えを話してみましょう。話したくない質問はパスしてOK。相手の答えを否定せず、違う価値観も楽しみます。':e.gameId==='TIER'?'全員のTier表を公開して、違いを話します。正解はありません。':e.gameId==='BOUNDARY'&&e.question?.scale?`${e.question.scale.min}〜${e.question.scale.max}${e.question.scale.unit}で回答し、締切後に匿名分布を見ます。名前と数値は紐づけて公開しません。自分の数値を話すかは自由。`:e.rule;
+ const ruleText=e.gameId==='HONNE'?'一人ずつ答えを話してみましょう。話したくない質問はパスしてOK。相手の答えを否定せず、違う価値観も楽しみます。':e.gameId==='TIER'?'全員のTier表を公開して、違いを話します。正解はありません。':e.gameId==='BOUNDARY'&&e.question?.scale?`${e.question.scale.min}〜${e.question.scale.max}${e.question.scale.unit}で回答し、回答がそろうか司会が締め切った後に匿名分布を見ます。名前と数値は紐づけて公開しません。自分の数値を話すかは自由。`:e.rule;
  const privacyText=e.gameId==='HONNE'?'回答内容は入力・保存しません。話す範囲は自分で決められます。':e.gameId==='TIER'?'回答は公開まで本人にだけ表示されます。':'話したくないことはパスできます。ルームは未使用24時間、終了後1時間で削除対象。';
  const rating=e.gameId==='RATING',practice=rating&&e.options.practice===true;
  if(rating)screen.dataset.ratingRound=e.roundId;
@@ -43,7 +43,7 @@ export function eventScreen(props){
  if(!rating&&!(e.gameId==='TIER'&&e.phase==='ANSWER'))screen.append(el('p','event-rule',ruleText),el('p','small muted',privacyText));
  if(rating&&e.phase==='RULES'&&!practice)screen.append(el('p','small muted rating-privacy','選んだ部屋は回答締切後、正解は扉が開いた後に公開されます。'));
  const motion=el('input');motion.type='checkbox';motion.checked=localStorage.getItem('mix-reduce-motion')==='true';motion.addEventListener('change',()=>{localStorage.setItem('mix-reduce-motion',String(motion.checked));document.body.classList.toggle('reduce-motion',motion.checked);});const m=el('label','check-field');m.append(motion,el('span','','動きを減らす'));if(e.gameId==='TIER'){const display=el('details','event-display-settings');display.append(el('summary','','表示設定'),m);screen.append(display);}else if(rating)top.append(m);else screen.append(m);
- if(['WHO','STORY'].includes(e.gameId))screen.append(el('p','small muted',`10〜20分で会話するため、匿名回答はランダムに最大${e.options.itemLimit??(e.gameId==='STORY'?4:6)}件を公開します。他の回答は本人だけに表示。司会は開始前に件数を変更できます。`));
+ if(['WHO','STORY'].includes(e.gameId))screen.append(el('p','small muted',`匿名回答はランダムに最大${e.options.itemLimit??(e.gameId==='STORY'?4:6)}件を公開します。他の回答は本人だけに表示。司会は開始前に件数を変更できます。`));
  const self=state.players.find(p=>p.id===state.selfId);if(!self.ready&&e.phase!=='FINAL')screen.append(button('次のラウンドの準備OK',()=>send('ready',{ready:true}),'button secondary'));
  const progress=el('p','event-status');progress.id='event-status';progress.setAttribute('role','status');const timer=el('p','event-timer');timer.id='event-timer';const sent=el('p','small muted');sent.id='event-send-status';sent.setAttribute('role','status');
  if(rating){const strip=el('div','rating-round-status');strip.append(progress,timer);screen.append(strip,sent);}else screen.append(progress,timer,sent);
@@ -89,7 +89,7 @@ export function eventScreen(props){
   else if(e.gameId==='TIER'&&e.question?.items?.length){const board=createTierBoard({items:e.question.items,onSubmit:value=>send('event_answer',{value})});screen.tierBoardController=board;screen.append(board.element,button('今回はパス',()=>send('event_answer',{skip:true}),'quiet-button'));}
   else if(e.gameId==='TIER')screen.append(el('p','room-notice','Tier表を読み込めませんでした。接続を確認して、再接続してください.'));
   else{const submit=button('回答を送る',()=>send('event_answer',{value:draft.value}),'button wide');submit.id='event-submit';screen.append(['QUEST','CAFE'].includes(e.gameId)?teamInput(state,send,draft,submit):individualInput(e,draft,submit));screen.append(submit);screen.append(button('今回はパス',()=>send('event_answer',{skip:true}),'quiet-button'));}
- }else if(e.phase==='CLOSED')screen.append(el('p','','締切になりました。司会が内容を確認して公開します。未回答者がいても進行できます。'));
+ }else if(e.phase==='CLOSED')screen.append(el('p','','司会が回答を締め切りました。内容を確認して公開します。'));
  else if(['GUESS','GUESS_CLOSED','SOLUTION'].includes(e.phase))screen.append(guessingScreen(state,send,draft));
  else if(e.phase==='TALK'){if(e.gameId==='HONNE'){const card=el('section','talk-prompt');card.append(el('p','eyebrow',e.question.category||'本音トーク'),el('h2','',e.question.prompt),el('p','',e.question.talkPrompt));if(e.question.followUps?.length){card.append(el('h3','','もう少し聞いてみるなら'));const list=el('ul','');for(const item of e.question.followUps)list.append(el('li','',item));card.append(list);}screen.append(card,el('p','','話したくないことはパスしてOK。相手の話を否定せず、聞くことも楽しみましょう。'));
    const notePanel=el('section','honne-note-panel');notePanel.append(el('h3','','共有カードに載せる一言（任意）'),el('p','small muted','会話を自動記録することはありません。ここに入力して送信した一言だけが、ルーム参加者全員の共有カードに表示されます。個人的な内容は書かず、共有してよい表現を選んでください。'));
@@ -106,4 +106,4 @@ export function updateEventScreen(state,offset){const e=state.event,votes=docume
  const rating=e.gameId==='RATING';
  const progress=rating&&e.phase==='FINAL'?`公開済み ${e.completed}問`:`ラウンド ${e.roundIndex+1} / ${rating?ratingRoundLimit(e):e.options.roundLimit}　回答 ${e.answeredCount} / ${e.participantCount}${['QUEST','CAFE'].includes(e.gameId)?'チーム':'人'}`;
  if(n.textContent!==progress)n.textContent=progress;
- }if(timer){const remaining=e.gameId==='RATING'&&!e.deadlineAt?'':e.deadlineAt?`締切まで ${Math.max(0,Math.ceil((e.deadlineAt-Date.now()-offset)/1000))}秒`:['ANSWER','CONSULT','RULES'].includes(e.phase)?'締切前の回答は他の人に公開しません（カフェ下書きは同チームに共有）。':'スマートフォンを置いて、話す時間に。';if(timer.textContent!==remaining)timer.textContent=remaining;}if(e.gameId==='RATING')updateRatingReveal(state,offset);}
+ }if(timer){const remaining=e.gameId==='RATING'&&!e.deadlineAt?'':e.gameId==='RATING'&&e.deadlineAt?`回答締切まで ${Math.max(0,Math.ceil((e.deadlineAt-Date.now()-offset)/1000))}秒`:['ANSWER','CONSULT'].includes(e.phase)?'時間制限はありません。考えがまとまったら回答してください。回答は公開まで他の人に表示されません。':e.phase==='GUESS'?'予想の時間制限はありません。まとまったら司会が締め切ります。':'スマートフォンを置いて、話す時間に。';if(timer.textContent!==remaining)timer.textContent=remaining;}if(e.gameId==='RATING')updateRatingReveal(state,offset);}

@@ -46,7 +46,7 @@ export function tickCpu(engine,room,now){
  const e=room.event,event=room.phase==='EVENT'&&e;
  if(!event&&room.phase!=='ANSWER')return false;
  if(event&&!['ANSWER','CONSULT','GUESS'].includes(e.phase))return false;
- if(event&&now>=e.deadlineAt)return false;
+ if(event&&e.deadlineAt!==null&&now>=e.deadlineAt)return false;
  const item=event&&e.phase==='GUESS'?e.items[e.itemIndex]:null;
  const key=event?`${e.roundId}:${e.phase}:${item?.id||''}`:room.round.id;
  let changed=false;
