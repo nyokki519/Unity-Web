@@ -42,8 +42,11 @@ with sync_playwright() as p:
     for field,value in values.items():
         form.locator(f'textarea[name={field}]').fill(value)
     form.locator('input[name=goals]').first.check()
-    host.get_by_role('button',name='入力内容を保存').click()
-    host.get_by_role('button',name='ルームのみんなに公開する').click()
+    # The publish action performs and awaits its own save. Do not race it with
+    # a separate manual-save click; that can make saveProfile() reject as busy.
+    publish_button=host.get_by_role('button',name='ルームのみんなに公開する')
+    publish_button.click()
+    expect(publish_button).to_be_enabled(timeout=12000)
     guest_view=guest.locator('#profile-participants .profile-person').filter(has_text='Host')
     expect(guest_view.get_by_role('button',name='シートを見る')).to_be_visible(timeout=12000)
     guest_view.get_by_role('button',name='シートを見る').click()
