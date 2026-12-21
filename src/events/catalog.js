@@ -15,6 +15,7 @@ export function validateEventQuestion(input){
  if(input.game==='TIER'){const difficulty=input.difficulty||'気軽';if(!['気軽','ひと工夫','じっくり'].includes(difficulty))fail('BAD_SETTINGS');if(input.enabled!==undefined&&typeof input.enabled!=='boolean')fail('BAD_SETTINGS');const categories=Array.isArray(input.categories)?input.categories.slice(0,8).map(category=>text(category,40)):[];return{...validateTierQuestion(input),difficulty,enabled:input.enabled!==false,categories};}
  if(input.game==='RATING')return validateRatingQuestion(input);
  const q={id:typeof input.id==='string'&&/^[\w-]{1,80}$/.test(input.id)?input.id:randomUUID(),game:input.game,prompt:text(input.prompt,200),talkPrompt:text(input.talkPrompt,200),difficulty:input.difficulty||'気軽',enabled:input.enabled!==false};
+ if(q.game==='HONNE'){q.category=text(input.category||'本音',40);q.followUps=(Array.isArray(input.followUps)?input.followUps:[]).slice(0,3).map(value=>text(value,120));}
  if(!['気軽','ひと工夫','じっくり'].includes(q.difficulty))fail('BAD_SETTINGS');
  if(q.game==='VALUES'){
   if(!Array.isArray(input.choices)||input.choices.length<4||input.choices.length>5)fail('BAD_SETTINGS');
