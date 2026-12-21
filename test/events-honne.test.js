@@ -33,6 +33,22 @@ test('HONNE MIX advances through spoken acknowledgement or pass without storing 
  }finally{f.store.close();}
 });
 
+test('HONNE shared card includes only participant-approved optional notes',()=>{
+ const f=fixture(3,'HONNE');
+ try{
+  f.cmd('event_begin');
+  for(const session of f.sessions)f.cmd('event_answer',{value:true},session);
+  f.cmd('event_reveal');
+  f.cmd('event_honne_note',{text:'本音を話せて距離が縮まった。'},f.sessions[1]);
+  const guest=f.engine.view(f.room,f.sessions[2].playerId).event;
+  assert.equal(guest.honneHistory[0].notes.length,1);
+  assert.equal(guest.honneHistory[0].notes[0].text,'本音を話せて距離が縮まった。');
+  assert.equal(guest.ownHonneNote,null);
+  assert.throws(()=>f.cmd('event_honne_note',{text:'二重投稿'},f.sessions[1]),e=>e.code==='ALREADY_ANSWERED');
+  assert.throws(()=>f.cmd('event_honne_note',{text:'x'.repeat(121)},f.sessions[2]),e=>e.code==='INVALID_ANSWER');
+ }finally{f.store.close();}
+});
+
 test('HONNE MIX rejects late answers and allows the host to close early',()=>{
  const f=fixture(2,'HONNE');
  try{
