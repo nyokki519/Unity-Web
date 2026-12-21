@@ -45,8 +45,9 @@ test('profile validation, duplicate names, capacity, and expiry are enforced',()
   const longName='あ'.repeat(20);const host=service.create(longName),guest=service.join(host.code,longName);
   assert.notEqual(host.memberId,guest.memberId);
   assert.ok([...service.state(host.code,host.memberId,host.token).participants[1].name].length<=20,'duplicate-name suffix must respect the 20-character limit');
-  for(let i=0;i<22;i++)service.join(host.code,'Member '+i);
-  assert.throws(()=>service.join(host.code,'最後の一人'),/ROOM_FULL/);
+  for(let i=0;i<28;i++)service.join(host.code,'Member '+i);
+  assert.equal(service.state(host.code,host.memberId,host.token).participants.length,30,'a profile room must accept exactly 30 members including its host');
+  assert.throws(()=>service.join(host.code,'31人目'),/ROOM_FULL/);
   assert.throws(()=>service.save(host.code,host.memberId,host.token,{...profile('x'),goals:[]}),/BAD_PROFILE/);
   assert.throws(()=>service.save(host.code,host.memberId,host.token,{...profile('x'),work:'あ'.repeat(61)}),/BAD_PROFILE/,'server enforces Unicode code-point limits');
   assert.throws(()=>service.join('0000','Guest'),/ROOM_NOT_FOUND/);
