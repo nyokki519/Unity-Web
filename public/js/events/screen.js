@@ -89,7 +89,7 @@ export function eventScreen(props){
   else if(e.gameId==='TIER'&&e.question?.items?.length){const board=createTierBoard({items:e.question.items,onSubmit:value=>send('event_answer',{value})});screen.tierBoardController=board;screen.append(board.element,button('今回はパス',()=>send('event_answer',{skip:true}),'quiet-button'));}
   else if(e.gameId==='TIER')screen.append(el('p','room-notice','Tier表を読み込めませんでした。接続を確認して、再接続してください.'));
   else{const submit=button('回答を送る',()=>send('event_answer',{value:draft.value}),'button wide');submit.id='event-submit';screen.append(['QUEST','CAFE'].includes(e.gameId)?teamInput(state,send,draft,submit):individualInput(e,draft,submit));screen.append(submit);screen.append(button('今回はパス',()=>send('event_answer',{skip:true}),'quiet-button'));}
- }else if(e.phase==='CLOSED')screen.append(el('p','','締切になりました。司会が内容を確認して公開します。未回答者がいても進行できます。'));
+ }else if(e.phase==='CLOSED')screen.append(el('p','','司会が回答を締め切りました。内容を確認して公開します。'));
  else if(['GUESS','GUESS_CLOSED','SOLUTION'].includes(e.phase))screen.append(guessingScreen(state,send,draft));
  else if(e.phase==='TALK'){if(e.gameId==='HONNE'){const card=el('section','talk-prompt');card.append(el('p','eyebrow',e.question.category||'本音トーク'),el('h2','',e.question.prompt),el('p','',e.question.talkPrompt));if(e.question.followUps?.length){card.append(el('h3','','もう少し聞いてみるなら'));const list=el('ul','');for(const item of e.question.followUps)list.append(el('li','',item));card.append(list);}screen.append(card,el('p','','話したくないことはパスしてOK。相手の話を否定せず、聞くことも楽しみましょう。'));
    const notePanel=el('section','honne-note-panel');notePanel.append(el('h3','','共有カードに載せる一言（任意）'),el('p','small muted','会話を自動記録することはありません。ここに入力して送信した一言だけが、ルーム参加者全員の共有カードに表示されます。個人的な内容は書かず、共有してよい表現を選んでください。'));
