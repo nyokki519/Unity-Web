@@ -15,5 +15,5 @@ export function vote(e,id,msg,now){
 }
 export function guessView(room,id){
  const e=room.event,item=e.items?.[e.itemIndex];if(!['GUESS','GUESS_CLOSED','SOLUTION'].includes(e.phase)||!item)return null;
- return{item:item.hidden?{id:item.id,hidden:true}:{id:item.id,title:item.title,text:item.text},index:e.itemIndex+1,total:e.items.length,canVote:!item.hidden&&item.ownerId!==id&&e.participants.includes(id)&&e.phase==='GUESS',ownVote:e.votes[id]||null,voteCount:Object.keys(e.votes).length,candidates:e.participants.map(pid=>({id:pid,name:room.players[pid].name})),solution:e.phase==='SOLUTION'&&!item.hidden?{id:item.ownerId,name:room.players[item.ownerId].name,correct:Object.values(e.votes).filter(v=>v.value===item.ownerId).length}:null,talkSeconds:e.gameId==='STORY'?120:45};
+ return{item:item.hidden?{id:item.id,hidden:true}:{id:item.id,title:item.title,text:item.text},index:e.itemIndex+1,total:e.items.length,canVote:!item.hidden&&item.ownerId!==id&&e.participants.includes(id)&&e.phase==='GUESS',ownVote:e.votes[id]||null,voteCount:Object.keys(e.votes).length,candidates:e.participants.map(pid=>({id:pid,name:room.players[pid].name})),solution:e.phase==='SOLUTION'&&!item.hidden?{id:item.ownerId,name:room.players[item.ownerId].name,correct:Object.values(e.votes).filter(v=>v.value===item.ownerId).length}:null};
 }
