@@ -1,0 +1,2 @@
+export const MAX_PROFILE_ROOM_MEMBERS = 30;
+export const PROFILE_ROOM_POLL_INTERVAL_MS = 5000;
