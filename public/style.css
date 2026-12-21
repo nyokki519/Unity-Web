@@ -34,3 +34,12 @@
 .cpu-test-details{margin-top:22px;border-block:1px solid var(--border)}
 .cpu-test-details .cpu-controls{margin:0 0 16px}.room-main>#start-button{margin-top:16px}
 #lobby-start-hint{margin-top:12px}.solo-shortcuts .field-label{font-size:12px}
+
+
+/* HONNE opt-in share notes and recap */
+.honne-note-panel,.honne-final-recap{display:grid;gap:12px;margin:20px 0;padding:18px;border:1px solid var(--border);background:var(--paper)}
+.honne-note-panel h3,.honne-final-recap h3{margin:0;font-family:var(--serif);font-size:20px}
+.honne-note-input{box-sizing:border-box;width:100%;min-height:88px;padding:12px;border:1px solid var(--border);background:#fffdf8;color:var(--dark);font:inherit;line-height:1.7;resize:vertical}
+.honne-note-input:focus{outline:2px solid #b9785d;outline-offset:2px}
+.honne-note-panel blockquote,.honne-final-recap blockquote{margin:0;padding:10px 14px;border-left:3px solid var(--olive);background:#fffdf8;line-height:1.7;overflow-wrap:anywhere}
+.honne-final-recap h4{margin:10px 0 0;font-size:15px;color:var(--olive-dark,var(--olive))}

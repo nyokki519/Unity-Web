@@ -2,6 +2,32 @@ import {formatScaleValue} from '../scale.js';
 import {el,button,title,labeledSelect} from '../dom.js';import {invitation} from '../lobby.js';
 import {individualInput,individualResults} from './individual.js';import {guessingScreen} from './guessing.js';import {teamInput,teamResults,teamRoster} from './teams.js';import {eventHostControls,eventSettings} from './host.js';import {eventQuestionEditor} from './editor.js';import {createTierBoard,createTierComparison} from './tier.js?v=tier-board-v9';
 import {ratingScreen,ratingRoundLimit,updateRatingReveal} from './rating.js?v=rating-history-v1';
+
+function saveHonneCard(history){
+ const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1920;
+ const ctx=canvas.getContext('2d');if(!ctx)return;
+ ctx.fillStyle='#f6f0e5';ctx.fillRect(0,0,1080,1920);
+ ctx.fillStyle='#493326';ctx.textBaseline='top';ctx.font='500 28px sans-serif';ctx.fillText('UNITY / HONNE CAFE',76,72);
+ ctx.font='600 76px serif';ctx.fillText('本音カフェ会',76,132);
+ ctx.font='28px sans-serif';ctx.fillStyle='#806d5a';ctx.fillText('今日、交わした言葉の記録',76,230);
+ ctx.strokeStyle='#bdaa8e';ctx.beginPath();ctx.moveTo(76,290);ctx.lineTo(1004,290);ctx.stroke();
+ const wrap=(text,font,maxWidth)=>{ctx.font=font;const lines=[];let line='';for(const char of [...String(text)]){if(line&&ctx.measureText(line+char).width>maxWidth){lines.push(line);line=char;}else line+=char;}if(line)lines.push(line);return lines;};
+ let y=340;
+ for(const [index,item] of history.slice(0,6).entries()){
+  if(y>1660)break;
+  ctx.fillStyle='#887d55';ctx.font='600 22px sans-serif';ctx.fillText(String(index+1).padStart(2,'0')+' / '+(item.category||'本音トーク'),76,y);y+=38;
+  ctx.fillStyle='#493326';for(const line of wrap(item.prompt,'600 31px serif',900).slice(0,2)){ctx.font='600 31px serif';ctx.fillText(line,76,y);y+=43;}
+  ctx.fillStyle='#806d5a';ctx.font='21px sans-serif';ctx.fillText('話した '+(item.spokeCount||0)+'人  ・  パス '+(item.passCount||0)+'人',76,y);y+=38;
+  for(const note of (item.notes||[]).slice(0,3)){
+   const lines=wrap(note.text,'24px sans-serif',850).slice(0,2);const h=lines.length*31+52;
+   ctx.fillStyle='#fffaf1';ctx.fillRect(76,y,928,h);ctx.fillStyle='#493326';ctx.font='600 20px sans-serif';ctx.fillText(note.name,96,y+12);
+   let ny=y+40;for(const line of lines){ctx.font='24px sans-serif';ctx.fillText(line,96,ny);ny+=30;}y+=h+12;
+  }
+  y+=28;
+ }
+ ctx.fillStyle='#806d5a';ctx.font='22px sans-serif';ctx.fillText('掲載内容は参加者が共有を選んだ一言のみ。',76,1825);
+ canvas.toBlob(blob=>{if(!blob)return;const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='unity-honne-cafe.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);},'image/png');
+}
 export function eventScreen(props){
  const {state,send,draft={},leave}=props,e=state.event,host=state.selfId===state.hostId,screen=el('div',`screen narrow event-screen${e.gameId==='RATING'?' rating-screen':''}`);screen.dataset.game=e.gameId;screen.dataset.phase=e.phase;
  const ruleText=e.gameId==='HONNE'?'一人ずつ答えを話してみましょう。話したくない質問はパスしてOK。相手の答えを否定せず、違う価値観も楽しみます。':e.gameId==='TIER'?'全員のTier表を公開して、違いを話します。正解はありません。':e.gameId==='BOUNDARY'&&e.question?.scale?`${e.question.scale.min}〜${e.question.scale.max}${e.question.scale.unit}で回答し、締切後に匿名分布を見ます。名前と数値は紐づけて公開しません。自分の数値を話すかは自由。`:e.rule;
@@ -65,8 +91,15 @@ export function eventScreen(props){
   else{const submit=button('回答を送る',()=>send('event_answer',{value:draft.value}),'button wide');submit.id='event-submit';screen.append(['QUEST','CAFE'].includes(e.gameId)?teamInput(state,send,draft,submit):individualInput(e,draft,submit));screen.append(submit);screen.append(button('今回はパス',()=>send('event_answer',{skip:true}),'quiet-button'));}
  }else if(e.phase==='CLOSED')screen.append(el('p','','締切になりました。司会が内容を確認して公開します。未回答者がいても進行できます。'));
  else if(['GUESS','GUESS_CLOSED','SOLUTION'].includes(e.phase))screen.append(guessingScreen(state,send,draft));
- else if(e.phase==='TALK'){if(e.gameId==='HONNE'){const card=el('section','talk-prompt');card.append(el('p','eyebrow',e.question.category||'本音トーク'),el('h2','',e.question.prompt),el('p','',e.question.talkPrompt));if(e.question.followUps?.length){card.append(el('h3','','もう少し聞いてみるなら'));const list=el('ul','');for(const item of e.question.followUps)list.append(el('li','',item));card.append(list);}screen.append(card,el('p','','話したくないことはパスしてOK。相手の話を否定せず、聞くことも楽しみましょう。'));}else if(e.gameId==='TIER'&&e.result)screen.append(createTierComparison({items:e.question.items,boards:e.result.boards,summary:e.result,participants:state.players,participantCount:e.participantCount,prompt:e.question.prompt}));else if(e.result)screen.append(['QUEST','CAFE'].includes(e.gameId)?teamResults(state,send):individualResults(e,state));screen.append(el('section','talk-prompt',e.question.talkPrompt),el('p','','スマートフォンを置いて会話しましょう。正解・不正解をつけず、違いを楽しみます。'));}
- else if(e.phase==='FINAL'){screen.append(el('h2','','今日はここまで。'),el('p','',`公開したラウンド：${e.completed}。印象に残った話をもう一度。`));if(host)screen.append(button('待合室へ戻る',()=>send('again'),'button secondary'));}
+ else if(e.phase==='TALK'){if(e.gameId==='HONNE'){const card=el('section','talk-prompt');card.append(el('p','eyebrow',e.question.category||'本音トーク'),el('h2','',e.question.prompt),el('p','',e.question.talkPrompt));if(e.question.followUps?.length){card.append(el('h3','','もう少し聞いてみるなら'));const list=el('ul','');for(const item of e.question.followUps)list.append(el('li','',item));card.append(list);}screen.append(card,el('p','','話したくないことはパスしてOK。相手の話を否定せず、聞くことも楽しみましょう。'));
+   const notePanel=el('section','honne-note-panel');notePanel.append(el('h3','','共有カードに載せる一言（任意）'),el('p','small muted','会話を自動記録することはありません。ここに入力して送信した一言だけが、ルーム参加者全員の共有カードに表示されます。個人的な内容は書かず、共有してよい表現を選んでください。'));
+   if(e.ownHonneNote)notePanel.append(el('p','honne-note-saved','共有する一言を登録しました。'),el('blockquote','',e.ownHonneNote));
+   else{const input=el('textarea','honne-note-input');input.maxLength=120;input.rows=3;input.placeholder='例：普段は言えない気持ちを話せて、少し距離が縮まった。';input.setAttribute('aria-label','共有カードに載せる一言');notePanel.append(input,button('この一言を共有カードに載せる',()=>{const text=input.value.trim();if(!text){input.focus();return;}send('event_honne_note',{text});},'button secondary wide'));}
+   const notes=(e.honneHistory||[]).find(row=>row.questionId===e.question.id)?.notes||[];
+   if(notes.length){notePanel.append(el('h3','','みんなが共有した一言'));for(const note of notes)notePanel.append(el('blockquote','',note.name+'：「'+note.text+'」'));}
+   screen.append(notePanel);
+  }else if(e.gameId==='TIER'&&e.result)screen.append(createTierComparison({items:e.question.items,boards:e.result.boards,summary:e.result,participants:state.players,participantCount:e.participantCount,prompt:e.question.prompt}));else if(e.result)screen.append(['QUEST','CAFE'].includes(e.gameId)?teamResults(state,send):individualResults(e,state));screen.append(el('section','talk-prompt',e.question.talkPrompt),el('p','','スマートフォンを置いて会話しましょう。正解・不正解をつけず、違いを楽しみます。'));}
+ else if(e.phase==='FINAL'){screen.append(el('h2','','今日はここまで。'),el('p','',`公開したラウンド：${e.completed}。印象に残った話をもう一度。`));if(e.gameId==='HONNE'&&(e.honneHistory||[]).length){const recap=el('section','honne-final-recap');recap.append(el('h3','','今日の会話の記録'));for(const item of e.honneHistory){recap.append(el('h4','',item.category||'本音トーク'),el('p','',item.prompt),el('p','small muted',`話した ${item.spokeCount||0}人 / パス ${item.passCount||0}人`));for(const note of item.notes||[])recap.append(el('blockquote','',note.name+'：「'+note.text+'」'));}screen.append(recap,button('共有カードを画像で保存 ↗',()=>saveHonneCard(e.honneHistory),'button wide'));}if(host)screen.append(button('待合室へ戻る',()=>send('again'),'button secondary'));}
  if(host&&(!practice||['ANSWER','CONSULT','CLOSED'].includes(e.phase)))screen.append(eventHostControls(props));screen.append(button(practice?'鑑賞練習から退出':'ルームから退出',leave,'quiet-button'));return screen;
 }
 export function updateEventScreen(state,offset){const e=state.event,votes=document.querySelector('#guess-progress');if(votes&&e.guess)votes.textContent=`予想済み ${e.guess.voteCount}人。回答者情報は正解公開後に表示されます。`;const n=document.querySelector('#event-status'),timer=document.querySelector('#event-timer');if(n){
