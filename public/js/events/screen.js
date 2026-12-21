@@ -75,7 +75,7 @@ export function eventScreen(props){
   }
   if(e.phase==='FINAL'&&host)screen.append(button(practice?'もう一度練習する':'待合室へ戻る',()=>send('again'),'button secondary'));
  }else if(e.phase==='RULES'){
-  screen.append(el('h2','','ルール説明'),el('p','',`ラウンド ${e.roundIndex+1} / ${e.options.roundLimit}。対面の会話を中心に、10〜20分を目安に遊びます。`),teamRoster(state));
+  screen.append(el('h2','','ルール説明'),el('p','',`ラウンド ${e.roundIndex+1} / ${e.options.roundLimit}。対面の会話を中心に、自分たちのペースで楽しみましょう。`),teamRoster(state));
   if(host){const qs=e.questions.filter(q=>q.game===e.gameId&&q.enabled&&(!e.options.difficulty||e.options.difficulty==='すべて'||q.difficulty===e.options.difficulty)&&!e.used?.includes(q.id));const sel=labeledSelect('今回のお題',[['','おまかせ'],...qs.map(q=>[q.id,q.prompt])],'');sel.querySelector('select').name='event-question';screen.append(sel,eventSettings(props),eventQuestionEditor(props),button('回答・相談を始める',()=>send('event_begin',{questionId:sel.querySelector('select').value||undefined}),'button wide'));}else screen.append(el('p','muted','司会がルールを説明し、開始します。'));
  }else if(['ANSWER','CONSULT'].includes(e.phase)){
   if(!e.participating){const hasNextRound=(e.roundIndex||0)+1<(e.options?.roundLimit||1);screen.append(el('p','',hasNextRound?'このラウンドは進行中です。公開後の話し合いに参加し、次のラウンドから回答できます。':'この1ラウンドには途中参加できません。公開後の話し合いには参加できます。'))}
@@ -106,4 +106,4 @@ export function updateEventScreen(state,offset){const e=state.event,votes=docume
  const rating=e.gameId==='RATING';
  const progress=rating&&e.phase==='FINAL'?`公開済み ${e.completed}問`:`ラウンド ${e.roundIndex+1} / ${rating?ratingRoundLimit(e):e.options.roundLimit}　回答 ${e.answeredCount} / ${e.participantCount}${['QUEST','CAFE'].includes(e.gameId)?'チーム':'人'}`;
  if(n.textContent!==progress)n.textContent=progress;
- }if(timer){const remaining=e.gameId==='RATING'&&!e.deadlineAt?'':e.gameId==='RATING'&&e.deadlineAt?`回答締切まで ${Math.max(0,Math.ceil((e.deadlineAt-Date.now()-offset)/1000))}秒`:['ANSWER','CONSULT'].includes(e.phase)?'時間制限はありません。考えがまとまったら回答してください。回答は公開まで他の人に表示されません。':e.phase==='GUESS'?'予想の時間制限はありません。まとまったら司会が締め切ります。':'スマートフォンを置いて、話す時間に。';if(timer.textContent!==remaining)timer.textContent=remaining;}if(e.gameId==='RATING')updateRatingReveal(state,offset);}
+ }if(timer){const remaining=e.gameId==='RATING'&&!e.deadlineAt?'':e.gameId==='RATING'&&e.deadlineAt?`締切まで ${Math.max(0,Math.ceil((e.deadlineAt-Date.now()-offset)/1000))}秒`:['ANSWER','CONSULT'].includes(e.phase)?'時間制限はありません。考えがまとまったら回答してください。回答は公開まで他の人に表示されません。':e.phase==='GUESS'?'予想の時間制限はありません。まとまったら司会が締め切ります。':'スマートフォンを置いて、話す時間に。';if(timer.textContent!==remaining)timer.textContent=remaining;}if(e.gameId==='RATING')updateRatingReveal(state,offset);}

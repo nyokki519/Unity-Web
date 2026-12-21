@@ -42,3 +42,5 @@ jobs:
           curl -fsS http://127.0.0.1:3000/api/health >/dev/null
           python3 test/browser_check.py --url http://127.0.0.1:3000 --axe /tmp/axe/package/axe.min.js
           python3 test/profile_room_browser_check.py --url http://127.0.0.1:3000
+          python3 test/events_browser_check.py --url http://127.0.0.1:3000 --people 6 15
+          python3 test/events_ui_controls.py --url http://127.0.0.1:3000 --quick
