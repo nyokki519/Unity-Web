@@ -1,67 +1,140 @@
-"""Browser regression for the self-introduction room's live admin list and published-card image."""
+"""30 independent browser clients exercise capacity, live sync, admin removal and profile privacy."""
 import argparse
 from playwright.sync_api import sync_playwright, expect
 
-parser=argparse.ArgumentParser()
-parser.add_argument('--url',default='http://127.0.0.1:3000')
-args=parser.parse_args()
+parser = argparse.ArgumentParser()
+parser.add_argument('--url', default='http://127.0.0.1:3000')
+args = parser.parse_args()
 
 with sync_playwright() as p:
-    browser=p.chromium.launch(args=['--no-sandbox'])
-    host_context=browser.new_context(viewport={'width':1280,'height':900})
-    guest_context=browser.new_context(viewport={'width':390,'height':844})
-    host=host_context.new_page()
-    guest=guest_context.new_page()
+    browser = p.chromium.launch(args=['--no-sandbox'])
+    contexts = []
+    pages = []
+    rate_limit_responses = []
 
-    host.goto(args.url+'/profile.html',wait_until='networkidle')
+    def new_client(viewport=None):
+        context = browser.new_context(viewport=viewport or {'width': 390, 'height': 844})
+        contexts.append(context)
+        page = context.new_page()
+        page.on('response', lambda response: rate_limit_responses.append(response.url)
+                if response.status == 429 else None)
+        page.set_default_timeout(15000)
+        pages.append(page)
+        return page
+
+    host = new_client({'width': 1280, 'height': 900})
+    host.goto(args.url + '/profile.html', wait_until='domcontentloaded')
     host.locator('details.profile-entry-create summary').click()
-    create=host.locator('details.profile-entry-create form')
+    create = host.locator('details.profile-entry-create form')
     create.locator('input[name=name]').fill('Host')
-    create.get_by_role('button',name='自己紹介ルームを作成').click()
+    create.get_by_role('button', name='自己紹介ルームを作成').click()
     expect(host.locator('#profile-room-list')).to_be_visible()
-    code=host.locator('.profile-room-code').inner_text()
+    code = host.locator('.profile-room-code').inner_text()
     expect(host.locator('#profile-room-count')).to_contain_text('1 / 30 人')
     expect(host.locator('#profile-admin-count')).to_contain_text('参加者 1/30人')
 
-    # Join only after the host admin UI has already rendered.
-    guest.goto(args.url+f'/profile.html?room={code}',wait_until='networkidle')
-    guest.locator('form input').fill('Guest')
-    guest.get_by_role('button',name='このルームに参加').click()
-    expect(guest.locator('#profile-room-list')).to_be_visible()
-    expect(host.locator('#profile-room-count')).to_contain_text('2 / 30 人',timeout=12000)
-    expect(host.locator('#profile-admin-count')).to_contain_text('参加者 2/30人')
-    expect(host.locator('#profile-admin-members button[data-member-id]')).to_have_count(1)
+    # Keep 29 genuinely separate browser contexts alive at once.
+    guests = []
+    for index in range(29):
+        guest = new_client()
+        guest.goto(args.url + f'/profile.html?room={code}', wait_until='domcontentloaded')
+        guest.locator('form input').fill(f'Guest {index + 1}')
+        guest.get_by_role('button', name='このルームに参加').click()
+        expect(guest.locator('#profile-room-list')).to_be_visible()
+        expect(guest.locator('#profile-room-admin')).to_have_count(0)
+        expect(guest.locator('#profile-admin-members button[data-member-id]')).to_have_count(0)
+        guests.append(guest)
 
-    # Publish a complete profile and open its generated PNG from another participant.
-    form=host.locator('form.profile-form').last
-    values={
-        'work':'会社員','effort':'英語学習','goal':'世界一周',
-        'values':'誠実さ','hobbies':'カフェ巡り',
-        'lookingFor':'一緒に成長できる人','canHelp':'写真撮影'
+    # All 30 browser clients must converge on the same participant list.
+    expect(host.locator('#profile-room-count')).to_contain_text('30 / 30 人', timeout=20000)
+    expect(host.locator('#profile-admin-count')).to_contain_text('参加者 30/30人')
+    expect(host.locator('#profile-admin-members button[data-member-id]')).to_have_count(29)
+    for guest in guests:
+        expect(guest.locator('#profile-participants .profile-person')).to_have_count(30, timeout=20000)
+        expect(guest.locator('#profile-room-count')).to_contain_text('30 / 30 人')
+
+    # A 31st independent client is rejected by the server, not just hidden by the UI.
+    overflow = new_client()
+    overflow.goto(args.url + f'/profile.html?room={code}', wait_until='domcontentloaded')
+    overflow.locator('form input').fill('Guest 31')
+    overflow.get_by_role('button', name='このルームに参加').click()
+    expect(overflow.locator('#profile-toast')).to_contain_text('このルームは満員です。')
+    expect(overflow.locator('#profile-room-list')).to_have_count(0)
+    contexts.remove(overflow.context)
+    overflow.context.close()
+
+    # A non-host cannot remove another member even by calling the protected API directly.
+    non_host_result = guests[0].evaluate("""async (targetId) => {
+      const own = JSON.parse(localStorage.getItem('unity-profile-session'));
+      const response = await fetch('/api/profile/rooms/' + own.code + '/members/' + encodeURIComponent(targetId), {
+        method: 'DELETE', headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({memberId:own.memberId, token:own.token})
+      });
+      return {status:response.status, data:await response.json()};
+    }""", guests[1].evaluate("() => JSON.parse(localStorage.getItem('unity-profile-session')).memberId"))
+    assert non_host_result['status'] == 400
+    assert non_host_result['data']['error'] == 'HOST_ONLY'
+
+    # Publish from a guest and verify another independent participant can view the card.
+    form = guests[0].locator('form.profile-form').last
+    values = {
+        'work':'会社員', 'effort':'英語学習', 'goal':'世界一周',
+        'values':'誠実さ', 'hobbies':'カフェ巡り',
+        'lookingFor':'一緒に成長できる人', 'canHelp':'写真撮影'
     }
-    for field,value in values.items():
+    for field, value in values.items():
         form.locator(f'textarea[name={field}]').fill(value)
     form.locator('input[name=goals]').first.check()
-    # The publish action performs and awaits its own save. Do not race it with
-    # a separate manual-save click; that can make saveProfile() reject as busy.
-    publish_button=host.get_by_role('button',name='ルームのみんなに公開する')
-    publish_button.click()
-    expect(publish_button).to_be_enabled(timeout=12000)
-    guest_view=guest.locator('#profile-participants .profile-person').filter(has_text='Host')
-    expect(guest_view.get_by_role('button',name='シートを見る')).to_be_visible(timeout=12000)
-    guest_view.get_by_role('button',name='シートを見る').click()
-    image=guest.locator('.profile-preview-modal img.profile-template')
+    publish = guests[0].get_by_role('button', name='ルームのみんなに公開する')
+    publish.click()
+    expect(publish).to_be_enabled(timeout=15000)
+    host_card = host.locator('#profile-participants .profile-person').filter(has_text='Guest 1')
+    expect(host_card.get_by_role('button', name='シートを見る')).to_be_visible(timeout=20000)
+    host_card.get_by_role('button', name='シートを見る').click()
+    image = host.locator('.profile-preview-modal img.profile-template')
     expect(image).to_be_visible()
-    expect(image).to_have_js_property('complete',True)
-    assert image.evaluate('(img)=>img.naturalWidth>0 && img.naturalHeight>0')
+    expect(image).to_have_js_property('complete', True)
+    assert image.evaluate('(img) => img.naturalWidth > 0 && img.naturalHeight > 0')
 
-    # Removing the late joiner updates the admin controls and participant count.
-    host.once('dialog',lambda dialog:dialog.accept())
-    host.locator('#profile-admin-members button[data-member-id]').click()
-    expect(host.locator('#profile-admin-members button[data-member-id]')).to_have_count(0,timeout=12000)
-    expect(host.locator('#profile-room-count')).to_contain_text('1 / 30 人')
-    print('PASS profile room: shared 30-person display, late-join admin action, publish and image viewing',flush=True)
+    # A late joiner's admin control is present; removing them removes the stale button.
+    late_id = guests[-1].evaluate("() => JSON.parse(localStorage.getItem('unity-profile-session')).memberId")
+    late_button = host.locator(f'#profile-admin-members button[data-member-id="{late_id}"]')
+    expect(late_button).to_be_visible()
+    host.once('dialog', lambda dialog: dialog.accept())
+    late_button.click()
+    expect(host.locator(f'#profile-admin-members button[data-member-id="{late_id}"]')).to_have_count(0, timeout=15000)
+    expect(host.locator('#profile-room-count')).to_contain_text('29 / 30 人', timeout=15000)
+    expect(host.locator('#profile-admin-members button[data-member-id]')).to_have_count(28)
 
-    host_context.close()
-    guest_context.close()
+    # The removed member can rejoin, and the live admin list is rebuilt from server state.
+    rejoin = new_client()
+    rejoin.goto(args.url + f'/profile.html?room={code}', wait_until='domcontentloaded')
+    rejoin.locator('form input').fill('Guest 29')
+    rejoin.get_by_role('button', name='このルームに参加').click()
+    expect(rejoin.locator('#profile-room-list')).to_be_visible()
+    expect(host.locator('#profile-room-count')).to_contain_text('30 / 30 人', timeout=15000)
+    rejoined_id = rejoin.evaluate("() => JSON.parse(localStorage.getItem('unity-profile-session')).memberId")
+    expect(host.locator(f'#profile-admin-members button[data-member-id="{rejoined_id}"]')).to_be_visible()
+
+    # Voluntary leave and rejoin removes the old published card and returns it as unpublished.
+    leave_button = guests[0].get_by_role('button', name='このルームから退出する')
+    guests[0].once('dialog', lambda dialog: dialog.accept())
+    leave_button.click()
+    expect(guests[0].locator('details.profile-entry-create')).to_be_visible()
+    expect(host.locator('#profile-room-count')).to_contain_text('29 / 30 人', timeout=15000)
+    guests[0].goto(args.url + f'/profile.html?room={code}', wait_until='domcontentloaded')
+    guests[0].locator('form input').fill('Guest 1')
+    guests[0].get_by_role('button', name='このルームに参加').click()
+    expect(guests[0].locator('#profile-room-list')).to_be_visible()
+    expect(host.locator('#profile-room-count')).to_contain_text('30 / 30 人', timeout=15000)
+    unpublished = host.locator('#profile-participants .profile-person').filter(has_text='Guest 1')
+    expect(unpublished).to_contain_text('未公開', timeout=15000)
+    expect(unpublished.get_by_role('button', name='シートを見る')).to_have_count(0)
+
+    # 30 clients polling every five seconds stay below the shared per-IP limiter.
+    assert not rate_limit_responses, f'Unexpected HTTP 429 responses: {rate_limit_responses}'
+    print('PASS: 30 independent browser clients, 31st rejected, sync, 429-free polling, publish/privacy, host-only removal, stale-control cleanup, leave/rejoin', flush=True)
+
+    for context in reversed(contexts):
+        context.close()
     browser.close()

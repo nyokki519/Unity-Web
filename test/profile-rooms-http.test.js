@@ -50,6 +50,11 @@ test('30 independent HTTP clients can join, poll, publish, view, leave and rejoi
   }
 
   const publisher=clients[1];
+  const unauthorizedKick=await request(`/api/profile/rooms/${host.code}/members/${encodeURIComponent(clients[2].memberId)}`,{
+    method:'DELETE',body:{memberId:publisher.memberId,token:publisher.token}
+  });
+  assert.equal(unauthorizedKick.response.status,400);
+  assert.equal(unauthorizedKick.data.error,'HOST_ONLY','non-host members must never be allowed to remove another participant');
   const saved=await request(`/api/profile/rooms/${host.code}/profile`,{
     method:'PUT',body:{memberId:publisher.memberId,token:publisher.token,profile:validProfile('Guest 1')}
   });
