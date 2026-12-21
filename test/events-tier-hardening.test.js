@@ -34,11 +34,13 @@ test('all participants may pass without leaking boards or crashing the compariso
  }finally{f.store.close();}
 });
 
-test('eleven online players cannot start a Tier room',()=>{
+test('Tier rooms accept ten players, start normally, and reject the eleventh',()=>{
  let now=1000;const store=new RoomStore(':memory:'),engine=new GameEngine(store,{now:()=>now});
  try{
-  const sessions=[engine.create('Host',{eventGame:'TIER'})];for(let i=1;i<11;i++)sessions.push(engine.join(sessions[0].code,`Player ${i}`));
+  const sessions=[engine.create('Host',{eventGame:'TIER'})];for(let i=1;i<10;i++)sessions.push(engine.join(sessions[0].code,`Player ${i}`));
   for(const session of sessions){engine.connect(session.code,session.playerId);engine.command(session.code,session.playerId,{action:'ready',ready:true});}
-  assert.throws(()=>engine.command(sessions[0].code,sessions[0].playerId,{action:'start'}),error=>error.code==='ROOM_FULL');
+  engine.command(sessions[0].code,sessions[0].playerId,{action:'start'});
+  assert.equal(engine.get(sessions[0].code).phase,'EVENT');
+  assert.throws(()=>engine.join(sessions[0].code,'11人目'),error=>error.code==='ROOM_FULL');
  }finally{store.close();}
 });
