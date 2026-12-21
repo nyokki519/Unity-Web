@@ -122,3 +122,7 @@ Unityのカップとハートの図柄は既存ロゴから余白のみを切り
 物理の調整場所は `public/js/abyss/si-config.js`、`board-routes.js`、`tray-layout.js`（m・s・kg）。描画は同じ形状を使用します。依存物の再配置は `npm run vendor:physics`。追加のAPIキーや外部サービス設定は不要です。WebAssemblyを許可するCSPと`.mjs`のMIME設定はサーバーに含みます。
 
 [設計と根拠](docs/jackpot-research/JACKPOT_REDESIGN.md) / [寸法](docs/jackpot-research/JACKPOT_DIMENSIONS.md) / [SI-4検証・スクリーンショット・動画](docs/qa/jackpot-rebuild/README.md)。実機と同等の再現・物理iPhoneの動作確認を完了したものではありません。
+
+
+### HONNE MIX
+既存イベントゲームの選択肢に「友だちには聞けない本音トーク」を追加。質問カードを口頭で話し、参加者は話した／パスを押します。回答本文は保存せず、質問36題と深掘り質問を用意しています。
