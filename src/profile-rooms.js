@@ -2,9 +2,9 @@ import { DatabaseSync } from 'node:sqlite';
 import { randomBytes, randomInt, randomUUID, createHash, timingSafeEqual } from 'node:crypto';
 import { mkdirSync, chmodSync } from 'node:fs';
 import { dirname } from 'node:path';
+import { MAX_PROFILE_ROOM_MEMBERS } from '../public/js/profile-config.js';
 
 const TTL = 24 * 60 * 60 * 1000;
-const MAX_MEMBERS = 30;
 const FIELDS = {
   name: 20, work: 60, effort: 60, goal: 60, values: 180,
   hobbies: 120, lookingFor: 180, canHelp: 180
@@ -82,7 +82,7 @@ export class ProfileRooms {
       if(!room) throw new ProfileError('ROOM_NOT_FOUND');
       if(room.join_closed) throw new ProfileError('JOIN_CLOSED');
       const count=this.db.prepare('SELECT COUNT(*) AS n FROM profile_members WHERE room_code=?').get(String(code)).n;
-      if(count>=MAX_MEMBERS) throw new ProfileError('ROOM_FULL');
+      if(count>=MAX_PROFILE_ROOM_MEMBERS) throw new ProfileError('ROOM_FULL');
       const names=new Set(this.db.prepare('SELECT name FROM profile_members WHERE room_code=?').all(String(code)).map(x=>x.name));
       let final=base,n=2;while(names.has(final)){const suffix=` · ${n++}`;final=[...base].slice(0,20-[...suffix].length).join('').trimEnd()+suffix;}
       this.db.prepare('INSERT INTO profile_members(id,room_code,name,token_hash,profile_json,published_at,joined_at) VALUES(?,?,?,?,?,?,?)').run(id,String(code),final,digest(token).toString('hex'),JSON.stringify({name:final,goals:[]}),null,now);
