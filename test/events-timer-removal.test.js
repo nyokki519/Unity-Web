@@ -44,6 +44,7 @@ test('Rating alone retains its 45-second answer timer and automatic close',()=>{
 test('legacy non-Rating rooms discard stored deadlines and old options before CPU turns',()=>{
   const f=fixture(2,'BOUNDARY');
   try{
+    f.cmd('event_begin');
     const cpuId='legacy-cpu';
     f.room.players[cpuId]={id:cpuId,name:'CPU legacy',cpu:true,connected:true,ready:true,left:false};
     f.room.event.participants.push(cpuId);
