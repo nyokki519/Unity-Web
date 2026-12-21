@@ -10,9 +10,9 @@ export function configureCpu(room,msg){
   delete room.cpuTurn;return;
  }
  const active=Object.values(room.players).filter(p=>!p.left);
- const capacity=room.settings.eventGame==='RATING'?10:24;
+ const capacity=['TIER','RATING'].includes(room.settings.eventGame)?10:30;
  const target=Object.hasOwn(msg,'total');
- if(target?(!Number.isInteger(msg.total)||msg.total<2||msg.total>24||Object.hasOwn(msg,'count')):(!Number.isInteger(msg.count)||msg.count<1||msg.count>23))fail('BAD_SETTINGS');
+ if(target?(!Number.isInteger(msg.total)||msg.total<2||msg.total>30||Object.hasOwn(msg,'count')):(!Number.isInteger(msg.count)||msg.count<1||msg.count>29))fail('BAD_SETTINGS');
  if(target&&active.filter(p=>!p.cpu).length>msg.total)fail('BAD_SETTINGS');
  const delta=target?msg.total-active.length:msg.count;
  if(delta<0){for(const p of active.filter(p=>p.cpu).slice(delta))delete room.players[p.id];return;}
