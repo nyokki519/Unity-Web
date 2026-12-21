@@ -10,7 +10,7 @@ def action(page,name):
  page.get_by_role('button',name=name,exact=True).click()
  time.sleep(.7) # Respect the production per-player operation limit.
 def configure(host):
- host.get_by_text('時間・ラウンド・難易度を設定',exact=True).click();host.locator('input[name=roundLimit]').fill('2');action(host,'設定を保存');phase(host,'RULES');expect(host.locator('#event-status')).to_contain_text('/ 2')
+ host.get_by_text('ラウンド・難易度を設定',exact=True).click();assert host.locator('input[name=seconds]').count()==0;assert host.locator('input[name=guessSeconds]').count()==0;host.locator('input[name=roundLimit]').fill('2');action(host,'設定を保存');phase(host,'RULES');expect(host.locator('#event-status')).to_contain_text('/ 2')
 def switch(host,key):
  host.get_by_text('司会の管理',exact=True).click();host.get_by_label('切り替えるゲーム',exact=True).select_option(key);action(host,'ゲームを切り替える');action(host,'続ける');phase(host,'RULES');configure(host)
 with sync_playwright() as pw:
