@@ -50,8 +50,8 @@ test('aggregation rejects fewer than two or more than ten participants and malfo
   assert.throws(()=>tierResult(q,{p1:a,p2:{tiers:{S:['not-an-item']}}}));
 });
 
-test('Tier starts with a five-minute response window and publishes as soon as all players answer or pass',()=>{
-  assert.equal(optionsFor('TIER',{}).seconds,300);
+test('Tier has no response timer and publishes as soon as all players answer or pass',()=>{
+  assert.equal(optionsFor('TIER',{}).seconds,undefined);
   const f=fixture(2,'TIER');
   try {
     f.cmd('event_begin');
