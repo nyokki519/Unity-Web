@@ -18,6 +18,18 @@ export function executeEvent(room,id,msg,now){
  const e=room.event;if(!e)fail('BAD_PHASE');
  if(msg.roundId!==e.roundId)fail('STALE_ROUND');
  if(msg.action==='event_vote'){vote(e,id,msg,now);return;}
+ if(msg.action==='event_honne_note'){
+  if(e.gameId!=='HONNE'||e.phase!=='TALK'||!e.participants.includes(id))fail('BAD_PHASE');
+  if(typeof msg.text!=='string')fail('INVALID_ANSWER');
+  const text=msg.text.replace(/[\\u0000-\\u001f\\u007f]/g,' ').replace(/\\s+/g,' ').trim();
+  if(!text||[...text].length>120)fail('INVALID_ANSWER');
+  const record=[...e.history].reverse().find(row=>row.gameId==='HONNE'&&row.questionId===e.question?.id);
+  if(!record)fail('BAD_PHASE');
+  record.notes||=[];
+  if(record.notes.some(note=>note.playerId===id))fail('ALREADY_ANSWERED');
+  record.notes.push({playerId:id,name:room.players[id]?.name||'参加者',text});
+  e.revision++;return;
+ }
  if(msg.action==='event_cafe_draft'){
   if(e.gameId!=='CAFE'||e.phase!=='CONSULT'||now>=e.deadlineAt)fail('BAD_PHASE');if(!e.participants.includes(id))fail('SPECTATING');const t=captainTeam(room,id);if(e.answers[t.id])fail('ALREADY_ANSWERED');t.draft=validateTeamAnswer(e.gameId,e.question,msg.value,true);return;
  }
@@ -42,7 +54,18 @@ export function executeEvent(room,id,msg,now){
    e.question=structuredClone(q);e.used.push(q.id);e.participants=players.map(p=>p.id);if(e.gameId==='RATING')e.categoryLabel=q.category;if(teamGame(e.gameId))prepareTeams(room);e.phase=teamGame(e.gameId)?'CONSULT':'ANSWER';e.deadlineAt=now+e.options.seconds*1000;break;
   }
   case 'event_close':if(e.phase==='GUESS'){closeGuess(e);break;}if(!['ANSWER','CONSULT'].includes(e.phase))fail('BAD_PHASE');e.phase='CLOSED';e.deadlineAt=null;if(guessGame(e.gameId))e.items=collectGuessItems(e);break;
-  case 'event_reveal':if(e.phase!=='CLOSED')fail('BAD_PHASE');if(e.gameId==='RATING'){e.phase='REVEAL';e.revealStartedAt=now;e.revealAt=now+(e.options.practice?1000:6500);}else if(guessGame(e.gameId)){e.items||=collectGuessItems(e);e.items=e.items.filter(i=>!i.hidden).slice(0,e.options.itemLimit);e.itemIndex=0;while(e.items[e.itemIndex]?.hidden)e.itemIndex++;if(e.itemIndex<e.items.length)openGuess(e,now);else e.phase='TALK';}else if(e.gameId==='HONNE'){e.result=null;e.phase='TALK';}else{if(e.gameId==='TIER'){const submitted=Object.entries(e.answers).filter(([,answer])=>answer?.value);const aggregate=submitted.length>=2?tierResult(e.question,Object.fromEntries(submitted)):{participantCount:submitted.length,tiers:['S','A','B','C','D'],agreementPct:null,items:[]};e.result={...aggregate,boards:submitted.map(([playerId,answer])=>({playerId,name:room.players[playerId]?.name||'参加者',tiers:answer.value.tiers}))};}else e.result=teamGame(e.gameId)?teamResult(e):individualResult(e.question,e.answers);e.phase='TALK';}if(e.gameId!=='RATING')e.history.push({gameId:e.gameId,questionId:e.question.id});break;
+  case 'event_reveal':if(e.phase!=='CLOSED')fail('BAD_PHASE');if(e.gameId==='RATING'){e.phase='REVEAL';e.revealStartedAt=now;e.revealAt=now+(e.options.practice?1000:6500);}else if(guessGame(e.gameId)){e.items||=collectGuessItems(e);e.items=e.items.filter(i=>!i.hidden).slice(0,e.options.itemLimit);e.itemIndex=0;while(e.items[e.itemIndex]?.hidden)e.itemIndex++;if(e.itemIndex<e.items.length)openGuess(e,now);else e.phase='TALK';}else if(e.gameId==='HONNE'){e.result=null;e.phase='TALK';}else{if(e.gameId==='TIER'){const submitted=Object.entries(e.answers).filter(([,answer])=>answer?.value);const aggregate=submitted.length>=2?tierResult(e.question,Object.fromEntries(submitted)):{participantCount:submitted.length,tiers:['S','A','B','C','D'],agreementPct:null,items:[]};e.result={...aggregate,boards:submitted.map(([playerId,answer])=>({playerId,name:room.players[playerId]?.name||'参加者',tiers:answer.value.tiers}))};}else e.result=teamGame(e.gameId)?teamResult(e):individualResult(e.question,e.answers);e.phase='TALK';}if(e.gameId!=='RATING'){
+   const record={gameId:e.gameId,questionId:e.question.id};
+   if(e.gameId==='HONNE'){
+    const submitted=Object.values(e.answers);
+    record.prompt=e.question.prompt;record.category=e.question.category;
+    record.participantCount=e.participants.length;
+    record.spokeCount=submitted.filter(answer=>answer?.value===true).length;
+    record.passCount=submitted.filter(answer=>answer?.skip).length;
+    record.notes=[];
+   }
+   e.history.push(record);
+  }break;
   case 'event_solution':revealSolution(e);break;
   case 'event_next_item':nextGuessItem(e,now);break;
   case 'event_hide':{
