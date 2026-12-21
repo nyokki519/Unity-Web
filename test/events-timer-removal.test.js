@@ -60,3 +60,25 @@ test('legacy non-Rating rooms discard stored deadlines and old options before CP
     assert.equal(Object.hasOwn(f.room.event.answers,cpuId),true,'CPU participants must continue submitting in restored legacy rooms');
   }finally{f.store.close();}
 });
+
+test('legacy guessing rounds clear old vote deadlines and allow CPU votes',()=>{
+  const f=fixture(3,'WHO');
+  try{
+    f.cmd('event_begin');
+    f.cmd('event_answer',{value:'最初の匿名回答'},f.sessions[1]);
+    f.cmd('event_answer',{value:'次の匿名回答'},f.sessions[2]);
+    f.cmd('event_close');
+    f.cmd('event_reveal');
+    assert.equal(f.room.event.phase,'GUESS');
+    const cpuId='legacy-guess-cpu';
+    f.room.players[cpuId]={id:cpuId,name:'CPU legacy',cpu:true,connected:true,ready:true,left:false};
+    f.room.event.participants.push(cpuId);
+    f.room.event.deadlineAt=f.engine.now()-1;
+    f.room.event.options.guessSeconds=45;
+    f.advance(1);
+    assert.equal(f.room.event.phase,'GUESS');
+    assert.equal(f.room.event.deadlineAt,null);
+    f.advance(800);
+    assert.equal(Object.hasOwn(f.room.event.votes,cpuId),true,'CPU participants must be able to vote in restored legacy guessing rounds');
+  }finally{f.store.close();}
+});
