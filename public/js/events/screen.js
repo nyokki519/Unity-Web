@@ -12,6 +12,7 @@ export function eventScreen(props){
  if(practice)top.append(el('p','eyebrow','ひとりで鑑賞練習'));
  else top.append(el('p','eyebrow',`ROOM ${state.code} / ${rating?'一流格付けチェック':'イベントゲーム'}`),button('招待',()=>invitation(state),'quiet-button'));
  screen.append(top);
+ if(e.gameId==='HONNE'&&e.question)screen.append(el('p','eyebrow honne-category',e.question.category||'本音トーク'));
  if((!rating&&!(e.gameId==='HONNE'&&e.phase==='TALK'))||e.phase==='RULES')screen.append(rating?title('UNITY MIX',e.name):title(e.name,e.question?.prompt||e.name));
  if(!rating&&!(e.gameId==='TIER'&&e.phase==='ANSWER'))screen.append(el('p','event-rule',ruleText),el('p','small muted',privacyText));
  if(rating&&e.phase==='RULES'&&!practice)screen.append(el('p','small muted rating-privacy','選んだ部屋は回答締切後、正解は扉が開いた後に公開されます。'));
@@ -58,7 +59,7 @@ export function eventScreen(props){
     else if(e.ownAnswer.value&&e.question?.items?.length){const value=e.ownAnswer.value;const board=createTierBoard({items:e.question.items,initial:value.tiers||value,disabled:true});screen.tierBoardController=board;screen.append(board.element);}
     else screen.append(el('p','small muted','回答は受理されています。公開までお待ちください。'));
    }else if(e.gameId==='HONNE'&&e.ownAnswer.value===true){screen.append(el('p','small muted event-saved-value','話したことを記録しました。みんなの会話が終わるまでお待ちください。'));}else if(e.ownAnswer.value!==undefined){const v=e.ownAnswer.value;let readable='回答を受理しました。';if(Array.isArray(v))readable=v.map(id=>e.question.choices?.find(c=>c.id===id)?.label||String(id)).join(' → ');else if(typeof v==='string'||typeof v==='number')readable=e.gameId==='BOUNDARY'?formatScaleValue(e.question,v):String(v);else if(v&&typeof v==='object')readable=[v.title||v.name,v.text||v.concept].filter(part=>typeof part==='string').join('\n')||'回答を受理しました。';screen.append(el('p','small muted event-saved-value',readable));}}
-  else if(e.gameId==='HONNE'){screen.append(el('p','small muted','質問について順番に話したら「話した」を押してください。話したくない場合はパスできます。'),button('話した・次へ',()=>send('event_answer',{value:true}),'button wide'),button('今回はパス',()=>send('event_answer',{skip:true}),'quiet-button'));}
+  else if(e.gameId==='HONNE'){screen.append(el('p','small muted','一人ずつ話したら「話した」を押してください。全員の操作後、司会が次の質問へ進めます。話したくない場合はパスできます。'),button('話した',()=>send('event_answer',{value:true}),'button wide'),button('今回はパス',()=>send('event_answer',{skip:true}),'quiet-button'));}
   else if(e.gameId==='TIER'&&e.question?.items?.length){const board=createTierBoard({items:e.question.items,onSubmit:value=>send('event_answer',{value})});screen.tierBoardController=board;screen.append(board.element,button('今回はパス',()=>send('event_answer',{skip:true}),'quiet-button'));}
   else if(e.gameId==='TIER')screen.append(el('p','room-notice','Tier表を読み込めませんでした。接続を確認して、再接続してください.'));
   else{const submit=button('回答を送る',()=>send('event_answer',{value:draft.value}),'button wide');submit.id='event-submit';screen.append(['QUEST','CAFE'].includes(e.gameId)?teamInput(state,send,draft,submit):individualInput(e,draft,submit));screen.append(submit);screen.append(button('今回はパス',()=>send('event_answer',{skip:true}),'quiet-button'));}
