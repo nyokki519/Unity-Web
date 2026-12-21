@@ -1,6 +1,6 @@
 import {cpuControls} from './cpu.js';
 import {el,button,title,eyebrow,copy,modal,labeledSelect,modeNames,logo} from './dom.js';
-const lobbyCapacity=state=>state.settings.eventGame==='RATING'?10:24;
+export const lobbyCapacity=state=>state.settings.eventOptions?.practice?1:['TIER','RATING'].includes(state.settings.eventGame)?10:30;
 export function invitation(state){const url=new URL(location.origin);url.searchParams.set('room',state.code);const image=el('img','qr');image.src=`/api/qr?room=${state.code}`;image.width=240;image.height=240;image.alt=`ROOM ${state.code}への参加QRコード`;const invite=el('div','invite-dialog');invite.append(image,el('p','room-code serif',state.code),el('p','small muted','それぞれのスマートフォンで読み込んでください。'),button('招待リンクをコピー',()=>copy(url.href),'button secondary'));modal('一緒に遊ぶ人を招待',invite);}
 export function players(state){const list=el('ul','player-list');state.players.forEach((p,index)=>{const li=el('li');li.append(el('span','player-index serif',String(index+1).padStart(2,'0')),el('span','player-name',p.name+(p.id===state.selfId?'（あなた）':'')),el('span','player-role',p.host?'HOST':p.cpu?'CPU':''),el('span',p.connected?'player-status':'player-status offline',!p.connected?'再接続待ち':p.ready?'準備OK':'準備中'));list.append(li);});return list;}
 export function lobby({state,send,catalog,leave}){
