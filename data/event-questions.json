@@ -2044,5 +2044,439 @@
     "talkPrompt": "どんな出来事で、相手の見え方がどう変わったかを話せる範囲で教えて。 パスしても大丈夫。",
     "difficulty": "じっくり",
     "enabled": true
+  },
+  {
+    "id": "honne-01",
+    "game": "HONNE",
+    "prompt": "友だちに対して、実は言えていない本音はある？",
+    "talkPrompt": "どんな場面でそう感じる？",
+    "difficulty": "気軽",
+    "enabled": true,
+    "category": "人間関係",
+    "followUps": [
+      "相手に伝えるとしたら、どう伝えたい？",
+      "自分が友だちに求めていることは？"
+    ]
+  },
+  {
+    "id": "honne-02",
+    "game": "HONNE",
+    "prompt": "人と仲良くなるうえで、実は一番大切にしていることは？",
+    "talkPrompt": "そう思うようになったきっかけは？",
+    "difficulty": "気軽",
+    "enabled": true,
+    "category": "人間関係",
+    "followUps": [
+      "昔と今で変わった？",
+      "自分は相手にそれを返せている？"
+    ]
+  },
+  {
+    "id": "honne-03",
+    "game": "HONNE",
+    "prompt": "どんな人とは自然と距離が縮まりやすい？",
+    "talkPrompt": "一緒にいて心地よいと感じるのはどんな瞬間？",
+    "difficulty": "気軽",
+    "enabled": true,
+    "category": "人間関係",
+    "followUps": [
+      "逆に少し苦手なのはどんなタイプ？"
+    ]
+  },
+  {
+    "id": "honne-04",
+    "game": "HONNE",
+    "prompt": "大人になってから友だちを作るのは難しいと思う？",
+    "talkPrompt": "そう感じる理由や、うまくいった経験は？",
+    "difficulty": "気軽",
+    "enabled": true,
+    "category": "人間関係",
+    "followUps": [
+      "友だちになるきっかけは何が理想？"
+    ]
+  },
+  {
+    "id": "honne-05",
+    "game": "HONNE",
+    "prompt": "友だちとの関係で、これだけは大切にしたいことは？",
+    "talkPrompt": "それが守られていると感じるのはどんなとき？",
+    "difficulty": "気軽",
+    "enabled": true,
+    "category": "人間関係",
+    "followUps": [
+      "意見が違ったときはどうしたい？"
+    ]
+  },
+  {
+    "id": "honne-06",
+    "game": "HONNE",
+    "prompt": "実は人に気を遣いすぎてしまうことはある？",
+    "talkPrompt": "どんな相手や場面でそうなる？",
+    "difficulty": "気軽",
+    "enabled": true,
+    "category": "人間関係",
+    "followUps": [
+      "もっと自然体でいるために必要なことは？"
+    ]
+  },
+  {
+    "id": "honne-07",
+    "game": "HONNE",
+    "prompt": "恋人に求める条件で、実は一番譲れないものは？",
+    "talkPrompt": "それが大切だと思う理由は？",
+    "difficulty": "気軽",
+    "enabled": true,
+    "category": "恋愛",
+    "followUps": [
+      "最初の印象と付き合った後で変わる？"
+    ]
+  },
+  {
+    "id": "honne-08",
+    "game": "HONNE",
+    "prompt": "好きになる人に共通している特徴はある？",
+    "talkPrompt": "自分でも意外だと思う共通点は？",
+    "difficulty": "気軽",
+    "enabled": true,
+    "category": "恋愛",
+    "followUps": [
+      "見た目と中身、惹かれる順番は？"
+    ]
+  },
+  {
+    "id": "honne-09",
+    "game": "HONNE",
+    "prompt": "恋愛で相手に本当はわかってほしいことは？",
+    "talkPrompt": "どういう伝え方なら伝わりやすい？",
+    "difficulty": "気軽",
+    "enabled": true,
+    "category": "恋愛",
+    "followUps": [
+      "自分から伝えるのは得意？"
+    ]
+  },
+  {
+    "id": "honne-10",
+    "game": "HONNE",
+    "prompt": "連絡頻度は多い方が安心する？それとも自由がいい？",
+    "talkPrompt": "心地よい距離感はどのくらい？",
+    "difficulty": "気軽",
+    "enabled": true,
+    "category": "恋愛",
+    "followUps": [
+      "相手と違ったらどうすり合わせる？"
+    ]
+  },
+  {
+    "id": "honne-11",
+    "game": "HONNE",
+    "prompt": "友だちと恋人、予定が重なったら何を基準に決める？",
+    "talkPrompt": "その判断で大切にしていることは？",
+    "difficulty": "気軽",
+    "enabled": true,
+    "category": "恋愛",
+    "followUps": [
+      "相手にも同じ考えを求める？"
+    ]
+  },
+  {
+    "id": "honne-12",
+    "game": "HONNE",
+    "prompt": "一緒にいて自然体でいられる人ってどんな人？",
+    "talkPrompt": "自然体でいられると感じる瞬間は？",
+    "difficulty": "気軽",
+    "enabled": true,
+    "category": "恋愛",
+    "followUps": [
+      "自分は相手に安心感を与えられている？"
+    ]
+  },
+  {
+    "id": "honne-13",
+    "game": "HONNE",
+    "prompt": "お金と自由な時間、今の自分が欲しいのはどちら？",
+    "talkPrompt": "そう思う理由は？",
+    "difficulty": "ひと工夫",
+    "enabled": true,
+    "category": "仕事・お金",
+    "followUps": [
+      "それが手に入ったら何をしたい？"
+    ]
+  },
+  {
+    "id": "honne-14",
+    "game": "HONNE",
+    "prompt": "今の仕事や活動を選んだ理由を、正直に言うと？",
+    "talkPrompt": "理想と現実で違いはあった？",
+    "difficulty": "ひと工夫",
+    "enabled": true,
+    "category": "仕事・お金",
+    "followUps": [
+      "これから変えてみたいことは？"
+    ]
+  },
+  {
+    "id": "honne-15",
+    "game": "HONNE",
+    "prompt": "仕事で評価されることと、自分が納得できることならどちらを優先する？",
+    "talkPrompt": "そう考えるようになった経験は？",
+    "difficulty": "ひと工夫",
+    "enabled": true,
+    "category": "仕事・お金",
+    "followUps": [
+      "周りの期待と自分の希望が違ったら？"
+    ]
+  },
+  {
+    "id": "honne-16",
+    "game": "HONNE",
+    "prompt": "自分へのご褒美として、お金をかけても惜しくないものは？",
+    "talkPrompt": "それに価値を感じる理由は？",
+    "difficulty": "ひと工夫",
+    "enabled": true,
+    "category": "仕事・お金",
+    "followUps": [
+      "逆に節約したいものは？"
+    ]
+  },
+  {
+    "id": "honne-17",
+    "game": "HONNE",
+    "prompt": "理想の働き方を一つだけ選ぶなら？",
+    "talkPrompt": "その働き方で大切にしたいことは？",
+    "difficulty": "ひと工夫",
+    "enabled": true,
+    "category": "仕事・お金",
+    "followUps": [
+      "今の生活に取り入れられることは？"
+    ]
+  },
+  {
+    "id": "honne-18",
+    "game": "HONNE",
+    "prompt": "周りには言いにくいけれど、実は挑戦してみたい仕事や活動は？",
+    "talkPrompt": "始めるとしたら何が最初の一歩？",
+    "difficulty": "ひと工夫",
+    "enabled": true,
+    "category": "仕事・お金",
+    "followUps": [
+      "不安に感じていることは？"
+    ]
+  },
+  {
+    "id": "honne-19",
+    "game": "HONNE",
+    "prompt": "10年後、どんな毎日を送れていたら幸せ？",
+    "talkPrompt": "その暮らしに欠かせないものは？",
+    "difficulty": "ひと工夫",
+    "enabled": true,
+    "category": "人生・将来",
+    "followUps": [
+      "今から始められることは？"
+    ]
+  },
+  {
+    "id": "honne-20",
+    "game": "HONNE",
+    "prompt": "20代のうちにやっておきたいことは？",
+    "talkPrompt": "なぜ今のうちにやりたい？",
+    "difficulty": "ひと工夫",
+    "enabled": true,
+    "category": "人生・将来",
+    "followUps": [
+      "一緒に挑戦してみたいことは？"
+    ]
+  },
+  {
+    "id": "honne-21",
+    "game": "HONNE",
+    "prompt": "今の人生で、実は変えたいと思っていることは？",
+    "talkPrompt": "変えたいと思いながら続いている理由は？",
+    "difficulty": "ひと工夫",
+    "enabled": true,
+    "category": "人生・将来",
+    "followUps": [
+      "小さく変えるなら何から？"
+    ]
+  },
+  {
+    "id": "honne-22",
+    "game": "HONNE",
+    "prompt": "人生で一番大切にしたい価値観は？",
+    "talkPrompt": "その価値観が表れた出来事は？",
+    "difficulty": "ひと工夫",
+    "enabled": true,
+    "category": "人生・将来",
+    "followUps": [
+      "それを守るために手放せるものは？"
+    ]
+  },
+  {
+    "id": "honne-23",
+    "game": "HONNE",
+    "prompt": "もし一年間、生活費の心配をしなくてよかったら何をする？",
+    "talkPrompt": "最初の一か月をどう過ごす？",
+    "difficulty": "ひと工夫",
+    "enabled": true,
+    "category": "人生・将来",
+    "followUps": [
+      "その中で今すぐ試せることは？"
+    ]
+  },
+  {
+    "id": "honne-24",
+    "game": "HONNE",
+    "prompt": "今までの選択で、結果的に自分らしかったと思うものは？",
+    "talkPrompt": "その選択をしたとき何を考えていた？",
+    "difficulty": "ひと工夫",
+    "enabled": true,
+    "category": "人生・将来",
+    "followUps": [
+      "今なら同じ選択をする？"
+    ]
+  },
+  {
+    "id": "honne-25",
+    "game": "HONNE",
+    "prompt": "実は直したいと思っている自分の癖は？",
+    "talkPrompt": "どんなときに出やすい？",
+    "difficulty": "じっくり",
+    "enabled": true,
+    "category": "自分自身",
+    "followUps": [
+      "直すために試したことはある？"
+    ]
+  },
+  {
+    "id": "honne-26",
+    "game": "HONNE",
+    "prompt": "周囲から思われている自分と、本当の自分で違うところは？",
+    "talkPrompt": "そう見られる理由に心当たりはある？",
+    "difficulty": "じっくり",
+    "enabled": true,
+    "category": "自分自身",
+    "followUps": [
+      "本当はどんなふうに知ってほしい？"
+    ]
+  },
+  {
+    "id": "honne-27",
+    "game": "HONNE",
+    "prompt": "人にはあまり話していない小さなこだわりは？",
+    "talkPrompt": "そのこだわりができたきっかけは？",
+    "difficulty": "じっくり",
+    "enabled": true,
+    "category": "自分自身",
+    "followUps": [
+      "同じこだわりを持つ人はいる？"
+    ]
+  },
+  {
+    "id": "honne-28",
+    "game": "HONNE",
+    "prompt": "自分の好きなところを一つ挙げるなら？",
+    "talkPrompt": "それが役に立った場面は？",
+    "difficulty": "じっくり",
+    "enabled": true,
+    "category": "自分自身",
+    "followUps": [
+      "もっと伸ばしたいところは？"
+    ]
+  },
+  {
+    "id": "honne-29",
+    "game": "HONNE",
+    "prompt": "実は褒められるとうれしいことは？",
+    "talkPrompt": "どんな言葉や場面だとうれしい？",
+    "difficulty": "じっくり",
+    "enabled": true,
+    "category": "自分自身",
+    "followUps": [
+      "自分から人を褒めるときに意識していることは？"
+    ]
+  },
+  {
+    "id": "honne-30",
+    "game": "HONNE",
+    "prompt": "本当は挑戦してみたいのに、まだできていないことは？",
+    "talkPrompt": "一歩踏み出せない理由は？",
+    "difficulty": "じっくり",
+    "enabled": true,
+    "category": "自分自身",
+    "followUps": [
+      "誰かと一緒なら始められそう？"
+    ]
+  },
+  {
+    "id": "honne-31",
+    "game": "HONNE",
+    "prompt": "他人には理解されにくいけれど、自分では大切にしている考え方は？",
+    "talkPrompt": "その考え方を大切にする理由は？",
+    "difficulty": "じっくり",
+    "enabled": true,
+    "category": "ちょっと踏み込んだ本音",
+    "followUps": [
+      "違う考えの人とどう付き合いたい？"
+    ]
+  },
+  {
+    "id": "honne-32",
+    "game": "HONNE",
+    "prompt": "実は羨ましいと思う人の特徴は？",
+    "talkPrompt": "その人のどんなところに惹かれる？",
+    "difficulty": "じっくり",
+    "enabled": true,
+    "category": "ちょっと踏み込んだ本音",
+    "followUps": [
+      "自分にも取り入れられそうな部分は？"
+    ]
+  },
+  {
+    "id": "honne-33",
+    "game": "HONNE",
+    "prompt": "今までの人生で、考え方が大きく変わった出来事は？",
+    "talkPrompt": "変化の前後で何が違う？",
+    "difficulty": "じっくり",
+    "enabled": true,
+    "category": "ちょっと踏み込んだ本音",
+    "followUps": [
+      "その経験を今どう生かしている？"
+    ]
+  },
+  {
+    "id": "honne-34",
+    "game": "HONNE",
+    "prompt": "人に期待しすぎてしまうことはある？",
+    "talkPrompt": "どんなときに期待してしまう？",
+    "difficulty": "じっくり",
+    "enabled": true,
+    "category": "ちょっと踏み込んだ本音",
+    "followUps": [
+      "期待を伝えるとしたらどう伝える？"
+    ]
+  },
+  {
+    "id": "honne-35",
+    "game": "HONNE",
+    "prompt": "本当はもっと大切にしたいのに、後回しにしていることは？",
+    "talkPrompt": "後回しになっている理由は？",
+    "difficulty": "じっくり",
+    "enabled": true,
+    "category": "ちょっと踏み込んだ本音",
+    "followUps": [
+      "今週できる小さな一歩は？"
+    ]
+  },
+  {
+    "id": "honne-36",
+    "game": "HONNE",
+    "prompt": "自分の弱さを人に見せるのは得意？苦手？",
+    "talkPrompt": "そう感じる理由は？",
+    "difficulty": "じっくり",
+    "enabled": true,
+    "category": "ちょっと踏み込んだ本音",
+    "followUps": [
+      "安心して話せる相手に共通することは？"
+    ]
   }
 ]
