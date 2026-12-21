@@ -47,7 +47,8 @@ export class GameEngine {
   }
   join(code,name) {
     const room=this.get(code),game=room.event?.gameId||room.settings.eventGame;
-    if(Object.values(room.players).filter(p=>!p.left).length>=(ratingPractice(room.settings)?1:game==='RATING'?10:24))fail('ROOM_FULL');
+    const capacity=ratingPractice(room.settings)?1:['TIER','RATING'].includes(game)?10:30;
+    if(Object.values(room.players).filter(p=>!p.left).length>=capacity)fail('ROOM_FULL');
     const base=validName(name);const names=Object.values(room.players).map(p=>p.name);let final=base,n=2;
     while(names.includes(final)) final=`${base} · ${n++}`;
     const token=randomBytes(32).toString('hex'),id=randomUUID();
@@ -111,7 +112,7 @@ export class GameEngine {
           if(room.phase!=='LOBBY')fail('NOT_LOBBY');
           const next=settingsFrom(msg.settings);
           if(ratingPractice(room.settings)!==ratingPractice(next))fail('BAD_SETTINGS');
-          if(next.eventGame==='RATING'&&Object.values(room.players).filter(p=>!p.left).length>10)fail('ROOM_FULL');
+          if(['TIER','RATING'].includes(next.eventGame)&&Object.values(room.players).filter(p=>!p.left).length>10)fail('ROOM_FULL');
           room.settings=next;
           break;
         }

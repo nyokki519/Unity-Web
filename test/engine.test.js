@@ -9,6 +9,25 @@ import {validateQuestions,questions} from '../src/questions.js';
 import {modes} from '../src/modes/index.js';
 function answerFor(q,variant=0){switch(q.mode){case'ALIGN':case'PREDICT':return variant?'b':'a';case'LINE':return q.scale?(variant?q.scale.max:q.scale.min):(variant?90:10);case'RANK':return q.choices.map(c=>c.id)[variant?'reverse':'slice']();case'AUCTION':return Object.fromEntries(q.choices.map((c,i)=>[c.id,i===variant?100:0]));case'QUICK':return '話したいこと';}}
 function setup(mode='ALIGN',autoReveal=true){let now=Date.now();const store=new RoomStore(':memory:'),engine=new GameEngine(store,{now:()=>now,countdownMs:3000,hostGraceMs:12000});const host=engine.create('ホスト',{mode,depth:'LIGHT',rounds:3,autoReveal});const guest=engine.join(host.code,'ゲスト');for(const s of[host,guest]){engine.connect(s.code,s.playerId);engine.command(s.code,s.playerId,{action:'ready',ready:true});}engine.command(host.code,host.playerId,{action:'start'});return{store,engine,host,guest,room:engine.get(host.code),advance:ms=>{now+=ms;engine.tick();}};}
+
+test('standard MIX rooms accept exactly 30 members and reject the 31st',()=>{
+ const store=new RoomStore(':memory:'),engine=new GameEngine(store),host=engine.create('ホスト',{mode:'ALIGN',depth:'LIGHT',rounds:3});
+ try{
+  for(let i=1;i<30;i++)engine.join(host.code,`参加者${i}`);
+  assert.equal(Object.values(engine.get(host.code).players).filter(p=>!p.left).length,30);
+  assert.throws(()=>engine.join(host.code,'31人目'),error=>error.code==='ROOM_FULL');
+ }finally{store.close();}
+});
+test('TIER and RATING event rooms retain their 10-member limit',()=>{
+ for(const eventGame of ['TIER','RATING']){
+  const store=new RoomStore(':memory:'),engine=new GameEngine(store),host=engine.create('ホスト',{eventGame});
+  try{
+   for(let i=1;i<10;i++)engine.join(host.code,`参加者${i}`);
+   assert.equal(Object.values(engine.get(host.code).players).filter(p=>!p.left).length,10);
+   assert.throws(()=>engine.join(host.code,'11人目'),error=>error.code==='ROOM_FULL');
+  }finally{store.close();}
+ }
+});
 test('full question catalog, complete mode/depth pools and safe schemas',()=>{assert.ok(validateQuestions()>=192);for(const mode of Object.keys(modes))for(const depth of['LIGHT','BALANCED','DEEP'])assert.ok(questions.some(q=>q.mode===mode&&q.depth===depth));});
 for(const mode of Object.keys(modes))test(`${mode}: three real rounds, private answers, reveal, talk, own/group summaries`,()=>{
  const{store,engine,host,guest,room,advance}=setup(mode);const ids=new Set();

@@ -4,7 +4,7 @@ import { mkdirSync, chmodSync } from 'node:fs';
 import { dirname } from 'node:path';
 
 const TTL = 24 * 60 * 60 * 1000;
-const MAX_MEMBERS = 24;
+const MAX_MEMBERS = 30;
 const FIELDS = {
   name: 20, work: 60, effort: 60, goal: 60, values: 180,
   hobbies: 120, lookingFor: 180, canHelp: 180
