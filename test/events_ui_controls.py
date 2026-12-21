@@ -1,4 +1,4 @@
-"""Host editor, real deadline, moderation and reduced-motion browser checks."""
+"""Host editor, timer-free progression, moderation and reduced-motion browser checks."""
 import argparse,json,time
 from pathlib import Path
 from playwright.sync_api import sync_playwright,expect
@@ -13,12 +13,14 @@ with sync_playwright() as pw:
  host.locator('#start-button').click();expect(host.locator('.event-screen')).to_have_attribute('data-phase','RULES')
  host.get_by_text('お題を編集・追加',exact=True).click();host.get_by_label('お題',exact=True).fill('編集したカフェのお題');click(host,'お題の変更を保存');expect(host.get_by_label('今回のお題',exact=True)).to_contain_text('編集したカフェのお題')
  host.get_by_text('お題を編集・追加',exact=True).click();host.get_by_label('お題',exact=True).fill('追加した楽しいお題');click(host,'新しいお題として追加');expect(host.get_by_label('今回のお題',exact=True)).to_contain_text('追加した楽しいお題')
- host.get_by_text('時間・ラウンド・難易度を設定',exact=True).click();host.locator('input[name=seconds]').fill('30');host.locator('input[name=itemLimit]').fill('1');click(host,'設定を保存');expect(host.get_by_text('10〜20分で会話するため、匿名回答はランダムに最大1件を公開します。他の回答は本人だけに表示。司会は開始前に件数を変更できます。',exact=True)).to_be_visible()
+ host.get_by_text('ラウンド・難易度を設定',exact=True).click();assert host.locator('input[name=seconds]').count()==0;assert host.locator('input[name=guessSeconds]').count()==0;host.locator('input[name=roundLimit]').fill('1');host.locator('input[name=itemLimit]').fill('1');click(host,'設定を保存');expect(host.get_by_text('匿名回答はランダムに最大1件を公開します。他の回答は本人だけに表示。司会は開始前に件数を変更できます。',exact=True)).to_be_visible()
  host.get_by_label('動きを減らす',exact=True).check();assert host.evaluate("document.body.classList.contains('reduce-motion')")
  click(host,'回答・相談を始める');pages[1].locator('textarea[name=event-text]').fill('😀'*120);pages[1].locator('#event-submit').click();expect(pages[1].locator('.answer-saved')).to_be_visible();pages[1].reload();expect(pages[1].locator('.answer-saved')).to_be_visible()
  if args.quick:click(host,'回答を締め切る')
- # Real server clock, not a replaced browser timer; other players remain unanswered.
- expect(host.locator('.event-screen')).to_have_attribute('data-phase','CLOSED',timeout=35000);expect(pages[2].locator('.event-screen')).to_have_attribute('data-phase','CLOSED');assert host.get_by_role('button',name='この回答を非表示',exact=True).count()==1
+ # A real browser session remains open; the server must not time out this round.
+ time.sleep(2);expect(host.locator('.event-screen')).to_have_attribute('data-phase','ANSWER');expect(pages[2].locator('.event-screen')).to_have_attribute('data-phase','ANSWER');
+ if not args.quick:click(host,'回答を締め切る')
+ expect(host.locator('.event-screen')).to_have_attribute('data-phase','CLOSED');expect(pages[2].locator('.event-screen')).to_have_attribute('data-phase','CLOSED');assert host.get_by_role('button',name='この回答を非表示',exact=True).count()==1
  click(host,'この回答を非表示');click(host,'回答を公開する');expect(host.locator('.event-screen')).to_have_attribute('data-phase','TALK');assert host.locator('.event-story').count()==0
  host.screenshot(path=str(out/'moderated-no-items.png'),full_page=True);
  late_context=browser.new_context(viewport={'width':390,'height':844});late=late_context.new_page();late.goto(args.url+'/?room='+code);late.locator('input[name=name]').fill('会話中の途中参加');click(late,'参加する ↗');expect(late.get_by_role('button',name='次のラウンドの準備OK',exact=True)).to_be_visible();click(late,'次のラウンドの準備OK');
@@ -28,4 +30,4 @@ with sync_playwright() as pw:
  late_context.close()
  for c in contexts:c.close()
  browser.close()
-(out/'report.json').write_text(json.dumps({'editor':True,'addition':True,'realDeadlineSeconds':0 if args.quick else 30,'unanswered':True,'emojiBoundary120':True,'reloadAcceptedAnswer':True,'moderation':True,'reducedMotion':True,'rankPointerAndButtons':True,'lateJoinNextRound':True,'errors':errors},ensure_ascii=False,indent=2));print('PASS event editor, addition, deadline, emoji, reload, moderation, reduced motion',flush=True)
+(out/'report.json').write_text(json.dumps({'editor':True,'addition':True,'automaticTimeout':False,'manualClose':True,'unanswered':True,'emojiBoundary120':True,'reloadAcceptedAnswer':True,'moderation':True,'reducedMotion':True,'rankPointerAndButtons':True,'lateJoinNextRound':True,'errors':errors},ensure_ascii=False,indent=2));print('PASS event editor, addition, deadline, emoji, reload, moderation, reduced motion',flush=True)
