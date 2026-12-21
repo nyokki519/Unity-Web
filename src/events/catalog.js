@@ -54,8 +54,8 @@ export function ratingRoundChoices(event,available){
  return paced.length?paced:varied;
 }
 export function optionsFor(gameId,input={}){
- if(!games[gameId])fail('BAD_SETTINGS');const o={roundLimit:input.roundLimit??(guessGame(gameId)||gameId==='TIER'?1:3),itemLimit:input.itemLimit??(gameId==='STORY'?4:6),seconds:input.seconds??games[gameId].seconds,guessSeconds:input.guessSeconds??45,teamCount:input.teamCount??2,difficulty:input.difficulty??'すべて'};if(gameId==='RATING')o.category=input.category??'すべて';
- if(!Number.isInteger(o.itemLimit)||o.itemLimit<1||o.itemLimit>15||!Number.isInteger(o.roundLimit)||o.roundLimit<1||o.roundLimit>(gameId==='RATING'?12:15)||!Number.isInteger(o.seconds)||o.seconds<30||o.seconds>600||!Number.isInteger(o.guessSeconds)||o.guessSeconds<30||o.guessSeconds>600||!Number.isInteger(o.teamCount)||o.teamCount<2||o.teamCount>4||!['すべて','気軽','ひと工夫','じっくり'].includes(o.difficulty))fail('BAD_SETTINGS');
+ if(!games[gameId])fail('BAD_SETTINGS');const o={roundLimit:input.roundLimit??(guessGame(gameId)||gameId==='TIER'?1:3),itemLimit:input.itemLimit??(gameId==='STORY'?4:6),teamCount:input.teamCount??2,difficulty:input.difficulty??'すべて'};if(gameId==='RATING'){o.seconds=input.seconds??games[gameId].seconds;o.category=input.category??'すべて';}
+ if(!Number.isInteger(o.itemLimit)||o.itemLimit<1||o.itemLimit>15||!Number.isInteger(o.roundLimit)||o.roundLimit<1||o.roundLimit>(gameId==='RATING'?12:15)||(gameId==='RATING'&&(!Number.isInteger(o.seconds)||o.seconds<30||o.seconds>600))||!Number.isInteger(o.teamCount)||o.teamCount<2||o.teamCount>4||!['すべて','気軽','ひと工夫','じっくり'].includes(o.difficulty))fail('BAD_SETTINGS');
  if(gameId==='RATING'){
   if(!['すべて',...RATING_CATEGORIES].includes(o.category))fail('BAD_SETTINGS');
   if(input.practice!==undefined&&typeof input.practice!=='boolean')fail('BAD_SETTINGS');
