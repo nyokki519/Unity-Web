@@ -46,7 +46,7 @@ export function createApp({database=process.env.DATA_PATH||resolve('.data/rooms.
       if(url.pathname==='/api/profile/qr'&&req.method==='GET') {
         const code=url.searchParams.get('room');
         if(!/^\d{4}$/.test(code||''))return failResponse(res,'ROOM_NOT_FOUND',404);
-        if(!rate(`profile-qr:${req.socket.remoteAddress}`,30))return failResponse(res,'RATE_LIMIT',429);
+        if(!rate(`profile-qr:${req.socket.remoteAddress}`,60))return failResponse(res,'RATE_LIMIT',429);
         const target=`${baseUrl(req)}/profile.html?room=${code}`;
         const svg=await QRCode.toString(target,{type:'svg',margin:2,errorCorrectionLevel:'M',color:{dark:'#383d30',light:'#fcfaf6'}});
         res.writeHead(200,{'Content-Type':'image/svg+xml','Cache-Control':'no-store'});return res.end(svg);

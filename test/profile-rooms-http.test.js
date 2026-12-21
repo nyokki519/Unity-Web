@@ -32,6 +32,8 @@ test('30 independent HTTP clients can join, poll, publish, view, leave and rejoi
   const created=await request('/api/profile/rooms',{method:'POST',body:{name:'Host'}});
   assert.equal(created.response.status,201);
   const host=created.data;
+  const qrResponses=await Promise.all(Array.from({length:45},()=>fetch(`${base}/api/profile/qr?room=${host.code}`)));
+  assert.ok(qrResponses.every(response=>response.status===200),'30 participants plus reconnects must not hit the QR image rate limit');
   const joined=await Promise.all(Array.from({length:MAX_PROFILE_ROOM_MEMBERS-1},(_,i)=>
     request(`/api/profile/rooms/${host.code}/join`,{method:'POST',body:{name:`Guest ${i+1}`}})
   ));
@@ -50,6 +52,11 @@ test('30 independent HTTP clients can join, poll, publish, view, leave and rejoi
   }
 
   const publisher=clients[1];
+  const unauthorizedKick=await request(`/api/profile/rooms/${host.code}/members/${encodeURIComponent(clients[2].memberId)}`,{
+    method:'DELETE',body:{memberId:publisher.memberId,token:publisher.token}
+  });
+  assert.equal(unauthorizedKick.response.status,400);
+  assert.equal(unauthorizedKick.data.error,'HOST_ONLY','non-host members must never be allowed to remove another participant');
   const saved=await request(`/api/profile/rooms/${host.code}/profile`,{
     method:'PUT',body:{memberId:publisher.memberId,token:publisher.token,profile:validProfile('Guest 1')}
   });
