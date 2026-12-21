@@ -30,7 +30,7 @@ function saveHonneCard(history){
 }
 export function eventScreen(props){
  const {state,send,draft={},leave}=props,e=state.event,host=state.selfId===state.hostId,screen=el('div',`screen narrow event-screen${e.gameId==='RATING'?' rating-screen':''}`);screen.dataset.game=e.gameId;screen.dataset.phase=e.phase;
- const ruleText=e.gameId==='HONNE'?'一人ずつ答えを話してみましょう。話したくない質問はパスしてOK。相手の答えを否定せず、違う価値観も楽しみます。':e.gameId==='TIER'?'全員のTier表を公開して、違いを話します。正解はありません。':e.gameId==='BOUNDARY'&&e.question?.scale?`${e.question.scale.min}〜${e.question.scale.max}${e.question.scale.unit}で回答し、締切後に匿名分布を見ます。名前と数値は紐づけて公開しません。自分の数値を話すかは自由。`:e.rule;
+ const ruleText=e.gameId==='HONNE'?'一人ずつ答えを話してみましょう。話したくない質問はパスしてOK。相手の答えを否定せず、違う価値観も楽しみます。':e.gameId==='TIER'?'全員のTier表を公開して、違いを話します。正解はありません。':e.gameId==='BOUNDARY'&&e.question?.scale?`${e.question.scale.min}〜${e.question.scale.max}${e.question.scale.unit}で回答し、回答がそろうか司会が締め切った後に匿名分布を見ます。名前と数値は紐づけて公開しません。自分の数値を話すかは自由。`:e.rule;
  const privacyText=e.gameId==='HONNE'?'回答内容は入力・保存しません。話す範囲は自分で決められます。':e.gameId==='TIER'?'回答は公開まで本人にだけ表示されます。':'話したくないことはパスできます。ルームは未使用24時間、終了後1時間で削除対象。';
  const rating=e.gameId==='RATING',practice=rating&&e.options.practice===true;
  if(rating)screen.dataset.ratingRound=e.roundId;
@@ -106,4 +106,4 @@ export function updateEventScreen(state,offset){const e=state.event,votes=docume
  const rating=e.gameId==='RATING';
  const progress=rating&&e.phase==='FINAL'?`公開済み ${e.completed}問`:`ラウンド ${e.roundIndex+1} / ${rating?ratingRoundLimit(e):e.options.roundLimit}　回答 ${e.answeredCount} / ${e.participantCount}${['QUEST','CAFE'].includes(e.gameId)?'チーム':'人'}`;
  if(n.textContent!==progress)n.textContent=progress;
- }if(timer){const remaining=e.gameId==='RATING'&&!e.deadlineAt?'':e.deadlineAt?`締切まで ${Math.max(0,Math.ceil((e.deadlineAt-Date.now()-offset)/1000))}秒`:['ANSWER','CONSULT','RULES'].includes(e.phase)?'締切前の回答は他の人に公開しません（カフェ下書きは同チームに共有）。':'スマートフォンを置いて、話す時間に。';if(timer.textContent!==remaining)timer.textContent=remaining;}if(e.gameId==='RATING')updateRatingReveal(state,offset);}
+ }if(timer){const remaining=e.gameId==='RATING'&&!e.deadlineAt?'':e.gameId==='RATING'&&e.deadlineAt?`回答締切まで ${Math.max(0,Math.ceil((e.deadlineAt-Date.now()-offset)/1000))}秒`:['ANSWER','CONSULT'].includes(e.phase)?'時間制限はありません。考えがまとまったら回答してください。回答は公開まで他の人に表示されません。':'スマートフォンを置いて、話す時間に。';if(timer.textContent!==remaining)timer.textContent=remaining;}if(e.gameId==='RATING')updateRatingReveal(state,offset);}
