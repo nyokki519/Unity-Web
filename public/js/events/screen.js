@@ -75,7 +75,7 @@ export function eventScreen(props){
   }
   if(e.phase==='FINAL'&&host)screen.append(button(practice?'もう一度練習する':'待合室へ戻る',()=>send('again'),'button secondary'));
  }else if(e.phase==='RULES'){
-  screen.append(el('h2','','ルール説明'),el('p','',`ラウンド ${e.roundIndex+1} / ${e.options.roundLimit}。対面の会話を中心に、10〜20分を目安に遊びます。`),teamRoster(state));
+  screen.append(el('h2','','ルール説明'),el('p','',`ラウンド ${e.roundIndex+1} / ${e.options.roundLimit}。対面の会話を中心に、自分たちのペースで楽しみましょう。`),teamRoster(state));
   if(host){const qs=e.questions.filter(q=>q.game===e.gameId&&q.enabled&&(!e.options.difficulty||e.options.difficulty==='すべて'||q.difficulty===e.options.difficulty)&&!e.used?.includes(q.id));const sel=labeledSelect('今回のお題',[['','おまかせ'],...qs.map(q=>[q.id,q.prompt])],'');sel.querySelector('select').name='event-question';screen.append(sel,eventSettings(props),eventQuestionEditor(props),button('回答・相談を始める',()=>send('event_begin',{questionId:sel.querySelector('select').value||undefined}),'button wide'));}else screen.append(el('p','muted','司会がルールを説明し、開始します。'));
  }else if(['ANSWER','CONSULT'].includes(e.phase)){
   if(!e.participating){const hasNextRound=(e.roundIndex||0)+1<(e.options?.roundLimit||1);screen.append(el('p','',hasNextRound?'このラウンドは進行中です。公開後の話し合いに参加し、次のラウンドから回答できます。':'この1ラウンドには途中参加できません。公開後の話し合いには参加できます。'))}
