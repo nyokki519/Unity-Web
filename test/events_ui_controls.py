@@ -16,10 +16,9 @@ with sync_playwright() as pw:
  host.get_by_text('ラウンド・難易度を設定',exact=True).click();assert host.locator('input[name=seconds]').count()==0;assert host.locator('input[name=guessSeconds]').count()==0;host.locator('input[name=roundLimit]').fill('1');host.locator('input[name=itemLimit]').fill('1');click(host,'設定を保存');expect(host.get_by_text('匿名回答はランダムに最大1件を公開します。他の回答は本人だけに表示。司会は開始前に件数を変更できます。',exact=True)).to_be_visible()
  host.get_by_label('動きを減らす',exact=True).check();assert host.evaluate("document.body.classList.contains('reduce-motion')")
  click(host,'回答・相談を始める');pages[1].locator('textarea[name=event-text]').fill('😀'*120);pages[1].locator('#event-submit').click();expect(pages[1].locator('.answer-saved')).to_be_visible();pages[1].reload();expect(pages[1].locator('.answer-saved')).to_be_visible()
- if args.quick:click(host,'回答を締め切る')
  # A real browser session remains open; the server must not time out this round.
  time.sleep(2);expect(host.locator('.event-screen')).to_have_attribute('data-phase','ANSWER');expect(pages[2].locator('.event-screen')).to_have_attribute('data-phase','ANSWER');
- if not args.quick:click(host,'回答を締め切る')
+ click(host,'回答を締め切る')
  expect(host.locator('.event-screen')).to_have_attribute('data-phase','CLOSED');expect(pages[2].locator('.event-screen')).to_have_attribute('data-phase','CLOSED');assert host.get_by_role('button',name='この回答を非表示',exact=True).count()==1
  click(host,'この回答を非表示');click(host,'回答を公開する');expect(host.locator('.event-screen')).to_have_attribute('data-phase','TALK');assert host.locator('.event-story').count()==0
  host.screenshot(path=str(out/'moderated-no-items.png'),full_page=True);
