@@ -1,0 +1,42 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {optionsFor} from '../src/events/catalog.js';
+import {fixture} from './events-helper.js';
+
+const untimedGames=['VALUES','WHO','BOUNDARY','QUEST','CAFE','STORY','TIER','HONNE'];
+
+test('every non-Rating event has no answer or guessing timer and remains open after ten minutes',()=>{
+  for(const game of untimedGames){
+    const options=optionsFor(game,{seconds:30,guessSeconds:30});
+    assert.equal(options.seconds,undefined,game+' must not retain an answer timer');
+    assert.equal(options.guessSeconds,undefined,game+' must not retain a guessing timer');
+    const f=fixture(3,game);
+    try{
+      f.cmd('event_begin');
+      const phase=['QUEST','CAFE'].includes(game)?'CONSULT':'ANSWER';
+      assert.equal(f.room.event.phase,phase,game);
+      assert.equal(f.room.event.deadlineAt,null,game);
+      f.advance(10*60*1000);
+      assert.equal(f.room.event.phase,phase,game+' must remain open after ten minutes');
+      assert.equal(f.room.event.deadlineAt,null,game);
+      f.cmd('event_close');
+      assert.equal(f.room.event.phase,'CLOSED',game+' must remain manually closable by the host');
+    }finally{f.store.close();}
+  }
+});
+
+test('Rating alone retains its 45-second answer timer and automatic close',()=>{
+  assert.equal(optionsFor('RATING',{}).seconds,45);
+  assert.equal(optionsFor('RATING',{seconds:30,guessSeconds:20}).seconds,30);
+  assert.equal(optionsFor('RATING',{}).guessSeconds,undefined);
+  const f=fixture(2,'RATING');
+  try{
+    f.cmd('event_begin');
+    assert.equal(f.room.event.deadlineAt!==null,true);
+    f.advance(44999);
+    assert.equal(f.room.event.phase,'ANSWER');
+    f.advance(1);
+    assert.equal(f.room.event.phase,'CLOSED');
+    assert.equal(f.room.event.deadlineAt,null);
+  }finally{f.store.close();}
+});
