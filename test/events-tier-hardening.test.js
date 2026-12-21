@@ -15,11 +15,11 @@ test('a participant cannot submit twice and failed retry leaves the accepted bal
  }finally{f.store.close();}
 });
 
-test('deadline closes Tier submissions and late ballots cannot appear in final comparison',()=>{
+test('Tier submissions stay open without a timer and host closure freezes the final comparison',()=>{
  const f=fixture(2,'TIER');try{
   f.cmd('event_begin');const q=f.room.event.question;f.cmd('event_answer',{value:board(q.items)},f.sessions[0]);
-  f.advance(600000);assert.equal(f.room.event.phase,'CLOSED');
-  assert.throws(()=>f.cmd('event_answer',{value:board(q.items,'B')},f.sessions[1]),error=>error.code==='NOT_ANSWERING');
+  f.advance(600000);assert.equal(f.room.event.phase,'ANSWER','Tier must not auto-close after elapsed time');
+  f.cmd('event_answer',{value:board(q.items,'B')},f.sessions[1]);assert.equal(f.room.event.phase,'CLOSED','all submitted ballots may still close early');
   f.cmd('event_reveal');const result=f.engine.view(f.room,f.sessions[1].playerId).event.result;
   assert.equal(result.participantCount,1);assert.equal(result.boards.length,1);assert.equal(result.agreementPct,null);
  }finally{f.store.close();}
