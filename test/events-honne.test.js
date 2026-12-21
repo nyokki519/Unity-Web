@@ -21,6 +21,8 @@ test('HONNE MIX advances through spoken acknowledgement or pass without storing 
   assert.equal(f.room.event.phase,'ANSWER');
   assert.deepEqual(f.room.event.answers[first.playerId],{value:true});
   f.cmd('event_answer',{skip:true},second);
+  assert.equal(f.room.event.phase,'ANSWER');
+  f.cmd('event_answer',{value:true});
   assert.equal(f.room.event.phase,'CLOSED');
   f.cmd('event_reveal');
   assert.equal(f.room.event.phase,'TALK');
