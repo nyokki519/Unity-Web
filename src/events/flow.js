@@ -31,7 +31,7 @@ export function executeEvent(room,id,msg,now){
   e.revision++;return;
  }
  if(msg.action==='event_cafe_draft'){
-  if(e.gameId!=='CAFE'||e.phase!=='CONSULT'||(e.gameId==='RATING'&&e.deadlineAt!==null&&now>=e.deadlineAt))fail('BAD_PHASE');if(!e.participants.includes(id))fail('SPECTATING');const t=captainTeam(room,id);if(e.answers[t.id])fail('ALREADY_ANSWERED');t.draft=validateTeamAnswer(e.gameId,e.question,msg.value,true);return;
+  if(e.gameId!=='CAFE'||e.phase!=='CONSULT')fail('BAD_PHASE');if(!e.participants.includes(id))fail('SPECTATING');const t=captainTeam(room,id);if(e.answers[t.id])fail('ALREADY_ANSWERED');t.draft=validateTeamAnswer(e.gameId,e.question,msg.value,true);return;
  }
  if(msg.action==='event_answer'){
   if(!['ANSWER','CONSULT'].includes(e.phase)||(e.gameId==='RATING'&&e.deadlineAt!==null&&now>=e.deadlineAt))fail('NOT_ANSWERING');if(!e.participants.includes(id))fail('SPECTATING');if(teamGame(e.gameId)&&msg.skip&&e.teams.find(t=>t.memberIds.includes(id))?.captainId!==id){if(e.passes?.[id])fail('ALREADY_ANSWERED');(e.passes||={})[id]={skip:true};return;}const key=teamGame(e.gameId)?captainTeam(room,id).id:id;if(Object.hasOwn(e.answers,key))fail('ALREADY_ANSWERED');
