@@ -14,7 +14,21 @@ test('real HTTP + WebSocket: private answers, multiple rounds, reload, QR and fi
  const app=createApp({database:':memory:',countdownMs:30,hostGraceMs:100});await new Promise(r=>app.server.listen(0,'127.0.0.1',r));const base=`http://127.0.0.1:${app.server.address().port}`;
  try{
   const post=async(path,body)=>{const r=await fetch(base+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});assert.equal(r.status,201);return r.json();};
-  assert.equal((await fetch(base+'/')).status,200);assert.equal((await fetch(base+'/mahjong/')).status,200,'directory URLs resolve to their index page');assert.equal((await fetch(base+'/js/app.js')).headers.get('content-type'),'text/javascript');assert.equal((await fetch(base+'/js/app.js')).headers.get('cache-control'),'no-cache');assert.equal((await fetch(base+'/abyss.css')).headers.get('cache-control'),'no-cache');
+  assert.equal((await fetch(base+'/')).status,200);
+  const homeSource=await (await fetch(base+'/js/home.js')).text();
+  assert.ok(homeSource.includes('2〜30人 · 一部ゲームは最大10人 · 登録不要'));
+  assert.ok(!homeSource.includes('2〜24人'));
+  const badName=await fetch(base+'/api/rooms',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:''})});
+  assert.equal(badName.status,400);assert.equal((await badName.json()).error,'BAD_NAME');
+  const missingRoom=await fetch(base+'/api/rooms/0000/join',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'Guest'})});
+  assert.equal(missingRoom.status,404);assert.equal((await missingRoom.json()).error,'ROOM_NOT_FOUND');
+  const originalCreate=app.engine.create.bind(app.engine);
+  app.engine.create=()=>{throw new Error('private internal detail');};
+  const internalFailure=await fetch(base+'/api/rooms',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'Guest'})});
+  const internalBody=await internalFailure.json();
+  assert.equal(internalFailure.status,500);assert.equal(internalBody.error,'SERVER_ERROR');
+  assert.ok(!JSON.stringify(internalBody).includes('private internal detail'));
+  app.engine.create=originalCreate;assert.equal((await fetch(base+'/mahjong/')).status,200,'directory URLs resolve to their index page');assert.equal((await fetch(base+'/js/app.js')).headers.get('content-type'),'text/javascript');assert.equal((await fetch(base+'/js/app.js')).headers.get('cache-control'),'no-cache');assert.equal((await fetch(base+'/abyss.css')).headers.get('cache-control'),'no-cache');
   const wasmModule=await fetch(base+'/vendor/rapier/rapier.mjs');assert.equal(wasmModule.status,200);assert.equal(wasmModule.headers.get('content-type'),'text/javascript');assert.match(wasmModule.headers.get('content-security-policy'),/script-src 'self' 'wasm-unsafe-eval'/);assert.ok(!wasmModule.headers.get('content-security-policy').includes("'unsafe-eval'"));
   assert.equal((await fetch(base+'/api/rooms/0000/join',{method:'POST',body:JSON.stringify({name:'X'})})).status,404);
   const host=await post('/api/rooms',{name:'同じ名前',settings:{mode:'ALIGN',depth:'LIGHT',rounds:3,autoReveal:false}}),guest=await post(`/api/rooms/${host.code}/join`,{name:'同じ名前'});

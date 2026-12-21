@@ -27,11 +27,11 @@ test('profile room host can close and reopen joining through the HTTP API', asyn
     assert.deepEqual(close.data, { joinClosed: true });
 
     const rejectedJoin = await post(`/api/profile/rooms/${host.code}/join`, { name: 'Late guest' });
-    assert.equal(rejectedJoin.status, 400);
+    assert.equal(rejectedJoin.status, 409);
     assert.equal(rejectedJoin.data.error, 'JOIN_CLOSED');
 
     const guestClose = await post(`/api/profile/rooms/${host.code}/close-join`, { memberId: guest.memberId, token: guest.token });
-    assert.equal(guestClose.status, 400);
+    assert.equal(guestClose.status, 403);
     assert.equal(guestClose.data.error, 'HOST_ONLY');
 
     const reopen = await post(`/api/profile/rooms/${host.code}/open-join`, { memberId: host.memberId, token: host.token });

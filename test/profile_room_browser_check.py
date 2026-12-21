@@ -72,7 +72,7 @@ with sync_playwright() as p:
       });
       return {status:response.status, data:await response.json()};
     }""", guests[1].evaluate("() => JSON.parse(localStorage.getItem('unity-profile-session')).memberId"))
-    assert non_host_result['status'] == 400
+    assert non_host_result['status'] == 403
     assert non_host_result['data']['error'] == 'HOST_ONLY'
 
     # Publish from a guest and verify another independent participant can view the card.

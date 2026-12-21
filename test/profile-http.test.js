@@ -19,9 +19,9 @@ test('profile room HTTP flow keeps drafts private and publishes to other room me
   const created=await (await post(base,'/api/profile/rooms',{name:'Host'})).json();
   assert.match(created.code,/^\d{4}$/);
   const joined=await (await post(base,`/api/profile/rooms/${created.code}/join`,{name:'Guest'})).json();
-  const noAuth=await fetch(`${base}/api/profile/rooms/${created.code}?memberId=${created.memberId}`);assert.equal(noAuth.status,400);
-  const wrongToken=await fetch(`${base}/api/profile/rooms/${created.code}?memberId=${created.memberId}`,{headers:{Authorization:`Bearer ${'0'.repeat(64)}`}});assert.equal(wrongToken.status,400);
-  const guestCannotEnd=await post(base,`/api/profile/rooms/${created.code}/end`,{memberId:joined.memberId,token:joined.token});assert.equal(guestCannotEnd.status,400);assert.equal((await guestCannotEnd.json()).error,'HOST_ONLY');
+  const noAuth=await fetch(`${base}/api/profile/rooms/${created.code}?memberId=${created.memberId}`);assert.equal(noAuth.status,401);
+  const wrongToken=await fetch(`${base}/api/profile/rooms/${created.code}?memberId=${created.memberId}`,{headers:{Authorization:`Bearer ${'0'.repeat(64)}`}});assert.equal(wrongToken.status,401);
+  const guestCannotEnd=await post(base,`/api/profile/rooms/${created.code}/end`,{memberId:joined.memberId,token:joined.token});assert.equal(guestCannotEnd.status,403);assert.equal((await guestCannotEnd.json()).error,'HOST_ONLY');
   const foreignOrigin=await fetch(`${base}/api/profile/rooms/${created.code}/join`,{method:'POST',headers:{'Content-Type':'application/json',Origin:'https://evil.example'},body:JSON.stringify({name:'Intruder'})});assert.equal(foreignOrigin.status,403);
   const oversized=await fetch(`${base}/api/profile/rooms`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'A'.repeat(9000)})});assert.equal(oversized.status,413);
   const getState=async(session)=>fetch(`${base}/api/profile/rooms/${session.code}?memberId=${session.memberId}`,{headers:{Authorization:`Bearer ${session.token}`}}).then(r=>r.json());
@@ -29,7 +29,7 @@ test('profile room HTTP flow keeps drafts private and publishes to other room me
   const save=await fetch(`${base}/api/profile/rooms/${created.code}/profile`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({memberId:created.memberId,token:created.token,profile:profile('Host')})});
   assert.equal(save.status,200);
   assert.equal(save.headers.get('cache-control'),'no-store');
-  const badSave=await fetch(`${base}/api/profile/rooms/${created.code}/profile`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({memberId:created.memberId,token:'bad',profile:profile('Host')})});assert.equal(badSave.status,400);assert.equal((await badSave.json()).error,'BAD_SESSION');
+  const badSave=await fetch(`${base}/api/profile/rooms/${created.code}/profile`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({memberId:created.memberId,token:'bad',profile:profile('Host')})});assert.equal(badSave.status,401);assert.equal((await badSave.json()).error,'BAD_SESSION');
   assert.equal((await getState(joined)).participants[0].profile,null);
   const publish=await post(base,`/api/profile/rooms/${created.code}/publish`,{memberId:created.memberId,token:created.token});
   assert.equal(publish.status,200);
@@ -62,10 +62,10 @@ test('profile room purpose, join moderation and member removal work over HTTP',a
   const close=await post(base,`/api/profile/rooms/${created.code}/close-join`,{memberId:created.memberId,token:created.token});
   assert.equal(close.status,200);
   const late=await post(base,`/api/profile/rooms/${created.code}/join`,{name:'Late'});
-  assert.equal(late.status,400);assert.equal((await late.json()).error,'JOIN_CLOSED');
+  assert.equal(late.status,409);assert.equal((await late.json()).error,'JOIN_CLOSED');
   const remove=await fetch(`${base}/api/profile/rooms/${created.code}/members/${guest.memberId}`,{method:'DELETE',headers:headers(created),body:JSON.stringify({memberId:created.memberId,token:created.token})});
   assert.equal(remove.status,200);
   const guestState=await fetch(`${base}/api/profile/rooms/${created.code}?memberId=${guest.memberId}`,{headers:headers(guest)});
-  assert.equal(guestState.status,400);
+  assert.equal(guestState.status,401);
  }finally{await app.close();rmSync(dir,{recursive:true,force:true});}
 });

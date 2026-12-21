@@ -25,6 +25,17 @@ export function createApp({database=process.env.DATA_PATH||resolve('.data/rooms.
   if(publicUrl && !/^https?:\/\/[^\s]+$/.test(publicUrl)) throw new Error('PUBLIC_URL must be an HTTP(S) URL');
   const rate=(key,max,window=60000)=>{const now=Date.now();const item=limits.get(key);if(!item||now-item.at>window){limits.set(key,{at:now,n:1});return true;}return ++item.n<=max;};
   const send=(ws,value)=>{if(ws.readyState===WebSocket.OPEN){if(ws.bufferedAmount>1024*1024){ws.close(1013);return;}ws.send(JSON.stringify(value));}};
+  const errorStatus=error=>{
+    if(!(error instanceof GameError||error instanceof MahjongError||error instanceof ProfileError))return 500;
+    const code=error.code;
+    if(code==='ROOM_NOT_FOUND'||code==='BAD_MEMBER')return 404;
+    if(code==='BAD_SESSION')return 401;
+    if(code==='HOST_ONLY'||code==='CAPTAIN_ONLY')return 403;
+    if(['ROOM_FULL','JOIN_CLOSED','NOT_LOBBY','STALE_STATE','STALE_ROUND','ALREADY_ANSWERED','ALREADY_VOTED','WAIT_ANSWERS','NEED_PLAYERS','NOT_READY','NOT_TALK','BAD_PHASE','SPECTATING','NOT_ANSWERING','NOT_PLAYING','DUPLICATE_ACTION','STALE_STATE'].includes(code))return 409;
+    if(code==='RATE_LIMIT')return 429;
+    if(code==='SERVER_FULL')return 503;
+    return 400;
+  };
   const failResponse=(res,code,status=400)=>{res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify({error:code,message:ERROR_TEXT[code]||ERROR_TEXT.SERVER_ERROR}));};
   const json=(res,value,status=200)=>{res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(value));};
   const baseUrl=req=>publicUrl||`http://${req.headers.host}`;
@@ -101,7 +112,7 @@ export function createApp({database=process.env.DATA_PATH||resolve('.data/rooms.
         }catch(error){
           if(error instanceof ProfileError){
             const messages={ROOM_NOT_FOUND:'自己紹介ルームが見つかりません。',ROOM_FULL:'このルームは満員です。',JOIN_CLOSED:'このルームは参加受付を終了しました。',BAD_MEMBER:'対象の参加者が見つかりません。',BAD_SESSION:'参加情報を確認できません。',BAD_PROFILE:'未入力の項目や文字数を確認してください。',HOST_ONLY:'この操作はルーム作成者のみ行えます。',SERVER_FULL:'ルームを作成できません。少し待ってください。'};
-            return json(res,{error:error.code,message:messages[error.code]||'入力内容を確認してください。'},error.code==='ROOM_NOT_FOUND'?404:error.code==='ROOM_FULL'?409:400);
+            return json(res,{error:error.code,message:messages[error.code]||'入力内容を確認してください。'},errorStatus(error));
           }
           throw error;
         }
@@ -149,7 +160,7 @@ export function createApp({database=process.env.DATA_PATH||resolve('.data/rooms.
       }
       res.writeHead(200,headers);
       res.end(req.method==='HEAD'?undefined:data);
-    }catch(error){if(error instanceof MahjongError)return json(res,{error:error.code,message:MAHJONG_ERROR_TEXT[error.code]||MAHJONG_ERROR_TEXT.BAD_COMMAND},error.code==='ROOM_NOT_FOUND'?404:400);failResponse(res,error instanceof GameError?error.code:'SERVER_ERROR',error.code==='ROOM_NOT_FOUND'?404:400);}
+    }catch(error){const code=error instanceof GameError||error instanceof MahjongError||error instanceof ProfileError?error.code:'SERVER_ERROR';const message=error instanceof MahjongError?MAHJONG_ERROR_TEXT[code]||MAHJONG_ERROR_TEXT.BAD_COMMAND:ERROR_TEXT[code]||ERROR_TEXT.SERVER_ERROR;return json(res,{error:code,message},errorStatus(error));}
   });
   const wss=new WebSocketServer({noServer:true,maxPayload:8192,perMessageDeflate:false});
   const mahjongWss=new WebSocketServer({noServer:true,maxPayload:8192,perMessageDeflate:false});
