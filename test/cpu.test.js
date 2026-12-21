@@ -15,8 +15,8 @@ test('only host adds/removes clearly marked CPU players in lobby; targets are id
   assert.throws(()=>f.cmd('cpu_add',{count:1},guest.playerId),e=>e.code==='HOST_ONLY');
   f.cmd('cpu_add',{total:6});assert.equal(bots(f).length,4);f.cmd('cpu_add',{total:6});assert.equal(bots(f).length,4);
   assert.ok(bots(f).every(p=>p.ready&&p.connected));assert.equal(f.engine.view(f.room,guest.playerId).players.filter(p=>p.cpu).length,4);
-  for(const count of [0,-1,1.5,25,'5'])assert.throws(()=>f.cmd('cpu_add',{count}),e=>e.code==='BAD_SETTINGS');
-  f.cmd('cpu_add',{total:15});assert.equal(bots(f).length,13);f.cmd('cpu_add',{count:9});assert.equal(bots(f).length,22);
+  for(const count of [0,-1,1.5,30,'5'])assert.throws(()=>f.cmd('cpu_add',{count}),e=>e.code==='BAD_SETTINGS');
+  f.cmd('cpu_add',{total:15});assert.equal(bots(f).length,13);f.cmd('cpu_add',{total:30});assert.equal(bots(f).length,28);
   assert.throws(()=>f.cmd('cpu_add',{count:1}),e=>e.code==='ROOM_FULL');f.cmd('cpu_clear');assert.equal(bots(f).length,0);assert.ok(!f.room.players[guest.playerId].left);
  }finally{f.store.close();}
 });
@@ -88,5 +88,14 @@ test('RATING uses legal CPU choices and enforces its ten-seat limit before the r
   assert.ok(bots(f).every(bot=>['A','B'].includes(f.room.event.answers[bot.id]?.value?.choice)));
   f.cmd('event_answer',{value:{choice:'B'}});
   assert.equal(f.room.event.phase,'CLOSED');
+ }finally{f.store.close();}
+});
+
+test('TIER event rooms keep the 10-seat cap for CPU targets and additions',()=>{
+ const f=setup({eventGame:'TIER'});try{
+  assert.throws(()=>f.cmd('cpu_add',{total:15}),e=>e.code==='ROOM_FULL');
+  f.cmd('cpu_add',{total:10});
+  assert.equal(Object.values(f.room.players).filter(p=>!p.left).length,10);
+  assert.throws(()=>f.cmd('cpu_add',{count:1}),e=>e.code==='ROOM_FULL');
  }finally{f.store.close();}
 });
