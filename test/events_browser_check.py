@@ -18,9 +18,9 @@ with sync_playwright() as pw:
  for n in args.people:
   contexts=[browser.new_context(viewport={'width':390,'height':844}) for _ in range(n)];pages=[c.new_page() for c in contexts];host=pages[0];errors=[]
   for page in pages:page.on('pageerror',lambda e:errors.append(str(e)))
-  host.goto(args.url);action(host,'ルームをつくる ↗');host.locator('input[name=name]').fill('司会');host.locator('select[name=eventGame]').select_option('VALUES');host.locator('form').get_by_role('button',name='ルームをつくる ↗',exact=True).click();expect(host.locator('.room-code')).to_be_visible();code=host.locator('.room-code').inner_text()
+  host.goto(args.url,wait_until='networkidle');action(host,'運営用：ルームをつくる');host.locator('input[name=name]').fill('司会');host.locator('select[name=eventGame]').select_option('VALUES');host.locator('form').get_by_role('button',name='ルームをつくる ↗',exact=True).click();expect(host.locator('.room-code')).to_be_visible();code=host.locator('.room-code').inner_text()
   for i,page in enumerate(pages[1:],1):
-   page.goto(args.url+'/?room='+code);page.locator('input[name=name]').fill(f'参加者{i}');action(page,'参加する ↗');expect(page.locator('.room-code')).to_be_visible()
+   page.goto(args.url+'/?room='+code,wait_until='networkidle');page.locator('input[name=name]').fill(f'参加者{i}');action(page,'参加する ↗');expect(page.locator('.room-code')).to_be_visible()
   for page in pages:action(page,'準備できた ✓')
   expect(host.locator('#start-button')).to_be_enabled();host.locator('#start-button').click();phase(host,'RULES');configure(host)
   completed=[]
