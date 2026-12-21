@@ -21,7 +21,7 @@ export function executeEvent(room,id,msg,now){
  if(msg.action==='event_honne_note'){
   if(e.gameId!=='HONNE'||e.phase!=='TALK'||!e.participants.includes(id))fail('BAD_PHASE');
   if(typeof msg.text!=='string')fail('INVALID_ANSWER');
-  const text=msg.text.replace(/[\\u0000-\\u001f\\u007f]/g,' ').replace(/\\s+/g,' ').trim();
+  const text=msg.text.replace(/[\u0000-\u001f\u007f]/g,' ').replace(/\s+/g,' ').trim();
   if(!text||[...text].length>120)fail('INVALID_ANSWER');
   const record=[...e.history].reverse().find(row=>row.gameId==='HONNE'&&row.questionId===e.question?.id);
   if(!record)fail('BAD_PHASE');
