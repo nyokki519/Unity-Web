@@ -5,6 +5,7 @@ for(const game of ['WHO','STORY'])test(`${game}: anonymous answers, own-vote rej
  assert.equal(f.engine.view(f.room,f.sessions[4].playerId).event.ownAnswer,null);f.cmd('event_close');
  let v=f.engine.view(f.room,f.host.playerId).event;assert.equal(v.moderation.length,3);assert.ok(!v.moderation.some(x=>x.ownerId));
  f.cmd('event_reveal');v=f.engine.view(f.room,f.sessions[4].playerId).event;assert.equal(v.phase,'GUESS');assert.equal(v.guess.solution,null);
+ f.advance(600000);assert.equal(f.room.event.phase,'GUESS','guessing must remain open without a timer');
  const item=f.room.event.items[f.room.event.itemIndex];const owner=f.sessions.find(s=>s.playerId===item.ownerId);
  assert.throws(()=>f.cmd('event_vote',{itemId:item.id,value:f.host.playerId},owner),e=>e.code==='SELF_VOTE');
  f.cmd('event_vote',{itemId:item.id,value:item.ownerId},f.sessions[4]);assert.equal(f.engine.view(f.room,f.sessions[5].playerId).event.guess.ownVote,null);
