@@ -88,7 +88,7 @@ with sync_playwright() as p:
     publish = guests[0].get_by_role('button', name='ルームのみんなに公開する')
     publish.click()
     expect(publish).to_be_enabled(timeout=15000)
-    host_card = host.locator('#profile-participants .profile-person').filter(has=host.locator('strong').get_by_text('Guest 1', exact=True))
+    host_card = host.locator('#profile-participants .profile-person:has(> strong:text-is("Guest 1"))')
     expect(host_card.get_by_role('button', name='シートを見る')).to_be_visible(timeout=20000)
     host_card.get_by_role('button', name='シートを見る').click()
     image = host.locator('.profile-preview-modal img.profile-template')
