@@ -1,5 +1,6 @@
 """30 independent browser clients exercise capacity, live sync, admin removal and profile privacy."""
 import argparse
+import zipfile
 from playwright.sync_api import sync_playwright, expect
 
 parser = argparse.ArgumentParser()
@@ -90,6 +91,26 @@ with sync_playwright() as p:
     expect(publish).to_be_enabled(timeout=15000)
     host_card = host.locator('#profile-participants .profile-person:has(> strong:text-is("Guest 1"))')
     expect(host_card.get_by_role('button', name='シートを見る')).to_be_visible(timeout=20000)
+    # The host-only export endpoint returns published profiles and rejects participants.
+    guest_session = guests[1].evaluate("() => JSON.parse(localStorage.getItem('unity-profile-session'))")
+    guest_export = guests[1].evaluate("""async (session) => {
+      const response = await fetch('/api/profile/rooms/' + session.code + '/export?memberId=' + encodeURIComponent(session.memberId), {
+        headers: {Authorization: 'Bearer ' + session.token}
+      });
+      return {status: response.status, data: await response.json()};
+    }""", guest_session)
+    assert guest_export['status'] == 403
+    assert guest_export['data']['error'] == 'HOST_ONLY'
+    expect(host.locator('#profile-bulk-download')).to_be_visible()
+    with host.expect_download() as download_info:
+        host.locator('#profile-bulk-download').click()
+    archive_download = download_info.value
+    with zipfile.ZipFile(archive_download.path()) as archive:
+        names = archive.namelist()
+        assert len(names) == 1, names
+        assert names[0].endswith('_Guest_1.png'), names
+        assert archive.read(names[0]).startswith(b'\x89PNG\r\n\x1a\n')
+
     host_card.get_by_role('button', name='シートを見る').click()
     image = host.locator('.profile-preview-modal img.profile-template')
     expect(image).to_be_visible()
@@ -104,6 +125,7 @@ with sync_playwright() as p:
     guest_one_view.click()
     guest_one_modal = guests[1].locator('.profile-preview-modal')
     expect(guest_one_modal.locator('img.profile-template')).to_be_visible()
+    expect(guests[1].locator('#profile-bulk-download')).to_have_count(0)
     expect(guest_one_modal.get_by_role('button', name='PNG画像を保存')).to_have_count(0)
     expect(guest_one_modal).to_contain_text('他の参加者のシートは閲覧のみです。画像の保存はできません。')
 
