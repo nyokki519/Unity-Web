@@ -133,6 +133,13 @@ export class ProfileRooms {
       }))
     };
   }
+  exportPublished(code,memberId,token) {
+    const {room,member}=this.authenticate(code,memberId,token);
+    if(room.host_id!==memberId) throw new ProfileError('HOST_ONLY');
+    const members=this.db.prepare('SELECT id,name,profile_json,published_at,joined_at FROM profile_members WHERE room_code=? AND published_at IS NOT NULL ORDER BY joined_at,id').all(code);
+    this.touch(code);
+    return {code:room.code,title:room.title,participants:members.map(m=>({id:m.id,name:m.name,published:true,profile:JSON.parse(m.profile_json)}))};
+  }
   setJoinClosed(code,memberId,token,closed=true) {
     const {room}=this.authenticate(code,memberId,token);
     if(room.host_id!==memberId) throw new ProfileError('HOST_ONLY');

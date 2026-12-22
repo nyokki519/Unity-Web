@@ -144,6 +144,75 @@ async function buildImage(p){
  });
 }
 async function download(blob,name){try{const file=new File([blob],name,{type:'image/png'});if(navigator.share&&navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:'Unity 自己紹介シート'});return;}}catch(error){if(error?.name==='AbortError')return;}const url=URL.createObjectURL(blob),a=node('a');a.href=url;a.download=name;a.rel='noopener';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);}
+
+function zipCrc32(bytes){
+ let crc=0xffffffff;
+ for(const byte of bytes){crc^=byte;for(let bit=0;bit<8;bit++)crc=(crc>>>1)^((crc&1)?0xedb88320:0);}
+ return (crc^0xffffffff)>>>0;
+}
+function makeZip(entries){
+ const encoder=new TextEncoder(),parts=[],central=[];
+ const now=new Date(),dosTime=(now.getHours()<<11)|(now.getMinutes()<<5)|Math.floor(now.getSeconds()/2);
+ const dosDate=((Math.max(1980,now.getFullYear())-1980)<<9)|((now.getMonth()+1)<<5)|now.getDate();
+ let offset=0;
+ for(const entry of entries){
+  const name=encoder.encode(entry.name),data=entry.data,crc=zipCrc32(data);
+  const local=new Uint8Array(30+name.length),lv=new DataView(local.buffer);
+  lv.setUint32(0,0x04034b50,true);lv.setUint16(4,20,true);lv.setUint16(6,0x0800,true);lv.setUint16(8,0,true);
+  lv.setUint16(10,dosTime,true);lv.setUint16(12,dosDate,true);lv.setUint32(14,crc,true);
+  lv.setUint32(18,data.length,true);lv.setUint32(22,data.length,true);lv.setUint16(26,name.length,true);lv.setUint16(28,0,true);local.set(name,30);
+  parts.push(local,data);
+  const header=new Uint8Array(46+name.length),cv=new DataView(header.buffer);
+  cv.setUint32(0,0x02014b50,true);cv.setUint16(4,20,true);cv.setUint16(6,20,true);cv.setUint16(8,0x0800,true);cv.setUint16(10,0,true);
+  cv.setUint16(12,dosTime,true);cv.setUint16(14,dosDate,true);cv.setUint32(16,crc,true);
+  cv.setUint32(20,data.length,true);cv.setUint32(24,data.length,true);cv.setUint16(28,name.length,true);
+  cv.setUint16(30,0,true);cv.setUint16(32,0,true);cv.setUint16(34,0,true);cv.setUint16(36,0,true);
+  cv.setUint32(38,0,true);cv.setUint32(42,offset,true);header.set(name,46);
+  central.push(header);offset+=local.length+data.length;
+ }
+ const centralSize=central.reduce((sum,item)=>sum+item.length,0);
+ const end=new Uint8Array(22),ev=new DataView(end.buffer);
+ ev.setUint32(0,0x06054b50,true);ev.setUint16(4,0,true);ev.setUint16(6,0,true);
+ ev.setUint16(8,entries.length,true);ev.setUint16(10,entries.length,true);
+ ev.setUint32(12,centralSize,true);ev.setUint32(16,offset,true);ev.setUint16(20,0,true);
+ return new Blob([...parts,...central,end],{type:'application/zip'});
+}
+async function downloadZip(blob,name){
+ try{const file=new File([blob],name,{type:'application/zip'});if(navigator.share&&navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:'Unity MIX 公開済み自己紹介シート'});return;}}
+ catch(error){if(error?.name==='AbortError')return;}
+ const url=URL.createObjectURL(blob),a=node('a');a.href=url;a.download=name;a.rel='noopener';a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);
+}
+function safeZipName(value){
+ const clean=String(value||'participant').normalize('NFKC').replace(/[\\/:*?"<>|\u0000-\u001f]/g,'_').replace(/\s+/g,'_').replace(/^\.+|\.+$/g,'').slice(0,40);
+ return clean||'participant';
+}
+async function downloadPublishedSheets(buttonNode){
+ if(buttonNode.disabled)return;
+ buttonNode.disabled=true;buttonNode.textContent='シートを準備しています…';
+ try{
+  const latest=await refreshLatest();
+  if(!latest.host)throw new Error('一括保存はルーム作成者のみ利用できます。');
+  const response=await request('/api/profile/rooms/'+encodeURIComponent(latest.code)+'/export?memberId='+encodeURIComponent(session.memberId));
+  if(!Array.isArray(response.participants))throw new Error('公開済みシートの一覧を取得できませんでした。');
+  if(!response.participants.length){notify('保存できる公開済みシートがありません。');return;}
+  const entries=[];
+  for(let index=0;index<response.participants.length;index++){
+   const person=response.participants[index];
+   if(!person?.published||!person.profile)continue;
+   const png=await buildImage(person.profile);
+   const filename=String(index+1).padStart(2,'0')+'_'+safeZipName(person.name)+'.png';
+   entries.push({name:filename,data:new Uint8Array(await png.arrayBuffer())});
+   buttonNode.textContent='画像を作成中… '+entries.length+'/'+response.participants.length;
+  }
+  if(!entries.length){notify('保存できる公開済みシートがありません。');return;}
+  const archive=makeZip(entries);
+  const stamp=new Date().toISOString().slice(0,10).replace(/-/g,'');
+  await downloadZip(archive,'Unity-MIX_'+safeZipName(response.title)+'_'+response.code+'_'+stamp+'.zip');
+  notify('公開済みシート '+entries.length+'人分をZIPにまとめました。');
+ }catch(error){notify(error.message||'一括保存に失敗しました。通信状態を確認してください。');}
+ finally{buttonNode.disabled=false;buttonNode.textContent='公開済みシートを一括保存（ZIP）';}
+}
+
 function enqueueProfileSave(p){const current=session;if(!current)throw new Error('ルームへの接続が終了しました。');const task=saveQueue.catch(()=>{}).then(()=>request(`/api/profile/rooms/${current.code}/profile`,{method:'PUT',body:{memberId:current.memberId,token:current.token,profile:p},auth:false}));saveQueue=task;return task;}
 async function saveProfile(form,announce=true){clearTimeout(autoSaveTimer);const p=readForm(form),revision=editRevision;if(!formValid(p))throw new Error('すべての項目を入力し、得たいことを1つ以上選択してください。');if(saving)throw new Error('保存中です。');saving=true;try{await enqueueProfileSave(p);profile=p;if(editRevision===revision){dirty=false;try{localStorage.removeItem('unity-profile-draft:'+session.memberId);}catch{}}if(announce)notify('入力内容を保存しました。');return p;}finally{saving=false;}}
 function handleRoomRefreshError(error){if(error.code==='ROOM_NOT_FOUND'||error.code==='BAD_SESSION'){clear();app.replaceChildren(hero('この自己紹介ルームは終了したか、参加情報の有効期限が切れました。'));app.append(button('新しいルームを作成する',startScreen));return;}if(!pollErrorNotified){pollErrorNotified=true;notify('最新の参加状況を取得できません。通信が戻ると自動で再同期します。');}}
@@ -278,7 +347,7 @@ function renderRoom(){
  listHeading.append(refreshButton);
  list.append(listHeading,node('p','profile-muted','公開されたシートは、ルーム参加者全員が閲覧できます。'));
  const cards=node('div','profile-participants');cards.id='profile-participants';fillParticipantCards(cards);list.append(cards);app.append(editor,list);
- if(state.host){const end=panel();end.id='profile-room-admin';end.append(node('h2','','ルーム管理'));const adminCount=node('p','profile-muted',`参加者 ${state.participants.length}/${MAX_PROFILE_ROOM_MEMBERS}人 · ${state.participants.filter(x=>x.published).length}人が公開済み`);adminCount.id='profile-admin-count';end.append(adminCount);const joinToggle=button(state.joinClosed?'参加受付を再開する':'参加受付を締め切る',async()=>{if(joinToggle.disabled)return;const closing=!state.joinClosed;joinToggle.disabled=true;joinToggle.textContent=closing?'受付を締め切っています…':'受付を再開しています…';try{const result=await request(`/api/profile/rooms/${session.code}/${closing?'close-join':'open-join'}`,{method:'POST',body:{memberId:session.memberId,token:session.token},auth:false});if(typeof result.joinClosed!=='boolean')throw new Error('受付状態を確認できませんでした。画面を更新してください。');state={...state,joinClosed:result.joinClosed};joinToggle.textContent=state.joinClosed?'参加受付を再開する':'参加受付を締め切る';notify(state.joinClosed?'参加受付を締め切りました。新しい参加者は入室できません。':'参加受付を再開しました。');try{await refresh();}catch(error){notify('受付状態は更新しましたが、一覧の再取得に失敗しました。画面を更新してください。');}}catch(e){joinToggle.textContent=state.joinClosed?'参加受付を再開する':'参加受付を締め切る';notify(e.name==='AbortError'?'通信がタイムアウトしました。接続を確認してください。':e.message||'受付状態を更新できませんでした。');}finally{joinToggle.disabled=false;}} ,true);joinToggle.id='profile-join-toggle';end.append(joinToggle);const adminMembers=node('div','profile-admin-members');adminMembers.id='profile-admin-members';end.append(adminMembers);fillAdminMembers(adminMembers);end.append(button('ルームを終了する',async()=>{if(!confirm('このルームを終了しますか？参加者とプロフィールデータは削除されます。'))return;try{await request(`/api/profile/rooms/${session.code}/end`,{method:'POST',body:{memberId:session.memberId,token:session.token},auth:false});clear();history.replaceState(null,'','/profile.html');startScreen();}catch(e){notify(e.message);}},true));app.append(end);}else{const leave=panel();leave.append(node('h2','','ルームから退出する'),node('p','profile-muted','退出すると、このルームの自己紹介や参加者一覧を閲覧できなくなります。'));leave.append(button('このルームから退出する',async()=>{if(!confirm('このルームから退出しますか？'))return;try{await request(`/api/profile/rooms/${session.code}/leave`,{method:'POST',body:{memberId:session.memberId,token:session.token},auth:false});clear();history.replaceState(null,'','/profile.html');startScreen();}catch(e){notify(e.message);}},true));app.append(leave);}
+ if(state.host){const end=panel();end.id='profile-room-admin';end.append(node('h2','','ルーム管理'));const adminCount=node('p','profile-muted',`参加者 ${state.participants.length}/${MAX_PROFILE_ROOM_MEMBERS}人 · ${state.participants.filter(x=>x.published).length}人が公開済み`);adminCount.id='profile-admin-count';end.append(adminCount);const bulkDownload=button('公開済みシートを一括保存（ZIP）',()=>downloadPublishedSheets(bulkDownload),true);bulkDownload.id='profile-bulk-download';end.append(bulkDownload);const joinToggle=button(state.joinClosed?'参加受付を再開する':'参加受付を締め切る',async()=>{if(joinToggle.disabled)return;const closing=!state.joinClosed;joinToggle.disabled=true;joinToggle.textContent=closing?'受付を締め切っています…':'受付を再開しています…';try{const result=await request(`/api/profile/rooms/${session.code}/${closing?'close-join':'open-join'}`,{method:'POST',body:{memberId:session.memberId,token:session.token},auth:false});if(typeof result.joinClosed!=='boolean')throw new Error('受付状態を確認できませんでした。画面を更新してください。');state={...state,joinClosed:result.joinClosed};joinToggle.textContent=state.joinClosed?'参加受付を再開する':'参加受付を締め切る';notify(state.joinClosed?'参加受付を締め切りました。新しい参加者は入室できません。':'参加受付を再開しました。');try{await refresh();}catch(error){notify('受付状態は更新しましたが、一覧の再取得に失敗しました。画面を更新してください。');}}catch(e){joinToggle.textContent=state.joinClosed?'参加受付を再開する':'参加受付を締め切る';notify(e.name==='AbortError'?'通信がタイムアウトしました。接続を確認してください。':e.message||'受付状態を更新できませんでした。');}finally{joinToggle.disabled=false;}} ,true);joinToggle.id='profile-join-toggle';end.append(joinToggle);const adminMembers=node('div','profile-admin-members');adminMembers.id='profile-admin-members';end.append(adminMembers);fillAdminMembers(adminMembers);end.append(button('ルームを終了する',async()=>{if(!confirm('このルームを終了しますか？参加者とプロフィールデータは削除されます。'))return;try{await request(`/api/profile/rooms/${session.code}/end`,{method:'POST',body:{memberId:session.memberId,token:session.token},auth:false});clear();history.replaceState(null,'','/profile.html');startScreen();}catch(e){notify(e.message);}},true));app.append(end);}else{const leave=panel();leave.append(node('h2','','ルームから退出する'),node('p','profile-muted','退出すると、このルームの自己紹介や参加者一覧を閲覧できなくなります。'));leave.append(button('このルームから退出する',async()=>{if(!confirm('このルームから退出しますか？'))return;try{await request(`/api/profile/rooms/${session.code}/leave`,{method:'POST',body:{memberId:session.memberId,token:session.token},auth:false});clear();history.replaceState(null,'','/profile.html');startScreen();}catch(e){notify(e.message);}},true));app.append(leave);}
 }
 function showPreview(p,blob,readonly=false,dedupeKey=null,allowDownload=!readonly){
  const key=dedupeKey||(session?`${session.code}:${session.memberId}`:null);
