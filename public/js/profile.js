@@ -178,7 +178,7 @@ function fillParticipantCards(cards){
     if(opened?.isConnected){opened.scrollIntoView({behavior:'smooth',block:'start'});return;}
     if(openingParticipantPreviews.has(previewKey))return;
     openingParticipantPreviews.add(previewKey);view.disabled=true;view.textContent='シートを準備中…';
-    try{const blob=await buildImage(person.profile);showPreview(person.profile,blob,true,previewKey);}
+    try{const blob=await buildImage(person.profile);showPreview(person.profile,blob,true,previewKey,!!state.host);}
     catch(e){notify(e.message||'シートを表示できませんでした。');}
     finally{openingParticipantPreviews.delete(previewKey);view.disabled=false;view.textContent='シートを見る';}
    },true);
@@ -280,14 +280,15 @@ function renderRoom(){
  const cards=node('div','profile-participants');cards.id='profile-participants';fillParticipantCards(cards);list.append(cards);app.append(editor,list);
  if(state.host){const end=panel();end.id='profile-room-admin';end.append(node('h2','','ルーム管理'));const adminCount=node('p','profile-muted',`参加者 ${state.participants.length}/${MAX_PROFILE_ROOM_MEMBERS}人 · ${state.participants.filter(x=>x.published).length}人が公開済み`);adminCount.id='profile-admin-count';end.append(adminCount);const joinToggle=button(state.joinClosed?'参加受付を再開する':'参加受付を締め切る',async()=>{if(joinToggle.disabled)return;const closing=!state.joinClosed;joinToggle.disabled=true;joinToggle.textContent=closing?'受付を締め切っています…':'受付を再開しています…';try{const result=await request(`/api/profile/rooms/${session.code}/${closing?'close-join':'open-join'}`,{method:'POST',body:{memberId:session.memberId,token:session.token},auth:false});if(typeof result.joinClosed!=='boolean')throw new Error('受付状態を確認できませんでした。画面を更新してください。');state={...state,joinClosed:result.joinClosed};joinToggle.textContent=state.joinClosed?'参加受付を再開する':'参加受付を締め切る';notify(state.joinClosed?'参加受付を締め切りました。新しい参加者は入室できません。':'参加受付を再開しました。');try{await refresh();}catch(error){notify('受付状態は更新しましたが、一覧の再取得に失敗しました。画面を更新してください。');}}catch(e){joinToggle.textContent=state.joinClosed?'参加受付を再開する':'参加受付を締め切る';notify(e.name==='AbortError'?'通信がタイムアウトしました。接続を確認してください。':e.message||'受付状態を更新できませんでした。');}finally{joinToggle.disabled=false;}} ,true);joinToggle.id='profile-join-toggle';end.append(joinToggle);const adminMembers=node('div','profile-admin-members');adminMembers.id='profile-admin-members';end.append(adminMembers);fillAdminMembers(adminMembers);end.append(button('ルームを終了する',async()=>{if(!confirm('このルームを終了しますか？参加者とプロフィールデータは削除されます。'))return;try{await request(`/api/profile/rooms/${session.code}/end`,{method:'POST',body:{memberId:session.memberId,token:session.token},auth:false});clear();history.replaceState(null,'','/profile.html');startScreen();}catch(e){notify(e.message);}},true));app.append(end);}else{const leave=panel();leave.append(node('h2','','ルームから退出する'),node('p','profile-muted','退出すると、このルームの自己紹介や参加者一覧を閲覧できなくなります。'));leave.append(button('このルームから退出する',async()=>{if(!confirm('このルームから退出しますか？'))return;try{await request(`/api/profile/rooms/${session.code}/leave`,{method:'POST',body:{memberId:session.memberId,token:session.token},auth:false});clear();history.replaceState(null,'','/profile.html');startScreen();}catch(e){notify(e.message);}},true));app.append(leave);}
 }
-function showPreview(p,blob,readonly=false,dedupeKey=null){
+function showPreview(p,blob,readonly=false,dedupeKey=null,allowDownload=!readonly){
  const key=dedupeKey||(session?`${session.code}:${session.memberId}`:null);
  const existing=key?openParticipantPreviews.get(key):null;
  if(existing?.isConnected){existing.scrollIntoView({behavior:'smooth',block:'start'});return existing;}
  const objectUrl=URL.createObjectURL(blob),modal=panel();modal.classList.add('profile-preview-modal');
  modal.append(node('h2','','完成した自己紹介シート'));
  const img=node('img','profile-template');img.src=objectUrl;img.alt='完成したUnity自己紹介シート';modal.append(img);
- modal.append(button('PNG画像を保存',()=>download(blob,`Unity-自己紹介-${p.name}.png`)));
+ if(allowDownload)modal.append(button('PNG画像を保存',()=>download(blob,`Unity-自己紹介-${p.name}.png`)));
+ else modal.append(node('p','profile-muted','他の参加者のシートは閲覧のみです。画像の保存はできません。'));
  if(!readonly)modal.append(node('p','profile-muted','保存した画像は、写真アプリやLINEで共有できます。'));
  if(key)openParticipantPreviews.set(key,modal);
  const back=button('閉じる',()=>{modal.remove();if(key&&openParticipantPreviews.get(key)===modal)openParticipantPreviews.delete(key);previewOpen=!!app.querySelector('.profile-preview-modal');URL.revokeObjectURL(objectUrl);refresh().catch(()=>{});},true);

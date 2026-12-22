@@ -95,6 +95,23 @@ with sync_playwright() as p:
     expect(image).to_be_visible()
     expect(image).to_have_js_property('complete', True)
     assert image.evaluate('(img) => img.naturalWidth > 0 && img.naturalHeight > 0')
+    expect(host.locator('.profile-preview-modal').get_by_role('button', name='PNG画像を保存')).to_be_visible()
+
+    # Participants may view another member's published sheet, but cannot save it.
+    guest_one_card = guests[1].locator('#profile-participants .profile-person:has(> strong:text-is("Guest 1"))')
+    guest_one_view = guest_one_card.get_by_role('button', name='シートを見る')
+    expect(guest_one_view).to_be_visible(timeout=20000)
+    guest_one_view.click()
+    guest_one_modal = guests[1].locator('.profile-preview-modal')
+    expect(guest_one_modal.locator('img.profile-template')).to_be_visible()
+    expect(guest_one_modal.get_by_role('button', name='PNG画像を保存')).to_have_count(0)
+    expect(guest_one_modal).to_contain_text('他の参加者のシートは閲覧のみです。画像の保存はできません。')
+
+    # A participant retains PNG saving for their own sheet.
+    guests[0].get_by_role('button', name='完成画像をプレビュー').click()
+    own_modal = guests[0].locator('.profile-preview-modal')
+    expect(own_modal.locator('img.profile-template')).to_be_visible()
+    expect(own_modal.get_by_role('button', name='PNG画像を保存')).to_be_visible()
 
     # A late joiner's admin control is present; removing them removes the stale button.
     late_id = guests[-1].evaluate("() => JSON.parse(localStorage.getItem('unity-profile-session')).memberId")
