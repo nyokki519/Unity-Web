@@ -178,9 +178,9 @@ function makeZip(entries){
  return new Blob([...parts,...central,end],{type:'application/zip'});
 }
 async function downloadZip(blob,name){
- try{const file=new File([blob],name,{type:'application/zip'});if(navigator.share&&navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:'Unity MIX 公開済み自己紹介シート'});return;}}
- catch(error){if(error?.name==='AbortError')return;}
- const url=URL.createObjectURL(blob),a=node('a');a.href=url;a.download=name;a.rel='noopener';a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);
+ try{const file=new File([blob],name,{type:'application/zip'});if(navigator.share&&navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:'Unity MIX 公開済み自己紹介シート'});return 'shared';}}
+ catch(error){if(error?.name==='AbortError')return 'cancelled';}
+ const url=URL.createObjectURL(blob),a=node('a');a.href=url;a.download=name;a.rel='noopener';a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);return 'download-started';
 }
 function safeZipName(value){
  const clean=String(value||'participant').normalize('NFKC').replace(/[\\/:*?"<>|\u0000-\u001f]/g,'_').replace(/\s+/g,'_').replace(/^\.+|\.+$/g,'').slice(0,40);
@@ -207,8 +207,10 @@ async function downloadPublishedSheets(buttonNode){
   if(!entries.length){notify('保存できる公開済みシートがありません。');return;}
   const archive=makeZip(entries);
   const stamp=new Date().toISOString().slice(0,10).replace(/-/g,'');
-  await downloadZip(archive,'Unity-MIX_'+safeZipName(response.title)+'_'+response.code+'_'+stamp+'.zip');
-  notify('公開済みシート '+entries.length+'人分をZIPにまとめました。');
+  const delivery=await downloadZip(archive,'Unity-MIX_'+safeZipName(response.title)+'_'+response.code+'_'+stamp+'.zip');
+  if(delivery==='cancelled'){notify('ZIPの保存をキャンセルしました。');return;}
+  if(delivery==='shared')notify('公開済みシート '+entries.length+'人分を共有しました。');
+  else notify('ZIPファイルのダウンロードを開始しました。');
  }catch(error){notify(error.message||'一括保存に失敗しました。通信状態を確認してください。');}
  finally{buttonNode.disabled=false;buttonNode.textContent='公開済みシートを一括保存（ZIP）';}
 }

@@ -111,6 +111,20 @@ with sync_playwright() as p:
         assert names[0].endswith('_Guest_1.png'), names
         assert archive.read(names[0]).startswith(b'\x89PNG\r\n\x1a\n')
 
+    # A user cancellation from the iOS-style share sheet must not be reported as success.
+    host.evaluate("""() => {
+      Object.defineProperty(navigator, 'canShare', {configurable:true, value:() => true});
+      Object.defineProperty(navigator, 'share', {configurable:true, value:async () => {
+        const error = new Error('Share cancelled');
+        error.name = 'AbortError';
+        throw error;
+      }});
+    }""")
+    host.locator('#profile-bulk-download').click()
+    expect(host.locator('#profile-toast')).to_contain_text('ZIPの保存をキャンセルしました。')
+    expect(host.locator('#profile-toast')).not_to_contain_text('共有しました')
+    expect(host.locator('#profile-toast')).not_to_contain_text('ダウンロードを開始しました')
+
     host_card.get_by_role('button', name='シートを見る').click()
     image = host.locator('.profile-preview-modal img.profile-template')
     expect(image).to_be_visible()
