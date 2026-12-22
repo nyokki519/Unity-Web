@@ -95,10 +95,11 @@ export function createApp({database=process.env.DATA_PATH||resolve('.data/rooms.
           if(req.method==='POST'&&url.pathname==='/api/profile/rooms'){result=profileRooms.create(data.name,{kind:data.kind,title:data.title});status=201;}
           else if(req.method==='POST'&&/^\/api\/profile\/rooms\/\d{4}\/join$/.test(url.pathname)){result=profileRooms.join(url.pathname.split('/')[4],data.name);status=201;}
           else {
-            const match=/^\/api\/profile\/rooms\/(\d{4})(?:\/(profile|publish|end|leave|close-join|open-join|members\/[^/]+))?$/.exec(url.pathname);
+            const match=/^\/api\/profile\/rooms\/(\d{4})(?:\/(profile|publish|end|leave|close-join|open-join|export|members\/[^/]+))?$/.exec(url.pathname);
             if(!match)return failResponse(res,'ROOM_NOT_FOUND',404);
             const code=match[1],action=match[2];
             if(req.method==='GET'&&!action){const bearer=/^Bearer ([a-f0-9]{64})$/.exec(req.headers.authorization||'');result=profileRooms.state(code,url.searchParams.get('memberId'),bearer?.[1]);}
+            else if(req.method==='GET'&&action==='export'){const bearer=/^Bearer ([a-f0-9]{64})$/.exec(req.headers.authorization||'');result=profileRooms.exportPublished(code,url.searchParams.get('memberId'),bearer?.[1]);}
             else if(req.method==='PUT'&&action==='profile'){result=profileRooms.save(code,data.memberId,data.token,data.profile);}
             else if(req.method==='POST'&&action==='publish'){result=profileRooms.publish(code,data.memberId,data.token);}
             else if(req.method==='POST'&&action==='end'){result=profileRooms.end(code,data.memberId,data.token);}
