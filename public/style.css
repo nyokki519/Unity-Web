@@ -43,3 +43,6 @@
 .honne-note-input:focus{outline:2px solid #b9785d;outline-offset:2px}
 .honne-note-panel blockquote,.honne-final-recap blockquote{margin:0;padding:10px 14px;border-left:3px solid var(--olive);background:#fffdf8;line-height:1.7;overflow-wrap:anywhere}
 .honne-final-recap h4{margin:10px 0 0;font-size:15px;color:var(--olive-dark,var(--olive))}
+
+/* Keep the rating check on its own row above the retro pachinko feature. */
+.home>.rating-entry{grid-column:1/-1}

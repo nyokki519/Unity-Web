@@ -4,18 +4,6 @@ export function home({create,join,resume,session,bonus,ratingPractice,ratingGrou
  intro.append(eyebrow('UNITY / A LITTLE CLOSER, EVERY ROUND'),el('p','display-name','UNITY MIX.'),el('h1','','遊ぶほど、\nその人が見えてくる。'),el('p','home-description','同じ問いに、違う答え。\nその理由を聞く時間が、いちばん面白い。'));
  const actions=el('div','actions');actions.append(button('ルームに参加する ↗',join),button('運営用：ルームをつくる',create,'quiet-button'));intro.append(actions,el('p','small muted','2〜30人 · 一部ゲームは最大10人 · 登録不要 · それぞれのスマートフォンで'));
  if(session)intro.append(button(`ROOM ${session.code} に戻る →`,resume,'resume-link quiet-button'));
- if(ratingPractice){
-  const practice=el('section','home-bonus');
-  const start=button('格付けチェックをひとりで練習',async()=>{
-   start.disabled=true;
-   try{await ratingPractice();}finally{start.disabled=false;}
-  },'button secondary');
-  const entry=el('div','actions');
-  if(ratingGroup)entry.append(button('歴史美術のルームをつくる',ratingGroup));
-  entry.append(start);
-  practice.append(el('h2','','格付けチェック｜歴史美術編'),el('p','small muted','絵画や版画を二つ見比べ、正解発表で美術館の記録を確かめます。'),entry);
-  intro.append(practice);
- }
  const quick=el('nav','solo-shortcuts');quick.setAttribute('aria-label','ひとりで遊ぶ・CPU対戦');quick.append(el('p','field-label','ひとりで遊ぶ・CPU対戦'));
  const links=el('div','solo-shortcut-links');for(const [label,href]of [['レトロパチンコ','/?bonus=jackpot'],['チンチロ','/chinchiro/index.html'],['シューティング','/shooting/index.html'],['バカラ','/baccarat/index.html'],['麻雀','/mahjong/index.html'],['ラテアート','/latte-art/index.html']]){const link=el('a','button secondary',label);link.href=href;links.append(link);}quick.append(links);intro.append(quick);
  const visual=el('div','home-visual');visual.append(eyebrow('01 / A QUESTION TO START WITH'));
@@ -23,7 +11,19 @@ export function home({create,join,resume,session,bonus,ratingPractice,ratingGrou
  const options=el('div','sample-options');options.append(el('p','','A　いつもの一杯'),el('p','','B　初めてのメニュー'));card.append(options,el('p','small muted','答えは、みんなが選んでから。'));visual.append(card,el('p','home-caption','違いが見つかる。会話がはじまる。'),logo());
  const modes=el('section','home-modes');modes.append(eyebrow('SIX WAYS TO MEET EACH OTHER'),el('h2','','知り方も、いろいろ。'));
  const grid=el('div','mode-overview');Object.keys(modeNames).filter(k=>k!=='MIX').forEach((key,i)=>{const row=el('div');row.append(el('span','small muted',`0${i+1}`),el('h3','serif',key==='QUICK'?'Quick Mix':key[0]+key.slice(1).toLowerCase()),el('p','',modeDescription[key]));grid.append(row);});modes.append(grid);
- const extra=el('section','home-bonus');extra.append(eyebrow('おまけ / ひとりで遊ぶ'),el('h2','','喫茶Unity / レトロパチンコ'),el('p','small muted','釘と回転盤を抜け、三段の皿へ。一球の行方を見届ける、ひとり用の遊技台。'),button('喫茶Unityで遊ぶ',bonus));const dice=el('section','home-bonus');dice.append(eyebrow('おまけ / CPUと対戦'),el('h2','','喫茶Unity / チンチロ'),el('p','small muted','Unityのサイコロで、モカと一対一。親を交代しながら4局のコイン勝負。'));const diceLink=el('a','button','チンチロで遊ぶ ↗');diceLink.href='/chinchiro/index.html';dice.append(diceLink);const shooting=el('section','home-bonus');shooting.append(eyebrow('おまけ / ひとりで出撃'),el('h2','','Unity SHOOTING / 翠星航路'),el('p','small muted','弾幕の隙間を抜け、兵装を進化させる縦スクロールシューティング。機体開発と5つの航路へ。'));const shootingLink=el('a','button','シューティングで遊ぶ ↗');shootingLink.href='/shooting/index.html';shooting.append(shootingLink);const baccarat=el('section','home-bonus');baccarat.append(eyebrow('おまけ / ひとりで遊ぶ'),el('h2','','Unity BACCARAT'),el('p','small muted','Unity専用カードの角をめくって楽しむ、ひとり用バカラ。賭け先を選び、コインを重ねる。架空チップのみ・登録不要。'));const baccaratLink=el('a','button','バカラで遊ぶ ↗');baccaratLink.href='/baccarat/index.html';baccarat.append(baccaratLink);const profileEntry=el('section','solo-shortcuts profile-entry');profileEntry.setAttribute('aria-label','自己紹介ルーム');profileEntry.append(el('p','eyebrow','UNITY / SELF INTRODUCTION'),el('h2','','まずは自己紹介から。'),el('p','small muted','自己紹介シートをつくって、仲間と共有しよう。'));const profileLink=el('a','button wide','自己紹介ルームへ ↗');profileLink.href='/profile.html';profileEntry.append(profileLink);screen.append(profileEntry,intro,visual,modes,extra,dice,shooting,baccarat);return screen;
+
+ const rating=ratingPractice?el('section','home-bonus rating-entry'):null;
+ if(rating){
+  const start=button('格付けチェックをひとりで練習',async()=>{
+   start.disabled=true;
+   try{await ratingPractice();}finally{start.disabled=false;}
+  },'button secondary');
+  const entry=el('div','actions');
+  if(ratingGroup)entry.append(button('歴史美術のルームをつくる',ratingGroup));
+  entry.append(start);
+  rating.append(el('h2','','格付けチェック｜歴史美術編'),el('p','small muted','絵画や版画を二つ見比べ、正解発表で美術館の記録を確かめます。'),entry);
+ }
+ const extra=el('section','home-bonus');extra.append(eyebrow('おまけ / ひとりで遊ぶ'),el('h2','','喫茶Unity / レトロパチンコ'),el('p','small muted','釘と回転盤を抜け、三段の皿へ。一球の行方を見届ける、ひとり用の遊技台。'),button('喫茶Unityで遊ぶ',bonus));const dice=el('section','home-bonus');dice.append(eyebrow('おまけ / CPUと対戦'),el('h2','','喫茶Unity / チンチロ'),el('p','small muted','Unityのサイコロで、モカと一対一。親を交代しながら4局のコイン勝負。'));const diceLink=el('a','button','チンチロで遊ぶ ↗');diceLink.href='/chinchiro/index.html';dice.append(diceLink);const shooting=el('section','home-bonus');shooting.append(eyebrow('おまけ / ひとりで出撃'),el('h2','','Unity SHOOTING / 翠星航路'),el('p','small muted','弾幕の隙間を抜け、兵装を進化させる縦スクロールシューティング。機体開発と5つの航路へ。'));const shootingLink=el('a','button','シューティングで遊ぶ ↗');shootingLink.href='/shooting/index.html';shooting.append(shootingLink);const baccarat=el('section','home-bonus');baccarat.append(eyebrow('おまけ / ひとりで遊ぶ'),el('h2','','Unity BACCARAT'),el('p','small muted','Unity専用カードの角をめくって楽しむ、ひとり用バカラ。賭け先を選び、コインを重ねる。架空チップのみ・登録不要。'));const baccaratLink=el('a','button','バカラで遊ぶ ↗');baccaratLink.href='/baccarat/index.html';baccarat.append(baccaratLink);const profileEntry=el('section','solo-shortcuts profile-entry');profileEntry.setAttribute('aria-label','自己紹介ルーム');profileEntry.append(el('p','eyebrow','UNITY / SELF INTRODUCTION'),el('h2','','まずは自己紹介から。'),el('p','small muted','自己紹介シートをつくって、仲間と共有しよう。'));const profileLink=el('a','button wide','自己紹介ルームへ ↗');profileLink.href='/profile.html';profileEntry.append(profileLink);const sections=[profileEntry,intro,visual,modes];if(rating)sections.push(rating);sections.push(extra,dice,shooting,baccarat);screen.append(...sections);return screen;
 }
 export function setup({catalog,submit,back,initial={}}){
  const screen=el('div','screen narrow');screen.append(button('← ホーム','function'===typeof back?back:()=>{},'quiet-button'),title('CREATE A ROOM','今日のMIXを、つくろう。','名前とゲームを選んだら、すぐに始められます。'));
