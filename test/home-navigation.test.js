@@ -30,6 +30,7 @@ test('lobby capacity display matches server-side limits for each room type',()=>
 
 test('rating check is rendered immediately before the retro pachinko feature', async () => {
   const source = await readFile(new URL('../public/js/home.js', import.meta.url), 'utf8');
+  const styles = await readFile(new URL('../public/style.css', import.meta.url), 'utf8');
   const ratingBlock = source.indexOf("const rating=ratingPractice?el('section','home-bonus rating-entry'):null");
   const pachinkoBlock = source.indexOf("const extra=el('section','home-bonus')");
   const ratingOrder = source.indexOf('if(rating)sections.push(rating)');
@@ -41,4 +42,5 @@ test('rating check is rendered immediately before the retro pachinko feature', a
   assert.ok(source.includes("rating.append(el('h2','','格付けチェック｜歴史美術編')"), 'rating heading should remain');
   assert.ok(source.includes("button('歴史美術のルームをつくる',ratingGroup)"), 'group room creation action should remain');
   assert.ok(source.includes("button('格付けチェックをひとりで練習'"), 'solo practice action should remain');
+  assert.ok(styles.includes('.home>.rating-entry{grid-column:1/-1}'), 'rating entry should span the full desktop grid row');
 });
