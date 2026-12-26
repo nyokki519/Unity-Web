@@ -95,6 +95,8 @@ test('a new member can publish immediately without entering any optional answer'
   const own=service.state(host.code,host.memberId,host.token).participants[0];
   assert.equal(own.published,true);
   assert.equal(own.profile.name,'Host');
+  assert.equal(own.profile.work,'','publishing a new profile normalizes every omitted answer to an empty string');
+  assert.equal(own.profile.canHelp,'');
   assert.deepEqual(own.profile.goals,[]);
  }finally{service.close();}
 });
