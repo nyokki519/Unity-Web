@@ -112,7 +112,7 @@ export function createApp({database=process.env.DATA_PATH||resolve('.data/rooms.
           return json(res,result,status);
         }catch(error){
           if(error instanceof ProfileError){
-            const messages={ROOM_NOT_FOUND:'自己紹介ルームが見つかりません。',ROOM_FULL:'このルームは満員です。',JOIN_CLOSED:'このルームは参加受付を終了しました。',BAD_MEMBER:'対象の参加者が見つかりません。',BAD_SESSION:'参加情報を確認できません。',BAD_PROFILE:'未入力の項目や文字数を確認してください。',HOST_ONLY:'この操作はルーム作成者のみ行えます。',SERVER_FULL:'ルームを作成できません。少し待ってください。'};
+            const messages={ROOM_NOT_FOUND:'自己紹介ルームが見つかりません。',ROOM_FULL:'このルームは満員です。',JOIN_CLOSED:'このルームは参加受付を終了しました。',BAD_MEMBER:'対象の参加者が見つかりません。',BAD_SESSION:'参加情報を確認できません。',BAD_PROFILE:'ニックネーム・文字数・選択内容を確認してください。',HOST_ONLY:'この操作はルーム作成者のみ行えます。',SERVER_FULL:'ルームを作成できません。少し待ってください。'};
             return json(res,{error:error.code,message:messages[error.code]||'入力内容を確認してください。'},errorStatus(error));
           }
           throw error;

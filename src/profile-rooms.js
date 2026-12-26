@@ -10,10 +10,10 @@ const FIELDS = {
   hobbies: 120, lookingFor: 180, canHelp: 180
 };
 const GOALS = ['新しい出会い','友達・趣味仲間','仕事のつながり','新しい価値観','学び・成長','楽しい時間'];
-const clean = (value, max) => {
+const clean = (value, max, allowEmpty = false) => {
   if (typeof value !== 'string') throw new ProfileError('BAD_PROFILE');
   const text = value.replace(/[\r\n\t]+/g, ' ').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, '').replace(/\s+/g, ' ').trim();
-  if (!text || [...text].length > max) throw new ProfileError('BAD_PROFILE');
+  if ((!text && !allowEmpty) || [...text].length > max) throw new ProfileError('BAD_PROFILE');
   return text;
 };
 const digest = token => createHash('sha256').update(token).digest();
@@ -104,8 +104,8 @@ export class ProfileRooms {
     const {member}=this.authenticate(code,memberId,token);
     if(!input||typeof input!=='object'||Array.isArray(input)) throw new ProfileError('BAD_PROFILE');
     const profile={};
-    for(const [key,max] of Object.entries(FIELDS)) profile[key]=key==='name'?member.name:clean(input[key],max);
-    if(!Array.isArray(input.goals)||input.goals.length<1||input.goals.length>GOALS.length||input.goals.some(x=>!GOALS.includes(x))||new Set(input.goals).size!==input.goals.length) throw new ProfileError('BAD_PROFILE');
+    for(const [key,max] of Object.entries(FIELDS)) profile[key]=key==='name'?member.name:clean(input[key]??'',max,true);
+    if(!Array.isArray(input.goals)||input.goals.length>GOALS.length||input.goals.some(x=>!GOALS.includes(x))||new Set(input.goals).size!==input.goals.length) throw new ProfileError('BAD_PROFILE');
     profile.goals=input.goals;
     const serialized=JSON.stringify(profile);if(serialized!==member.profile_json)this.db.prepare('UPDATE profile_members SET profile_json=?,published_at=NULL WHERE id=? AND room_code=?').run(serialized,memberId,code);
     this.touch(code);
@@ -113,10 +113,11 @@ export class ProfileRooms {
   }
   publish(code,memberId,token) {
     const {member}=this.authenticate(code,memberId,token);
-    const p=JSON.parse(member.profile_json);
-    for(const [key,max] of Object.entries(FIELDS)) clean(p[key],max);
-    if(!Array.isArray(p.goals)||!p.goals.length) throw new ProfileError('BAD_PROFILE');
-    this.db.prepare('UPDATE profile_members SET published_at=? WHERE id=? AND room_code=?').run(Date.now(),memberId,code);
+    const stored=JSON.parse(member.profile_json),profile={};
+    for(const [key,max] of Object.entries(FIELDS)) profile[key]=key==='name'?clean(stored[key],max):clean(stored[key]??'',max,true);
+    if(!Array.isArray(stored.goals)||stored.goals.length>GOALS.length||stored.goals.some(x=>!GOALS.includes(x))||new Set(stored.goals).size!==stored.goals.length) throw new ProfileError('BAD_PROFILE');
+    profile.goals=stored.goals;
+    this.db.prepare('UPDATE profile_members SET profile_json=?,published_at=? WHERE id=? AND room_code=?').run(JSON.stringify(profile),Date.now(),memberId,code);
     this.touch(code);
     return {published:true};
   }

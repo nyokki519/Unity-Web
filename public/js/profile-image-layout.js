@@ -46,7 +46,7 @@ export function getProfileImageLayout(profile, measureText) {
   PROFILE_IMAGE_FIELDS.forEach(([key, label], index) => {
     const labelLines = wrapProfileText(label, contentWidth - 18,
       value => measureText(value, labelFont, 500, 'serif'));
-    const answer = String(profile?.[key] ?? '').trim();
+    const answer = String(profile?.[key] ?? '').trim() || '未記入';
     const lines = wrapProfileText(answer, contentWidth - 52,
       value => measureText(value, answerFont, 400, 'sans'));
     const labelY = y;
