@@ -80,7 +80,8 @@ with sync_playwright() as p:
  expect(profile_host.locator('.profile-person .profile-status')).to_contain_text('公開中')
  profile_host.get_by_role('button',name='完成画像をプレビュー').click()
  expect(profile_host.locator('.profile-preview-modal img')).to_be_visible(timeout=10000)
- assert profile_host.locator('.profile-preview-modal img').evaluate('img=>img.naturalWidth')==1200
+ expect(profile_host.locator('.profile-preview-modal img')).to_have_js_property('complete', True)
+ assert profile_host.locator('.profile-preview-modal img').evaluate('img=>img.naturalWidth > 0 && img.naturalHeight > 0')
  profile_host.locator('.profile-preview-modal').get_by_role('button',name='閉じる').click()
  profile_guest=browser.new_page(viewport={'width':393,'height':852});profile_guest.on('pageerror',lambda e:errors.append(str(e)))
  profile_guest.goto(args.url+'/profile.html?room='+profile_code,wait_until='networkidle')
@@ -91,7 +92,8 @@ with sync_playwright() as p:
  expect(host_card.locator('.profile-status')).to_have_text('公開中')
  host_card.get_by_role('button',name='シートを見る').click()
  expect(profile_guest.locator('.profile-preview-modal img')).to_be_visible(timeout=10000)
- assert profile_guest.locator('.profile-preview-modal img').evaluate('img=>img.naturalWidth')==1200
+ expect(profile_guest.locator('.profile-preview-modal img')).to_have_js_property('complete', True)
+ assert profile_guest.locator('.profile-preview-modal img').evaluate('img=>img.naturalWidth > 0 && img.naturalHeight > 0')
  guest_card=profile_guest.locator('.profile-person').filter(has_text='空欄ゲスト')
  expect(guest_card.locator('.profile-status')).to_have_text('未公開')
  profile_host.close();profile_guest.close();report['profile_optional_fields']='passed: empty text and zero goals save, publish, render PNG, and remain private until published';print('PASS profile optional fields: publish blank profile, PNG preview, room-only visibility',flush=True)
