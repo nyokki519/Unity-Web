@@ -85,3 +85,16 @@ test('optional profile answers and goals can be empty while nickname remains req
   assert.throws(()=>service.save(host.code,host.memberId,host.token,{...empty,goals:['不正な選択肢']}),/BAD_PROFILE/);
  }finally{service.close();}
 });
+
+
+test('a new member can publish immediately without entering any optional answer',()=>{
+ const service=new ProfileRooms(':memory:');
+ try{
+  const host=service.create('Host');
+  assert.deepEqual(service.publish(host.code,host.memberId,host.token),{published:true});
+  const own=service.state(host.code,host.memberId,host.token).participants[0];
+  assert.equal(own.published,true);
+  assert.equal(own.profile.name,'Host');
+  assert.deepEqual(own.profile.goals,[]);
+ }finally{service.close();}
+});
