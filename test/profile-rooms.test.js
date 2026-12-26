@@ -58,3 +58,30 @@ test('profile validation, duplicate names, capacity, and expiry are enforced',()
   assert.equal(service.db.prepare('SELECT 1 FROM profile_rooms WHERE code=?').get(host.code),undefined,'expired rooms are physically cleaned on the next room creation');
  }finally{service.close();}
 });
+
+
+test('optional profile answers and goals can be empty while nickname remains required',()=>{
+ const service=new ProfileRooms(':memory:');
+ try{
+  const host=service.create('Host'),guest=service.join(host.code,'Guest');
+  const empty={name:'Host',work:'',effort:'',goal:'',values:'',hobbies:'',lookingFor:'',canHelp:'',goals:[]};
+  assert.deepEqual(service.save(host.code,host.memberId,host.token,empty),{saved:true});
+  const own=service.state(host.code,host.memberId,host.token).participants.find(x=>x.id===host.memberId);
+  assert.equal(own.published,false);
+  assert.equal(own.profile.name,'Host');
+  assert.equal(own.profile.work,'');
+  assert.deepEqual(own.profile.goals,[]);
+  assert.equal(service.state(host.code,guest.memberId,guest.token).participants.find(x=>x.id===host.memberId).profile,null);
+  assert.deepEqual(service.publish(host.code,host.memberId,host.token),{published:true});
+  const visible=service.state(host.code,guest.memberId,guest.token).participants.find(x=>x.id===host.memberId);
+  assert.equal(visible.published,true);
+  assert.equal(visible.profile.work,'');
+  assert.deepEqual(visible.profile.goals,[]);
+  const partial={...empty,values:'大切にしていること'};
+  service.save(host.code,host.memberId,host.token,partial);
+  const afterEdit=service.state(host.code,guest.memberId,guest.token).participants.find(x=>x.id===host.memberId);
+  assert.equal(afterEdit.published,false,'editing after publication must return the sheet to private state');
+  assert.throws(()=>service.save(host.code,host.memberId,host.token,{...empty,work:'あ'.repeat(61)}),/BAD_PROFILE/);
+  assert.throws(()=>service.save(host.code,host.memberId,host.token,{...empty,goals:['不正な選択肢']}),/BAD_PROFILE/);
+ }finally{service.close();}
+});
