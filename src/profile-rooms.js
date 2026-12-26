@@ -104,8 +104,8 @@ export class ProfileRooms {
     const {member}=this.authenticate(code,memberId,token);
     if(!input||typeof input!=='object'||Array.isArray(input)) throw new ProfileError('BAD_PROFILE');
     const profile={};
-    for(const [key,max] of Object.entries(FIELDS)) profile[key]=key==='name'?member.name:clean(input[key],max);
-    if(!Array.isArray(input.goals)||input.goals.length<1||input.goals.length>GOALS.length||input.goals.some(x=>!GOALS.includes(x))||new Set(input.goals).size!==input.goals.length) throw new ProfileError('BAD_PROFILE');
+    for(const [key,max] of Object.entries(FIELDS)) profile[key]=key==='name'?member.name:clean(input[key]??'',max,true);
+    if(!Array.isArray(input.goals)||input.goals.length>GOALS.length||input.goals.some(x=>!GOALS.includes(x))||new Set(input.goals).size!==input.goals.length) throw new ProfileError('BAD_PROFILE');
     profile.goals=input.goals;
     const serialized=JSON.stringify(profile);if(serialized!==member.profile_json)this.db.prepare('UPDATE profile_members SET profile_json=?,published_at=NULL WHERE id=? AND room_code=?').run(serialized,memberId,code);
     this.touch(code);
@@ -114,8 +114,8 @@ export class ProfileRooms {
   publish(code,memberId,token) {
     const {member}=this.authenticate(code,memberId,token);
     const p=JSON.parse(member.profile_json);
-    for(const [key,max] of Object.entries(FIELDS)) clean(p[key],max);
-    if(!Array.isArray(p.goals)||!p.goals.length) throw new ProfileError('BAD_PROFILE');
+    for(const [key,max] of Object.entries(FIELDS)) clean(key==='name'?p[key]:(p[key]??''),max,key!=='name');
+    if(!Array.isArray(p.goals)||p.goals.length>GOALS.length||p.goals.some(x=>!GOALS.includes(x))||new Set(p.goals).size!==p.goals.length) throw new ProfileError('BAD_PROFILE');
     this.db.prepare('UPDATE profile_members SET published_at=? WHERE id=? AND room_code=?').run(Date.now(),memberId,code);
     this.touch(code);
     return {published:true};
