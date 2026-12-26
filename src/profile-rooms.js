@@ -113,10 +113,11 @@ export class ProfileRooms {
   }
   publish(code,memberId,token) {
     const {member}=this.authenticate(code,memberId,token);
-    const p=JSON.parse(member.profile_json);
-    for(const [key,max] of Object.entries(FIELDS)) clean(key==='name'?p[key]:(p[key]??''),max,key!=='name');
-    if(!Array.isArray(p.goals)||p.goals.length>GOALS.length||p.goals.some(x=>!GOALS.includes(x))||new Set(p.goals).size!==p.goals.length) throw new ProfileError('BAD_PROFILE');
-    this.db.prepare('UPDATE profile_members SET published_at=? WHERE id=? AND room_code=?').run(Date.now(),memberId,code);
+    const stored=JSON.parse(member.profile_json),profile={};
+    for(const [key,max] of Object.entries(FIELDS)) profile[key]=key==='name'?clean(stored[key],max):clean(stored[key]??'',max,true);
+    if(!Array.isArray(stored.goals)||stored.goals.length>GOALS.length||stored.goals.some(x=>!GOALS.includes(x))||new Set(stored.goals).size!==stored.goals.length) throw new ProfileError('BAD_PROFILE');
+    profile.goals=stored.goals;
+    this.db.prepare('UPDATE profile_members SET profile_json=?,published_at=? WHERE id=? AND room_code=?').run(JSON.stringify(profile),Date.now(),memberId,code);
     this.touch(code);
     return {published:true};
   }
