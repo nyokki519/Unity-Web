@@ -48,7 +48,7 @@ test('profile validation, duplicate names, capacity, and expiry are enforced',()
   for(let i=0;i<28;i++)service.join(host.code,'Member '+i);
   assert.equal(service.state(host.code,host.memberId,host.token).participants.length,30,'a profile room must accept exactly 30 members including its host');
   assert.throws(()=>service.join(host.code,'31人目'),/ROOM_FULL/);
-  assert.throws(()=>service.save(host.code,host.memberId,host.token,{...profile('x'),goals:[]}),/BAD_PROFILE/);
+  assert.deepEqual(service.save(host.code,host.memberId,host.token,{...profile('x'),goals:[]}),{saved:true},'an empty goals selection is valid');
   assert.throws(()=>service.save(host.code,host.memberId,host.token,{...profile('x'),work:'あ'.repeat(61)}),/BAD_PROFILE/,'server enforces Unicode code-point limits');
   assert.throws(()=>service.join('0000','Guest'),/ROOM_NOT_FOUND/);
   assert.throws(()=>service.save(host.code,host.memberId,'bad',profile('x')),/BAD_SESSION/);
