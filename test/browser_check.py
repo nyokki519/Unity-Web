@@ -69,7 +69,7 @@ with sync_playwright() as p:
  profile_host.goto(args.url+'/profile.html',wait_until='networkidle')
  profile_host.locator('.profile-entry-create summary').click()
  profile_host.locator('.profile-entry-create input[name=name]').fill('空欄ホスト')
- profile_host.locator('.profile-entry-create input[name=title]').fill('任意入力の検証')
+ profile_host.locator('.profile-entry-create input[placeholder="例：1月24日 新年会"]').fill('任意入力の検証')
  profile_host.locator('.profile-entry-create button[type=submit]').click()
  expect(profile_host.locator('.profile-room-code')).to_be_visible();profile_code=profile_host.locator('.profile-room-code').inner_text()
  expect(profile_host.locator('.profile-form textarea')).to_have_count(7)
