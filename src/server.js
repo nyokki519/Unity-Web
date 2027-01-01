@@ -11,10 +11,13 @@ import { catalog,questions } from './questions.js';
 import {MahjongStore} from './mahjong/store.js';
 import {MahjongService,MahjongError} from './mahjong/service.js';
 import {ProfileRooms,ProfileError} from './profile-rooms.js';
+import {postDiscordResult} from './discord.js';
+import {summarize} from './summary.js';
+import {timingSafeEqual} from 'node:crypto';
 
 const ERROR_TEXT={STALE_STATE:'画面が更新されました。現在の画面から操作してください。',SELF_VOTE:'自分の回答には投票できません。',CAPTAIN_ONLY:'この操作はチーム代表だけができます。',ALREADY_VOTED:'予想は受理済みです。',BUDGET_EXCEEDED:'予算を超えています。案を見直してください。',ROOM_NOT_FOUND:'このルームは見つかりません。コードを確認するか、新しいルームを作ってください。',BAD_NAME:'名前を1〜20文字で入力してください。',ROOM_FULL:'このルームは定員に達しました。',BAD_SESSION:'参加情報が見つかりません。名前を入力して参加し直してください。',BAD_SETTINGS:'設定を確認してください。',EMPTY_POOL:'このモード・深さ・カテゴリの組合せにはお題がありません。カテゴリを広げてください。',SERVER_FULL:'ただいまルームを作れません。少し待ってからお試しください。',HOST_ONLY:'この操作はホストだけができます。',WAIT_ANSWERS:'まだ回答していない人がいます。全員の回答を待ってください。',NEED_PLAYERS:'準備できた参加者が2人以上必要です。',NOT_READY:'全員の準備ができてからスタートしてください。',ALREADY_ANSWERED:'このお題の回答は、すでに受け付けています。',STALE_ROUND:'お題が変わりました。現在のお題に回答してください。',INVALID_ANSWER:'回答を確認してください。配分は合計100、順位は全項目が必要です。',SPECTATING:'次のお題から参加できます。',NOT_ANSWERING:'今は回答を受け付けていません。',NOT_LOBBY:'この操作は待合室で行ってください。',NOT_TALK:'結果公開のあとに次へ進めます。',BAD_PHASE:'今はこの操作を行えません。',BAD_COMMAND:'操作を確認して、もう一度お試しください。',RATE_LIMIT:'操作が続いています。少し待ってからお試しください。',EXPIRED:'このルームは終了しました。',SERVER_ERROR:'うまくつながりませんでした。少し待って、もう一度お試しください。'};
 const MAHJONG_ERROR_TEXT={...ERROR_TEXT,ROOM_FULL:'このルームは定員（4人）に達しました。',NEED_PLAYERS:'4人全員の参加が必要です。',DUPLICATE_ACTION:'この操作は受理済みです。',ILLEGAL_ACTION:'現在選べる操作を確認してください。',NOT_PLAYING:'まだ対局は始まっていません。'};
-export function createApp({database=process.env.DATA_PATH||resolve('.data/rooms.sqlite'),countdownMs=3000,hostGraceMs=12000}={}) {
+export function createApp({database=process.env.DATA_PATH||resolve('.data/rooms.sqlite'),countdownMs=3000,hostGraceMs=12000,discordBridgeSecret=process.env.DISCORD_BRIDGE_SECRET,discordResultWebhookUrl=process.env.DISCORD_RESULT_WEBHOOK_URL,fetchImpl=fetch}={}) {
   const root=resolve(fileURLToPath(new URL('../public/',import.meta.url)));
   const store=new RoomStore(database),engine=new GameEngine(store,{countdownMs,hostGraceMs});
   const mahjongStore=new MahjongStore(database),mahjong=new MahjongService(mahjongStore);
@@ -117,6 +120,18 @@ export function createApp({database=process.env.DATA_PATH||resolve('.data/rooms.
           }
           throw error;
         }
+      }
+      if(req.method==='POST'&&url.pathname==='/api/discord/rooms') {
+        if(!discordBridgeSecret||discordBridgeSecret.length<32)return failResponse(res,'SERVER_ERROR',503);
+        const provided=req.headers['x-unity-discord-key'];
+        const ok=typeof provided==='string'&&provided.length===discordBridgeSecret.length&&timingSafeEqual(Buffer.from(provided),Buffer.from(discordBridgeSecret));
+        if(!ok)return failResponse(res,'BAD_SESSION',401);
+        if(!rate(`discord-rooms:${req.socket.remoteAddress}`,20))return failResponse(res,'RATE_LIMIT',429);
+        let body='';for await(const chunk of req){body+=chunk;if(body.length>8192)return failResponse(res,'BAD_COMMAND',413);}
+        let data={};try{data=body?JSON.parse(body):{};}catch{return failResponse(res,'BAD_COMMAND');}
+        if(!data||typeof data!=='object'||Array.isArray(data))return failResponse(res,'BAD_COMMAND');
+        const invite=engine.createInvite(data.settings);
+        return json(res,{code:invite.code,joinUrl:`${baseUrl(req)}/?room=${invite.code}`},201);
       }
       if(req.method==='POST'&&(url.pathname==='/api/rooms'||/^\/api\/rooms\/\d{4}\/join$/.test(url.pathname))) {
         const origin=req.headers.origin;
@@ -234,7 +249,16 @@ export function createApp({database=process.env.DATA_PATH||resolve('.data/rooms.
     });
     ws.on('close',()=>{clearTimeout(authTimer);const s=ws.session;if(s&&sockets.get(s.key)===ws){sockets.delete(s.key);if(!shuttingDown)engine.disconnect(s.code,s.id);}});
   });
+  const discordPosting=new Set();
   engine.onChange=room=>{
+    if(room.source==='discord'&&room.phase==='FINAL'&&!room.discordResultPostedAt&&discordResultWebhookUrl&&!discordPosting.has(room.code)){
+      discordPosting.add(room.code);
+      const summary=summarize(room,room.hostId);
+      postDiscordResult({webhookUrl:discordResultWebhookUrl,room,summary,fetchImpl})
+        .then(ok=>{if(ok){room.discordResultPostedAt=Date.now();store.save(room);}})
+        .catch(()=>{})
+        .finally(()=>discordPosting.delete(room.code));
+    }
     for(const ws of sockets.values())if(ws.session.code===room.code){
       if(room.expired){send(ws,{type:'error',code:'EXPIRED',message:ERROR_TEXT.EXPIRED});ws.close(4004);}
       else if(room.players[ws.session.id]?.left){send(ws,{type:'error',code:'BAD_SESSION',message:'司会によって退出されました。'});ws.close(4003);}else send(ws,{type:'state',state:engine.view(room,ws.session.id)});

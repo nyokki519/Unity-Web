@@ -126,3 +126,11 @@ Unityのカップとハートの図柄は既存ロゴから余白のみを切り
 
 ### HONNE MIX
 既存イベントゲームの選択肢に「友だちには聞けない本音トーク」を追加。質問カードを口頭で話し、参加者は話した／パスを押します。回答本文は保存せず、質問36題と深掘り質問を用意しています。
+
+## Discord連携（任意）
+
+Discordの `/mix` コマンド（unity-ai-agents側）から部屋を作るための連携です。未設定の間は無効です。
+
+- `DISCORD_BRIDGE_SECRET`（32文字以上）を設定すると、`x-unity-discord-key` ヘッダーで認証した `POST /api/discord/rooms` が空の待合室を作成し、ルームコードと参加リンクを返します。最初に入った人がホストになります。同じ値を unity-ai-agents の Worker Secret `UNITY_MIX_BRIDGE_SECRET` にも設定してください。
+- `DISCORD_RESULT_WEBHOOK_URL` にDiscordチャンネルのWebhook URLを設定すると、Discord経由で作られた部屋の終了時に、グループ集計のみ（個人の回答・名前なし、メンションなし）を1回だけ投稿します。
+- どちらの値もリポジトリへコミットしないでください。

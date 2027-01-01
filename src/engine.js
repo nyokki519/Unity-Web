@@ -42,8 +42,16 @@ export class GameEngine {
     const settings=settingsFrom(input);let code;
     for(let i=0;i<100;i++){const candidate=String(randomInt(1000,10000));if(!this.rooms.has(candidate)){code=candidate;break;}}
     if(!code) fail('SERVER_FULL');
-    const room={code,players:{},hostId:null,settings,phase:'LOBBY',paused:false,round:null,history:[],used:[],index:0,createdAt:this.now(),updatedAt:this.now(),expiresAt:this.now()+TTL,startedAt:null,endedAt:null,revealAt:null,hostOfflineAt:null,notice:null};
+    const room={code,players:{},hostId:null,settings,source:'web',phase:'LOBBY',paused:false,round:null,history:[],used:[],index:0,createdAt:this.now(),updatedAt:this.now(),expiresAt:this.now()+TTL,startedAt:null,endedAt:null,revealAt:null,hostOfflineAt:null,notice:null};
     this.rooms.set(code,room);const session=this.join(code,name);room.hostId=session.playerId;this.changed(room);return session;
+  }
+  createInvite(input) {
+    if(this.rooms.size>=500) fail('SERVER_FULL');
+    const settings=settingsFrom(input);let code;
+    for(let i=0;i<100;i++){const candidate=String(randomInt(1000,10000));if(!this.rooms.has(candidate)){code=candidate;break;}}
+    if(!code) fail('SERVER_FULL');
+    const room={code,players:{},hostId:null,settings,source:'discord',phase:'LOBBY',paused:false,round:null,history:[],used:[],index:0,createdAt:this.now(),updatedAt:this.now(),expiresAt:this.now()+TTL,startedAt:null,endedAt:null,revealAt:null,hostOfflineAt:null,notice:null,discordResultPostedAt:null};
+    this.rooms.set(code,room);this.changed(room);return {code};
   }
   join(code,name) {
     const room=this.get(code),game=room.event?.gameId||room.settings.eventGame;
@@ -53,6 +61,7 @@ export class GameEngine {
     while(names.includes(final)) final=`${base} · ${n++}`;
     const token=randomBytes(32).toString('hex'),id=randomUUID();
     room.players[id]={id,name:final,tokenHash:hash(token),ready:false,connected:false,left:false,joinedAt:this.now(),disconnectedAt:this.now()};
+    if(!room.hostId||room.players[room.hostId]?.left)room.hostId=id;
     this.changed(room);return {code:room.code,playerId:id,token};
   }
   authenticate(code,token) {
